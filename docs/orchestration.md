@@ -107,3 +107,13 @@ T15-A prep succeeded/released;7f5fdc9/a9fdbb9/e15e000/d64d2ee/4499762→rootb5b0
 T15-A düzeltme `task_7fff0e2d3fe8 / ctx_ac938d6fef95`, child elmali-t15-harness-fix, exactbasecb3fcb1c34afba279ad9857d4e2b87ac16276e08 temiz HEAD doğrulandı; handle structworker_9f0b2aed-d986-44b3-b6a8-a52b6770032a, effectiveSol6.1/high. Yalnız harness/test/rapor;4318 fixture; gerçek Codex/audio yok. Ayrıca canlı technical not_run sonucunun exit0 vermemesini RED/GREEN ile kapatır; pending müzikal dinleme ayrı kalır.
 
 UI c6b90f7 checkpoint'i kendi branch'inde; root'a henüz alınmadı. Exactfdb9c4d merge efe5978 ile, native orchestration db75630 ve duration5705989 ile taşındı; lease/duration/fixture review çıktısı bağlantısı sürüyor. Gerçek audio sahibi hâlâ UI. Root çalışma ağacı ürün bakımından tamamlandı sayılmaz; son bağımsız review ve40gerçekistek açık.
+
+## 13:17 UTC devam checkpoint'i
+
+T15-A düzeltme succeeded/released: dc9c4f4/1b80aa4/55b8ef1 → 7fa0483/3b07e68/b7c63ca; root25/25/typecheck/lint geçti. Gerçek teknik/süre/tempo kanıtı eksik değerlendirme artık exit0 vermez; müzikal dinleme pending ayrı tutulur.
+
+T13 a9a65d2 → e68e31f araştırma kökeni, tam snapshot, idempotent runtime receipt, native cleanup/start yarışları ve atanmış test portlarını entegre etti. UI c6b90f7/d0429fe/ae1efa2/5aff57f → 91ed605/e029c93/9841ed9/f9263ab; kaynaklar, süre, transport/validation ve sessiz proje lease'i bağlandı. Root `ELMALI_TEST_PORT=4310 npm test -- --no-file-parallelism` → **437/437, 37 dosya, 16.96s**; typecheck/lint geçti. Son birleşmiş gerçek browser suite henüz çalışmadı.
+
+UI gerçek audio kaynağını13:04:10'da bıraktı. T13'e toplam en çok3 gerçek ürün denemesi verildi: Fast33.157s tamamlandı; Standard iki gerçek inceleme child'ıyla tamamlandı fakat smoke assertion yanlışlıkla tam1 bekledi. Kanıt silinmedi; yalnız kalan üçüncü cancel denemesi onaylandı, ilk ikisi tekrarlanmaz. T13 kaynağı açıkça bırakana kadar başka gerçek model/audio yok. UI yalnız sessiz fixture; researchService test enjeksiyonunun tek yazarı T13.
+
+T15-A2 `task_00b841f3051a / ctx_44cc99841afc`, child `elmali-t15-bridge`, exactbase `f9263ab7f464fc4987d3b4f1c19dc9d852273b0d` coordinator Git ile doğrulandı; handle `structworker_ba173888-98b5-4bf8-81b3-7fe03edae79d`, effective Sol6.1/high, port4318. Harness POST/PATCH lease readiness ve hiç çalmamış runtime Stop/dispose AudioContext davranışını TDD ile doğrular. Yalnız harness/test, audio frame ve ilgili regression dosyaları; server/UI/package/plan yazmaz. Sessiz fixture browser serbest; gerçek ses ayrı kaynak devri bekler. R02 ve T15-B hâlâ pending;40 gerçek isteğin tamamlandığı iddia edilmez.
