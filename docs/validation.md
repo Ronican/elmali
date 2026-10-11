@@ -7,13 +7,15 @@
 | G01 | [Codex0.162.1](experiments/G01-codex-0.162.1.md): ChatGPT auth, streaming, resume, araç izolasyonu, native iptal; [T05](reports/T05-backend.md): gerçek ürün HTTP/SQLite önerisi. | Canlı kota/logout ve hook pozitif-kontrol duyarlılığı ölçülmedi; API fallback yok. |
 | G02 | [Ses izolasyonu](experiments/G02-audio-isolation.md): opaque iframe + sonlandırılabilir eval Worker, gerçek örnek/sample, sonsuz döngüde UI/Stop, sahte mesaj ve ağ saldırıları. | OS heap kotası/containment ve Chromium dışı motorlar kanıtlanmadı. |
 | G03 | [Ses saati](experiments/G03-audio-clock.md):120→128 BPM, gerçek ölçü sınırı, kaçırılan sınır, Stop ve efekt kuyrukları; T07 gerçek-clock acknowledgment düzeltmesi. Root6405ae9'da son17ms ikinci Uygula eski planlanmış notaları iptal edip aynı ölçüye geçti; geçmiş sınır sonraki güvenli ölçüye ertelendi. | Akustik cihaz gecikmesi ve dinleme beğenisi ölçülmedi. |
-| G04 | [Alt thread lifecycle](experiments/G04-codex-threads.md): gerçek provider thread/turn IDs, iki child started/completed-interrupted, start-ack iptal yarışı düzeltildi. | Tam ürün Fast/Standard orkestrasyonu T13'te henüz entegre değil. |
+| G04 | [Alt thread lifecycle](experiments/G04-codex-threads.md): gerçek provider thread/turn IDs, iki child started/completed-interrupted, start-ack iptal yarışı düzeltildi. Ürün Fast/Standard bütçe ve child bağlantısı e68e31f'de entegre edildi. | Ürün üzerinden son toplu iptal deneyi ve birleşmiş kabul akışı sürüyor. |
 
 Son root checkpoint6405ae9: `npm test && npm run typecheck && npm run lint && npm run build && npm run test:e2e -- tests/audio-smoke.spec.ts` zinciri exit0; gerçek ses Chromium26/26,2.9dakika. Ayrı root7fa43a2 checkpoint'inde bootstrap/editor/recovery/studio17/17 Chromium19.6s geçti. Sayılar ayrı suite sonuçlarıdır. Sonraki üretim entegrasyonu bu checkpoint'e dahil değildir.
 
 T14 gerçek pre-safety ses penceresi: sessizlik peak/RMS0/0; normal sinüs0.072/0.032;16 square synth3.604/1.483. Sessizlik/clipping ayrı başarısız, final volume0 iken kaynak clipping'i gizlenmiyor. Eşik ve süreler [T14 raporunda](reports/T14-audio-health-preview.md). Ölçüm tek pencereye aittir, bütün parçanın estetik onayı değildir.
 
-Bekleyen kabul işleri: kaynaklı üretimin ve gerçek child bütçelerinin ürüne bağlanması, tam chat/diff/transport UI, assignment doğrulaması, birleşmiş E01–E11, iki modda10 istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz.
+Güncel root f9263ab: kaynaklı üretim/child bütçeleri, chat/diff/transport, süreli revision ve assignment API/UI bağlantısı entegre. `ELMALI_TEST_PORT=4310 npm test -- --no-file-parallelism` →437/437 (37 dosya,16.96s); typecheck/lint geçti. Bu sonuç gerçek model veya son birleşmiş ses/tarayıcı kabulü değildir.
+
+Bekleyen kabul işleri: sessiz runtime/evaluation bağlantısının son regression'ları, birleşmiş E01–E11 tarayıcı kontrolü, bağımsız R02 review, iki modda10 istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz.
 
 ## 12:34–12:36 UTC entegrasyon hatası
 
