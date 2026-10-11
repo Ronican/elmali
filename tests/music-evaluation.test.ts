@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile, realpath } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -6,11 +6,22 @@ import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { FixtureProvider } from './runs-fixture.ts';
 // @ts-expect-error Standalone Node harness has no declaration file.
-import { runEvaluation, createHttpDriver, summarize, summaryExitCode, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
+import { runEvaluation, createHttpDriver, createProductDriver, createFixtureBrowserDriver, summarize, summaryExitCode, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/music-requests.json', import.meta.url), 'utf8'));
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
+
+test('browser production driver requires both exclusive grants and fixture preflight requires a provider', async () => {
+  try {
+    for (const [codex, audio] of [['0', '0'], ['1', '0'], ['0', '1']]) {
+      vi.stubEnv('ELMALI_CODEX_EVAL', codex);
+      vi.stubEnv('ELMALI_AUDIO_EVAL', audio);
+      await expect(createProductDriver({})).rejects.toThrow('EXCLUSIVE_CODEX_AUDIO_GATE_REQUIRED');
+    }
+    await expect(createFixtureBrowserDriver({})).rejects.toThrow('FIXTURE_PROVIDER_REQUIRED');
+  } finally { vi.unstubAllEnvs(); }
+});
 
 async function setup(behavior: 'success' | 'failed' | 'pending' = 'success') {
   const directory = await mkdtemp(join(tmpdir(), 'elmali-t15-fixture-'));

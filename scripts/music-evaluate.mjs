@@ -303,6 +303,16 @@ export function readUiDuration(text, requestedSeconds, bpm) {
 // This branch is never called by normal tests. Both resources require explicit exclusive acceptance grants.
 export async function createProductDriver({ directory, fixture }) {
   if (process.env.ELMALI_CODEX_EVAL !== '1' || process.env.ELMALI_AUDIO_EVAL !== '1') throw new Error('EXCLUSIVE_CODEX_AUDIO_GATE_REQUIRED');
+  return createBrowserDriver({ directory, fixture, kind: 'product' });
+}
+
+// Fixture preflight shares the real browser/HTTP/SQLite bridge, never product acceptance.
+export async function createFixtureBrowserDriver({ directory, fixture, provider }) {
+  if (!provider) throw new Error('FIXTURE_PROVIDER_REQUIRED');
+  return createBrowserDriver({ directory, fixture, provider, kind: 'fixture' });
+}
+
+async function createBrowserDriver({ directory, fixture, provider, kind }) {
   const startupAt = Date.now();
   const versions = await import('../src/audio/events.ts');
   const manifest = JSON.parse(await readFile(new URL('../public/audio/manifest.json', import.meta.url), 'utf8'));
@@ -313,7 +323,7 @@ export async function createProductDriver({ directory, fixture }) {
   const { createApp } = await import('../server/app.ts');
   const { chromium, expect } = await import('@playwright/test');
   const origin = 'http://127.0.0.1:4318';
-  let app; let browser; let context; let page; let runtime; let closed = false;
+  let app; let browser; let context; let page; let closed = false;
   const close = async () => {
     if (closed) return;
     closed = true;
@@ -325,17 +335,12 @@ export async function createProductDriver({ directory, fixture }) {
     } finally { try { await browser?.close(); } finally { await app?.close(); } }
   };
   try {
-    app = await createApp({ dev: true, port: 4318, dataDir: join(directory, 'data') });
+    app = await createApp({ dev: true, port: 4318, dataDir: join(directory, 'data'), provider });
     await app.listen({ host: '127.0.0.1', port: 4318 });
     browser = await chromium.launch({ headless: true });
     context = await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 1000 } });
     page = await context.newPage(); page.setDefaultTimeout(5000);
-    page.on('response', async response => {
-      if (response.request().method() === 'POST' && response.url() === `${origin}/api/runtimes` && response.ok()) {
-        try { runtime = await response.json(); } catch { /* Failed registration is detected before generation. */ }
-      }
-    });
-    const driver = await createHttpDriver({ origin, databasePath: join(directory, 'data/elmali.sqlite'), kind: 'product', close,
+    const driver = await createHttpDriver({ origin, databasePath: join(directory, 'data/elmali.sqlite'), kind, close,
       request: async (path, options) => {
         const response = await context.request.fetch(origin + path, { method: options.method ?? 'GET', headers: options.headers,
           ...(options.body ? { data: options.body } : {}), timeout: 5000 });
@@ -347,25 +352,41 @@ export async function createProductDriver({ directory, fixture }) {
       modelNote: 'Selected model/effort must come from persisted product run metadata, never inferred from available model list.',
       coldWarm: 'first request cold; later requests reuse owned server/browser/provider', seed: null };
     const openProject = async record => {
-      runtime = undefined;
-      await page.goto('/');
-      await expect(page.getByLabel('Proje seçimi')).toBeEnabled();
-      await page.getByLabel('Proje seçimi').selectOption(record.projectId);
+      let runtime;
+      try {
+        const [registration] = await Promise.all([
+          page.waitForResponse(response => response.request().method() === 'POST' && response.url() === `${origin}/api/runtimes` && response.ok()),
+          page.goto('/'),
+        ]);
+        runtime = await registration.json();
+        const picker = page.getByLabel('Proje seçimi');
+        await expect(picker).toBeEnabled();
+        if (await picker.inputValue() !== record.projectId) {
+          const [renewal] = await Promise.all([
+            page.waitForResponse(response => response.request().method() === 'PATCH' && response.url() === `${origin}/api/runtimes/${runtime.runtimeId}` &&
+              response.request().postDataJSON()?.runtimeEpoch > runtime.runtimeEpoch && response.ok()),
+            picker.selectOption(record.projectId),
+          ]);
+          runtime = await renewal.json();
+        }
+        await expect(picker).toHaveValue(record.projectId);
+        await expect(picker).toBeEnabled();
+      } catch { throw new Error('UI_RUNTIME_BRIDGE_UNAVAILABLE'); }
       await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toHaveText('Kaydedildi');
       if (record.accepted) await expect.poll(async () => (await page.getByRole('textbox', { name: 'Çalışma kodu', exact: true }).innerText()).replace(/\r\n/g, '\n'))
         .toBe(record.accepted.code.replace(/\r\n/g, '\n'));
+      if (Date.parse(runtime.expiresAt) <= Date.now()) throw new Error('UI_RUNTIME_BRIDGE_UNAVAILABLE');
+      return runtime;
     };
     driver.prepare = async ({ record, signal }) => {
-      signal.throwIfAborted(); await openProject(record);
+      signal.throwIfAborted(); const runtime = await openProject(record);
       await page.getByRole('button', { name: record.mode === 'fast' ? 'Fast' : 'Standard', exact: true }).click();
       await expect(page.getByRole('status', { name: 'Mod kayıt durumu', exact: true })).toContainText('kaydedildi');
-      try { await expect.poll(() => runtime?.runtimeId ?? null, { timeout: 5000 }).not.toBeNull(); }
-      catch { throw new Error('UI_RUNTIME_BRIDGE_UNAVAILABLE'); }
       if (runtime.engineVersion !== fixture.inventory.engineVersion || runtime.sampleManifestVersion !== fixture.inventory.sampleManifestVersion) throw new Error('RUNTIME_VERSION_MISMATCH');
       signal.throwIfAborted();
       return runtime;
     };
-    driver.inspect = async ({ record, item, signal }) => {
+    if (kind === 'product') driver.inspect = async ({ record, item, signal }) => {
       signal.throwIfAborted(); await openProject(record);
       const panel = page.locator('details').filter({ has: page.locator('summary', { hasText: /^Kod ve ses kontrolleri$/ }) }).first();
       await panel.locator('summary').first().click();
