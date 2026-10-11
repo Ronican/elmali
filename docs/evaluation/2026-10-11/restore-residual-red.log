@@ -1,0 +1,45 @@
+
+> elmali@0.1.0 test
+> vitest run tests/restore-candidate.test.ts
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+(node:92737) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/restore-candidate.test.ts (6 tests | 1 failed) 36ms
+   × lost restore response blocks new candidate edits until the original receipt is recovered 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/restore-candidate.test.ts > lost restore response blocks new candidate edits until the original receipt is recovered
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  {
+-   "code": "saved candidate before restore",
++   "code": "new candidate while restore receipt is pending",
+    "error": null,
+-   "status": "saved",
++   "status": "pending",
+    "version": 1,
+  }
+
+ ❯ tests/restore-candidate.test.ts:158:45
+    156|   expect(saved).toMatchObject({ code: 'saved candidate before restore'…
+    157|   f.studio.editCandidate('new candidate while restore receipt is pendi…
+    158|   expect(f.studio.getState().candidateSave).toEqual(saved);
+       |                                             ^
+    159|   await f.studio.restore(f.revisionId);
+    160|   expect(commands).toHaveLength(2); expect(commands[1]).toEqual(comman…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  16:51:04
+   Duration  146ms (transform 49%, tests 39%, import 11%, worker 2%)
+

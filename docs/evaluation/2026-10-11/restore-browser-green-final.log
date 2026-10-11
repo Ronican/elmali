@@ -1,0 +1,16 @@
+
+> elmali@0.1.0 test:e2e
+> playwright test tests/recovery.spec.ts --grep lost restore response --output docs/evaluation/2026-10-11/restore-browser-green-final
+
+[WebServer] (node:7647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:7647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+Running 2 tests using 1 worker
+
+(node:7648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests/recovery.spec.ts:97:1 › lost restore response remains read-only and retries exactly one revision (1.2s)
+  ✓  2 [chromium] › tests/recovery.spec.ts:121:1 › lost restore response keeps the candidate editor read-only until receipt retry completes (1.9s)
+
+  2 passed (3.7s)

@@ -1,0 +1,59 @@
+
+> elmali@0.1.0 test:e2e
+> playwright test tests/recovery.spec.ts --grep lost restore response --output docs/evaluation/2026-10-11/restore-browser-green
+
+[WebServer] (node:3144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+Running 2 tests using 1 worker
+
+(node:3192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests/recovery.spec.ts:97:1 › lost restore response remains read-only and retries exactly one revision (1.2s)
+  ✘  2 [chromium] › tests/recovery.spec.ts:121:1 › lost restore response keeps the candidate editor read-only until receipt retry completes (5.9s)
+
+
+  1) [chromium] › tests/recovery.spec.ts:121:1 › lost restore response keeps the candidate editor read-only until receipt retry completes 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('textbox', { name: 'Önerilen kod', exact: true })
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 1
+
+    - setcps(128/60/4)
+    - // restore öncesi aday
+    - note("c3").s("sine")
+    + setcps(120/60/4)note("c2").s("sine")setcps(128/60/4)// restore öncesi adaynote("c3").s("sine")
+
+    Call log:
+      - Expect "toHaveText" getByRole('textbox', { name: 'Önerilen kod', exact: true }) with timeout 5000ms
+      - waiting for getByRole('textbox', { name: 'Önerilen kod', exact: true })
+        14 × locator resolved to <div translate="no" role="textbox" autocorrect="off" spellcheck="false" class="cm-content" autocapitalize="off" aria-readonly="true" aria-multiline="true" contenteditable="false" aria-label="Önerilen kod" writingsuggestions="false" data-language="javascript">…</div>
+           - unexpected value "setcps(120/60/4)note("c2").s("sine")setcps(128/60/4)// restore öncesi adaynote("c3").s("sine")"
+
+
+      141 |   await expect(candidate).toHaveAttribute('aria-readonly', 'true');
+      142 |   await candidate.focus(); await candidate.press('End'); await candidate.press('x');
+    > 143 |   await expect(candidate).toHaveText(code);
+          |                           ^
+      144 |   await page.getByRole('button', { name: 'Geri almayı yeniden dene' }).click();
+      145 |   await expect(editor).toHaveText('');
+      146 |   await expect(candidate).toHaveAttribute('aria-readonly', 'false');
+        at /Users/ronican/orca/workspaces/elmali/elmali-t15-live/tests/recovery.spec.ts:143:27
+
+    Error Context: docs/evaluation/2026-10-11/restore-browser-green/recovery-lost-restore-resp-734dc-til-receipt-retry-completes-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs/evaluation/2026-10-11/restore-browser-green/recovery-lost-restore-resp-734dc-til-receipt-retry-completes-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace docs/evaluation/2026-10-11/restore-browser-green/recovery-lost-restore-resp-734dc-til-receipt-retry-completes-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/recovery.spec.ts:121:1 › lost restore response keeps the candidate editor read-only until receipt retry completes 
+  1 passed (7.8s)

@@ -1,0 +1,15 @@
+
+> elmali@0.1.0 test
+> vitest run tests/restore-candidate.test.ts
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+(node:147) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:52:34
+   Duration  138ms (transform 50%, tests 38%, import 11%, worker 2%)
+
