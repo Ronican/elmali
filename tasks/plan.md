@@ -2,7 +2,7 @@
 
 Durum: TDD plan review bulguları kapandı, teknik kontrol noktası 1 geçti. Güncel ürün kanıtları todo.md, aktif Orca dispatch ve sahiplikler docs/orchestration.md'dedir. Tarih: 11 Ekim 2026.
 
-Güncel DAG dilimi: T05 backend ve T06 editör temeli entegre. T06 chat/diff UI, T07/T14 ses+T09 tarifler ve T11/T12 context paralel ilerler. T14.1'in oturuma bağlı backend validation ataması ayrı, dosya sahipliği çakışmayan worker'dadır; gerekçe tarayıcı sonucu ile üretim onarımının güvenli bağlanmasıdır. Ardından T11/T13 üretim orkestrasyonu bu modülleri bağlar; T15 birleşmiş kabul kontrolü en son çalışır. Görev/requirement ID'leri değişmez.
+Güncel DAG dilimi: T05 backend, T07/T14 ses, T09 tarifler, T11/T12 context ve T14 backend atama temeli entegre. T13 üretim orkestrasyonu bu modülleri bağlarken T06 tam UI ve T15 değerlendirme aracı bağımsız ilerler. T13'ün mounted API checkpoint'i UI'a kesin SHA ile aktarılır. Son R02 bağımsız review ve T15 gerçek iki mod değerlendirmesi tamamlanmış UI/T13/araç bağımlılıklarını bekler; gerçek ses/model kaynakları ayrıca tek sahibine devredilir. Görev/requirement ID'leri değişmez.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 
