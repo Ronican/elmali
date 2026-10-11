@@ -1,6 +1,6 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: mevcut plan TDD ve gözetimli Orca uygulaması için güncellendi; bağımsız review ve T01 temeli sırada. Tarih: 11 Ekim 2026.
+Durum: TDD plan review bulguları kapandı, T01 entegre/doğrulandı; T02/T03/T04 paralel Orca dalgası çalışıyor. Tarih: 11 Ekim 2026.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 
@@ -112,4 +112,4 @@ T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturum
 
 Kullanıcı davranışları ve durum/API sözleşmeleri şimdi yazılıdır. Strudel izolasyon tekniği, kurulu Codex'in etkin araç ayarları, ölçü geçişi ve alt görev yönetiminin gerçek mekanizması deney kapılarıdır. Bu dört teknik ayrıntıya kanıt olmadan kesin paket/API adı atamak planı daha güvenilir yapmaz; deneyin çıktısı ve kabul şartı şimdiden tanımlanmıştır.
 
-Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Sıradaki uygulanabilir dilim T01.1; ilk tamamlanmış ürün kontrol noktası T06.
+Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Aktif hazır dalga T02/T03/T04; ilk tamamlanmış ürün kontrol noktası T06.

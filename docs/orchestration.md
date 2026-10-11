@@ -18,9 +18,9 @@ Plan/SPEC/contracts/todo ve entegrasyon koordinatörde. T01 boyunca package/lock
 |---|---|---|---|---|
 | R00 plan review | task_0486b92114b5 / ctx_6625fd8b0b39 | /Users/ronican/orca/workspaces/elmali/elmali-r00-review | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_873fd8d9-daa0-4b83-9ecd-75d36a1f4914 |
 | T01 temel | task_9b5b4582f5f9 / ctx_7702c25d372c | /Users/ronican/orca/workspaces/elmali/elmali-t01-bootstrap | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_8e947607-2ebe-4dd5-9c5d-0f31fa89d19f |
-| T02/G01/G04 | task_d4cc224d125a / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
-| T03/G02/G03 | task_f16e9f06f2d6 / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
-| T04 | task_c137b99f6235 / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
+| T02/G01/G04 | task_d4cc224d125a / ctx_7479bf9a7cb3 | /Users/ronican/orca/workspaces/elmali/elmali-t02-codex | 0dcefbc36e27b2764ec8e804690288435d25d6f2 | structworker_b1e9f29d-f3fb-41db-97ca-7c3ba3bdd6d5 |
+| T03/G02/G03 | task_f16e9f06f2d6 / ctx_ff0347a06b54 | /Users/ronican/orca/workspaces/elmali/elmali-t03-audio | 0dcefbc36e27b2764ec8e804690288435d25d6f2 | structworker_db30ae7c-724e-4f0a-bc19-4e1a9a158f7f |
+| T04 | task_c137b99f6235 / ctx_9922a8339b18 | /Users/ronican/orca/workspaces/elmali/elmali-t04-state | 0dcefbc36e27b2764ec8e804690288435d25d6f2 | structworker_829cecd0-3c40-490b-bac0-6db7ba3df4c8 |
 | R00-R düzeltme kontrolü | task_fb5330e9fe43 / ctx_8db70482c2b4 | mevcut elmali-r00-review child | 9a2385c; integration belgelerini salt-okur | structworker_1694e6f3-e769-40ba-8398-02794bf04e32 |
 
 İki başlangıç receipt'i `ready`, `turnStart: observed`; requested/effective model `gpt-6.1-sol`, effort `high`. Setup hook bulunmadı; child oluşturma başarılı. Her iki child HEAD ayrıca Git ile doğrulandı.
@@ -28,3 +28,7 @@ Plan/SPEC/contracts/todo ve entegrasyon koordinatörde. T01 boyunca package/lock
 Ürün tamamlanması yalnız tasks/todo.md'de entegrasyon kanıtıyla işaretlenir. Runtime timeout'u ölüm kanıtı sayılmaz. Settlement sonrası immediate reuse veya release, ardından delivery ack.
 
 R00 `9a2385c` raporu `00a02fd` ile entegre edildi. Altı bulgunun belge düzeltmesi `0dc2abe`/`de9f5cd` içinde. R00 succeeded dispatch `ctx_6625fd8b0b39` released, transcript archived. Runtime structured worker'ı `--terminal` ile reuse denemesinde `terminal_unsupported_for_agent_session` döndürdü; task ready durumu incelendi, eski settled kaynak release edildi ve aynı worktree'de yeni worker-start kullanıldı. Retry edilmiş/çift aktif editör yok. Bu sürümde sonraki settled structured worker'lar release edilip gerekli yeni dispatch taze agent ile mevcut/child worktree'de açılacak.
+
+R00-R `1dd17b2` → integration `b0cd265`; altı bulgu kapalı, dispatch released. T01 `1cf89ad/e275108/f85f5da` → integration `6eaac33/cb8332c/7a4ee7a`; 7 unit/integration +1 Chromium, typecheck/lint/build/FTS5/lifecycle root'ta tekrar geçti; dispatch released. Worktree/branch'ler kanıt için korunuyor, agent kaynakları kapatıldı.
+
+İkinci dalganın üç HEAD'i coordinator Git komutlarıyla 0dcefbc'ye eşlendi. Üç launch da ready/turnStart observed ve effective gpt-6.1-sol/high. Test portları sırasıyla 4311/4312/4313; ELMALI_TEST_PORT kullanılır. Gerçek Codex yalnız T02, gerçek ses yalnız T03. Paket/lock/config/shared ve app/index yazarlığı artık koordinatörde. Sonraki hazır ürün işi bu dalga sonuçları sonrasında T05/T06, T09/T10'dur.
