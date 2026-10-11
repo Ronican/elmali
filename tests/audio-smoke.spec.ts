@@ -1,7 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import type { KnowledgeCorpus } from '../server/retrieval.ts';
+import type { BoundaryUpdate, AudioHealth } from '../src/audio/controller.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { rolldown } from 'rolldown';
-import type { BoundaryUpdate } from '../src/audio/controller.ts';
 
 let demo = '';
 test.beforeAll(async () => {
@@ -590,3 +591,50 @@ test(`T07 ${crossed ? 'crossed audio boundary defers visibly' : 'inside final20m
 });
 }
 
+test('T09 every original recipe executes in pinned isolated runtime with nonzero healthy output', async ({ page }) => {
+  test.setTimeout(100_000);
+  const corpus = JSON.parse(await readFile('knowledge/strudel/recipes.json', 'utf8')) as KnowledgeCorpus;
+  await open(page);
+  for (const recipe of corpus.recipes) {
+    await prepare(page, recipe.code);
+    await expect(page.locator('#result')).toHaveText('ok');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.locator('#status')).toHaveText('playing');
+    if (recipe.tags.includes('arrangement')) {
+      await expect.poll(async () => (await readEvidence(page)).evidence.evidence.some(event => event.sound === 'triangle'), { timeout: 50_000 }).toBe(true);
+      const thirdSection = (await readEvidence(page)).evidence.evidence.find(event => event.sound === 'triangle')!.time;
+      await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: { windowStart: number } | null } } }).audioTest.controller.health?.windowStart ?? 0), { timeout: 10_000 }).toBeGreaterThanOrEqual(thirdSection);
+    }
+    await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: { check: { status: string }; windowStart: number } | null } } }).audioTest.controller.health?.check.status), { timeout: 8000 }).toBe('passed');
+    const actual = await page.evaluate(() => {
+      const controller = (window as unknown as { audioTest: { controller: { validation: Record<string, unknown>; health: AudioHealth } } }).audioTest.controller;
+      return { ...controller.validation, health: controller.health };
+    });
+    expect(actual).toMatchObject({ bpm: 120, durationSeconds: 60, loopCycles: 30, engineVersion: recipe.engineVersion, sampleManifestVersion: recipe.sampleManifestVersion });
+    const observed = await readEvidence(page);
+    expect(actual.health.peak).toBeGreaterThan(0.0001);
+    expect(observed.evidence.evidence.every(event => event.bpm === 120)).toBe(true);
+    if (process.env.ELMALI_RECORD_AUDIO_EVIDENCE === '1') {
+      await mkdir('knowledge/strudel/evidence', { recursive: true });
+      await writeFile(`knowledge/strudel/evidence/${recipe.id}.json`, JSON.stringify({ id: recipe.id, checkedAt: new Date().toISOString(), ...actual, scheduled: observed.evidence.evidence, listening: 'pending', method: 'Actual isolated Chromium runtime on port4312, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section' }, null, 2) + '\n');
+    }
+    console.log('T09 recipe runtime', recipe.id, JSON.stringify(actual));
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  }
+});
+
+test('T09 wrong 120BPM conversion and remote/default missing sample fail; correct 0.5CPS runs', async ({ page }) => {
+  await open(page);
+  for (const [code, error] of [
+    ['setcps(120/60); s("elmali_kick*4")', 'UNSUPPORTED_TEMPO'],
+    ['setcpm(120); s("elmali_kick*4")', 'UNSUPPORTED_TEMPO'],
+    ['setcps(0.5); s("bd*4")', 'MISSING_SAMPLE'],
+  ]) {
+    await prepare(page, code);
+    await expect(page.locator('#result')).toHaveText(error);
+  }
+  await prepare(page, 'setcps(0.5); s("elmali_kick*4").gain(0.25)');
+  await expect(page.locator('#result')).toHaveText('ok');
+  const bpm = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: { bpm: number } } } }).audioTest.controller.validation.bpm);
+  expect(bpm).toBe(120);
+});

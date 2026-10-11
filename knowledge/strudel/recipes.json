@@ -1,0 +1,283 @@
+{
+  "version": "elmali-strudel-recipes-v1",
+  "sources": [
+    {
+      "id": "strudel-cycles",
+      "title": "Understanding Cycles",
+      "url": "https://strudel.cc/understand/cycles/",
+      "publisher": "Strudel",
+      "author": "Strudel documentation contributors",
+      "origin": "official-docs",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Cycle rate is separate from beats per minute; beats-per-cycle must be explicit.",
+      "status": "sourced"
+    },
+    {
+      "id": "strudel-synths",
+      "title": "Strudel basic synth waveforms",
+      "url": "https://strudel.cc/learn/synths/",
+      "publisher": "Strudel",
+      "author": "Strudel contributors",
+      "origin": "official-docs",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "Documentation license not established; link and original paraphrase only, no copied examples",
+      "evidence": "Official basic sine, triangle, square and sawtooth API reference.",
+      "status": "sourced"
+    },
+    {
+      "id": "strudel-effects",
+      "title": "Strudel effects",
+      "url": "https://strudel.cc/learn/effects/",
+      "publisher": "Strudel",
+      "author": "Strudel contributors",
+      "origin": "official-docs",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "Documentation license not established; link and original paraphrase only, no copied examples",
+      "evidence": "Official cutoff/resonance, envelope and native delay vocabulary; Elmali uses stricter numeric ranges.",
+      "status": "sourced"
+    },
+    {
+      "id": "strudel-mini",
+      "title": "Strudel mini notation",
+      "url": "https://strudel.cc/learn/mini-notation/",
+      "publisher": "Strudel",
+      "author": "Strudel contributors",
+      "origin": "official-docs",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "Documentation license not established; link and original paraphrase only, no copied examples",
+      "evidence": "Official sequence, rest, subdivision and cycle-alternation notation reference.",
+      "status": "sourced"
+    }
+  ],
+  "cards": [],
+  "recipes": [
+    {
+      "id": "elmali-techno-drum",
+      "title": "Techno kick and synthetic ticks",
+      "family": "techno",
+      "genreId": "techno",
+      "aliases": {
+        "tr": [
+          "Dörtlük kick ve ince sentetik vuruşlar"
+        ],
+        "en": [
+          "four on floor synthetic ticks"
+        ]
+      },
+      "tags": [
+        "techno",
+        "drum",
+        "120-bpm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini"
+      ],
+      "reviewedAt": "2026-10-11",
+      "status": "runtime_verified",
+      "origin": "Original Elmali audio worker composition; API syntax grounded in official docs, no third-party music/example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcps(0.5);\nconst drums = s(\"elmali_kick*4\").gain(0.28);\nconst ticks = note(\"c6*8\").s(\"triangle\").decay(0.012).sustain(0).gain(0.09);\nstack(drums, ticks)",
+      "purpose": "Quarter kick plus eight short high triangle ticks; these are synthetic percussion, not a sampled hi-hat.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-techno-drum.json",
+        "checkedAt": "2026-10-11T12:20:23.030Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-house-bass",
+      "title": "House offbeat bass",
+      "family": "house",
+      "genreId": "house",
+      "aliases": {
+        "tr": [
+          "Sekizlik aralarda bas"
+        ],
+        "en": [
+          "offbeat bass"
+        ]
+      },
+      "tags": [
+        "house",
+        "bass",
+        "120-bpm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini",
+        "strudel-effects"
+      ],
+      "reviewedAt": "2026-10-11",
+      "status": "runtime_verified",
+      "origin": "Original Elmali audio worker composition; API syntax grounded in official docs, no third-party music/example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst bass = note(\"~ c2 ~ g1 ~ bb1 ~ c2\").s(\"sawtooth\").cutoff(650).resonance(1).decay(0.12).sustain(0.2).gain(0.18);\nbass",
+      "purpose": "Offbeat low bass with a descending inner note and a restrained low-pass tone.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-house-bass.json",
+        "checkedAt": "2026-10-11T12:20:29.503Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-house-melody",
+      "title": "House alternating melodic answer",
+      "family": "house",
+      "genreId": "house",
+      "aliases": {
+        "tr": [
+          "İki ölçülük melodik cevap"
+        ],
+        "en": [
+          "two bar melodic answer"
+        ]
+      },
+      "tags": [
+        "house",
+        "melody",
+        "120-bpm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini",
+        "strudel-effects"
+      ],
+      "reviewedAt": "2026-10-11",
+      "status": "runtime_verified",
+      "origin": "Original Elmali audio worker composition; API syntax grounded in official docs, no third-party music/example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcps(0.5);\nconst melody = note(\"<c4 e4> ~ g4 <bb4 a4>\").s(\"triangle\").attack(0.01).release(0.12).gain(0.16);\nmelody",
+      "purpose": "Alternating first and final notes create a two-bar answer with a rest, separate from the bass role.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-house-melody.json",
+        "checkedAt": "2026-10-11T12:20:34.687Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-techno-echo",
+      "title": "Techno restrained echo stabs",
+      "family": "techno",
+      "genreId": "techno",
+      "aliases": {
+        "tr": [
+          "Gecikmeli kısa synth vuruşları"
+        ],
+        "en": [
+          "restrained echo stabs"
+        ]
+      },
+      "tags": [
+        "techno",
+        "effects",
+        "120-bpm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini",
+        "strudel-effects"
+      ],
+      "reviewedAt": "2026-10-11",
+      "status": "runtime_verified",
+      "origin": "Original Elmali audio worker composition; API syntax grounded in official docs, no third-party music/example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst stabs = note(\"<c3 eb3> ~ g3 ~\").s(\"sine\").decay(0.08).sustain(0).gain(0.19).delay(0.24).delaytime(0.25).delayfeedback(0.35);\nstabs",
+      "purpose": "Two short pitched stabs per bar with bounded native delay; preserve drum and bass layers when adding this role.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-techno-echo.json",
+        "checkedAt": "2026-10-11T12:20:40.032Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-techno-arrangement",
+      "title": "Techno three-stage 60-second arrangement",
+      "family": "techno",
+      "genreId": "techno",
+      "aliases": {
+        "tr": [
+          "Üç bölümlü altmış saniyelik düzenleme"
+        ],
+        "en": [
+          "three stage sixty second arrangement"
+        ]
+      },
+      "tags": [
+        "techno",
+        "arrangement",
+        "120-bpm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini"
+      ],
+      "reviewedAt": "2026-10-11",
+      "status": "runtime_verified",
+      "origin": "Original Elmali audio worker composition; API syntax grounded in official docs, no third-party music/example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcps(0.5);\nconst drums = s(\"elmali_kick*4\").gain(0.26);\nconst bass = note(\"c2 ~ c2 eb2\").s(\"sawtooth\").cutoff(800).gain(0.14);\nconst melody = note(\"~ g4 ~ bb4\").s(\"triangle\").gain(0.10).release(0.1);\nslowcat(...Array(10).fill(drums), ...Array(10).fill(stack(drums, bass)), ...Array(10).fill(stack(drums, bass, melody)))",
+      "purpose": "Thirty120BPM bars:10drums,10drums+bass,10all layers. Each bar retains its own note rate; no slow(10) tempo/rate drift.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-techno-arrangement.json",
+        "checkedAt": "2026-10-11T12:21:26.397Z"
+      },
+      "listening": "pending"
+    }
+  ]
+}
