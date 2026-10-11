@@ -10,7 +10,7 @@ async function send(page: Page, message = '128 BPM melodi üret') {
   await page.getByLabel('Mesajınız').fill(message); await page.getByRole('button', { name: 'Gönder', exact: true }).click();
 }
 
-test('Turkish chat produces an independent candidate; acceptance saves and stays silent', async ({ page }) => {
+test('Turkish chat produces an independent candidate; acceptance saves and stays silent', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByLabel('Yeni proje adı').fill('İlk jam');
   await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
@@ -21,6 +21,13 @@ test('Turkish chat produces an independent candidate; acceptance saves and stays
   await page.getByRole('button', { name: 'Gönder', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toContainText('128');
   await expect(draft).toContainText('120');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole('textbox', { name: 'Önerilen kod', exact: true }).focus();
+    await page.getByRole('textbox', { name: 'Önerilen kod', exact: true }).press('ControlOrMeta+Alt+n');
+    await page.screenshot({ path: testInfo.outputPath(`diff-${width}.png`), fullPage: true });
+  }
   await page.getByRole('button', { name: 'Tümünü kabul et', exact: true }).click();
   await expect(draft).toContainText('128');
   await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
@@ -28,6 +35,32 @@ test('Turkish chat produces an independent candidate; acceptance saves and stays
   await page.reload();
   await expect(draft).toContainText('128');
   await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
+});
+
+test('Standard reports actual child review tasks and mounted knowledge coverage', async ({ page }) => {
+  await project(page, 'Standard inceleme');
+  await page.getByRole('button', { name: 'Standard', exact: true }).click();
+  await send(page, 'house 128 BPM üret');
+  await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Model görevleri')).toContainText('Bağımsız inceleme · Tamamlandı');
+  await expect(page.getByLabel('Model görevleri')).toContainText('studio-thread-');
+  await page.locator('.knowledge > summary').click();
+  await expect(page.locator('.knowledge')).toContainText('Motorla doğrulanmış tarif:');
+  const id = await page.getByLabel('Proje seçimi').inputValue();
+  const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
+  expect(snapshot.runs.at(-1).providerIds.childThreadIds).toHaveLength(1);
+  expect(snapshot.runs.at(-1).metrics.activeMs).toBeGreaterThan(0);
+});
+
+test('manual edit after partial acceptance makes the remaining hunk stale', async ({ page }) => {
+  await project(page, 'Kısmi kabul ve manuel'); await send(page);
+  await page.getByRole('button', { name: 'Değişiklik 1 kabul et', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Çalışma kodu', exact: true }).fill(base.replace('120', '128') + '\n// manuel katman');
+  await expect(page.getByRole('button', { name: 'Değişiklik 1 kabul et', exact: true })).toBeDisabled();
+  await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Çalışma kodu', exact: true })).toContainText('manuel katman');
+  await expect(page.getByRole('button', { name: 'Tümünü kabul et', exact: true })).toBeDisabled();
 });
 
 test('reject A, accept B and reload preserves only the accepted change', async ({ page }) => {
@@ -134,6 +167,60 @@ test('failed autosave prevents generation and keeps the message and draft', asyn
 
 test.describe('actual UI audio @audio', () => {
   test.skip(process.env.ELMALI_UI_AUDIO !== '1', 'Exclusive real audio grant and explicit UI audio test opt-in required.');
+  test('assigned browser validation persists through actual HTTP and SQLite without autoplay', async ({ page }) => {
+    await project(page, 'Sunucu ses kontrolü'); await send(page);
+    await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toBeVisible();
+    const id = await page.getByLabel('Proje seçimi').inputValue();
+    await expect.poll(async () => {
+      const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
+      return snapshot.validations.at(-1)?.checks.runtime.status;
+    }).toBe('passed');
+    const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
+    expect(snapshot.validations.at(-1).checks.audioHealth.status).toBe('not_run');
+    expect(snapshot.runs.at(-1).runtimeId).toBeTruthy();
+    await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
+    await page.reload();
+    const restored = await page.request.get(`/api/projects/${id}`).then(response => response.json());
+    expect(restored.validations).toEqual(snapshot.validations);
+  });
+  test('equal-code duration acceptance survives reload and real Play selects the accepted loop', async ({ page }) => {
+    await project(page, 'Yalnız süre'); await send(page, 'yalnız süre 30 saniye');
+    await expect(page.getByRole('button', { name: 'Tümünü kabul et', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Değişiklik 1 kabul et', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Tümünü kabul et', exact: true }).click();
+    await page.reload();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.getByLabel('Döngü süresi')).toContainText('Çalan döngü: 30.00 s');
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  });
+  test('invalid candidate acceptance saves code; failed check preserves active sound and blocks Apply', async ({ page }) => {
+    await project(page, 'Geçersiz aday'); await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const status = page.getByRole('status', { name: 'Ses durumu', exact: true }); await expect(status).toContainText('BPM 120');
+    await send(page); await page.getByRole('textbox', { name: 'Önerilen kod', exact: true }).fill('note(');
+    await page.getByRole('button', { name: 'Tümünü kabul et', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Çalışma kodu', exact: true })).toHaveText('note(');
+    await page.locator('.checks > summary').click();
+    await page.getByRole('button', { name: 'Çalışma kodunu kontrol et', exact: true }).click();
+    await expect(page.locator('.checks')).toContainText('Motor: Başarısız');
+    await expect(status).toContainText('BPM 120'); await expect(status).toContainText('Ses çalıyor');
+    await expect(page.getByRole('button', { name: 'Uygula', exact: true })).toBeDisabled();
+    await page.getByRole('button', { name: 'Stop', exact: true }).click(); await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Çalışma kodu', exact: true })).toHaveText('note(');
+  });
+  test('failed autosave prevents Play and Apply selection without replacing active audio', async ({ page }) => {
+    await project(page, 'Ses kayıt bariyeri');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const status = page.getByRole('status', { name: 'Ses durumu', exact: true }); await expect(status).toContainText('BPM 120');
+    await page.route('**/api/projects/*/draft', route => route.abort());
+    await page.getByRole('textbox', { name: 'Çalışma kodu', exact: true }).fill(base.replace('120', '128'));
+    await expect(page.getByRole('button', { name: 'Uygula', exact: true })).toBeDisabled();
+    await page.locator('.checks > summary').click(); await page.getByRole('button', { name: 'Çalışma kodunu kontrol et', exact: true }).click();
+    await expect(status).toContainText('BPM 120'); await expect(status).toContainText('Bekleyen sürüm —');
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Sunucuya ulaşılamadı' }).first()).toBeVisible();
+    await expect(status).toContainText('Ses duruyor');
+  });
   test('first Play flushes, measures real output; Apply captures immutable queue and Stop clears it', async ({ page }) => {
     await page.addInitScript(() => {
       const Native = window.AudioContext; const contexts: AudioContext[] = [];

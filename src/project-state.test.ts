@@ -8,7 +8,7 @@ function snapshot(id: string): ProjectSnapshot {
   return {
     project: { id, name: id, mode: 'standard', settingsVersion: 0, brief: '', activeRevisionId: null, createdAt: '', updatedAt: '' },
     draft: { projectId: id, code: '', version: 0, codeHash: '', updatedAt: '' },
-    revisions: [], messages: [], proposals: [], runs: [], lastSeq: 0,
+    revisions: [], messages: [], proposals: [], runs: [], lastSeq: 0, tasks: [], validations: [], validationRequests: [],
   };
 }
 function fixture() {

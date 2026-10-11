@@ -4,7 +4,7 @@ import type { ProjectSnapshot } from './api';
 import type { AppEvent, Run } from '../shared/types';
 
 const run: Run = { id: 'run', projectId: 'a', mode: 'fast', status: 'running', inputSnapshot: { code: '', codeHash: '', draftVersion: 0, message: '', brief: '', sourceIds: [] }, deadline: '', providerIds: {} };
-const snapshot: ProjectSnapshot = { project: { id: 'a', name: 'a', mode: 'standard', settingsVersion: 0, activeRevisionId: null, brief: '', createdAt: '', updatedAt: '' }, draft: { projectId: 'a', code: 'local', version: 1, codeHash: 'h', updatedAt: '' }, runs: [run], messages: [{ id: 'm', projectId: 'a', runId: 'run', content: '', role: 'assistant', sourceIds: [], createdAt: '' }], proposals: [], revisions: [], lastSeq: 2 };
+const snapshot: ProjectSnapshot = { project: { id: 'a', name: 'a', mode: 'standard', settingsVersion: 0, activeRevisionId: null, brief: '', createdAt: '', updatedAt: '' }, draft: { projectId: 'a', code: 'local', version: 1, codeHash: 'h', updatedAt: '' }, runs: [run], messages: [{ id: 'm', projectId: 'a', runId: 'run', content: '', role: 'assistant', sourceIds: [], createdAt: '' }], proposals: [], revisions: [], tasks: [], validations: [], validationRequests: [], lastSeq: 2 };
 function event(type: AppEvent['type'], data: unknown, seq = 3): AppEvent { return { seq, type, projectId: 'a', runId: 'run', at: '', data } as AppEvent; }
 
 test('stream deltas append once and an old project event never alters current project', () => {

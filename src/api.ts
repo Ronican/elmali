@@ -1,6 +1,6 @@
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, KnowledgeSummary, Project, ProjectSnapshot as SharedProjectSnapshot, Proposal, ProposalDecisionCommand, ProviderStatus, Revision, Run, Validation, ValidationResultCommand, ValidationRuntime } from '../shared/types';
 
-export type ProjectSnapshot = Omit<SharedProjectSnapshot, 'tasks' | 'validations' | 'validationRequests'> & Partial<Pick<SharedProjectSnapshot, 'tasks' | 'validations' | 'validationRequests'>>;
+export type ProjectSnapshot = SharedProjectSnapshot;
 export interface SettingsCommand { commandId: string; mode: GenerationMode; expectedSettingsVersion: number }
 export interface RestoreCommand { commandId: string; revisionId: string; expectedDraftVersion: number }
 export class ApiFailure extends Error {

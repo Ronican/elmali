@@ -9,7 +9,7 @@ export type Selection = AudioSnapshot & { label: string };
 export interface TransportView {
   status: TransportState; busy: boolean; error: string | null; validation: AudioValidation | null;
   active: ValidationIdentity | null; queued: ValidationIdentity | null; activeLabel: string; queuedLabel: string;
-  bpm: number | null; boundary: BoundaryUpdate | null; health: AudioHealth | null; volume: number;
+  bpm: number | null; durationSeconds: number | null; boundary: BoundaryUpdate | null; health: AudioHealth | null; volume: number;
   failure: { codeHash: string; checks: ValidationChecks } | null;
 }
 export function validFor(value: AudioValidation | null, snapshot: AudioSnapshot, epoch: number) {
@@ -20,18 +20,27 @@ export function validFor(value: AudioValidation | null, snapshot: AudioSnapshot,
 }
 export function createTransport(factory: typeof createAudioController = createAudioController) {
   let controller: ReturnType<typeof createAudioController> | null = null;
-  let state: TransportView = { status: 'stopped', busy: false, error: null, validation: null, active: null, queued: null, activeLabel: '—', queuedLabel: '—', bpm: null, boundary: null, health: null, volume: 0.5, failure: null };
+  let state: TransportView = { status: 'stopped', busy: false, error: null, validation: null, active: null, queued: null, activeLabel: '—', queuedLabel: '—', bpm: null, durationSeconds: null, boundary: null, health: null, volume: 0.5, failure: null };
   const listeners = new Set<() => void>();
-  const selections = new Map<string, { label: string; bpm: number }>();
+  type Selected = { label: string; bpm: number; durationSeconds: number };
+  let selected: Selected | null = null;
+  let activeSelection: Selected | null = null;
+  let queuedSelection: Selected | null = null;
+  const applications = new Map<number, Selected>();
   let ticket = 0;
   const publish = (patch: Partial<TransportView>) => { state = { ...state, ...patch }; listeners.forEach(listener => listener()); };
+  function rememberBoundary(boundary: BoundaryUpdate, selection: Selected | null) {
+    const prior = boundary.priorCommitted ?? state.boundary?.priorCommitted;
+    for (const time of applications.keys()) if (time !== boundary.targetTime && time !== prior?.targetTime) applications.delete(time);
+    if (selection) applications.set(boundary.targetTime, selection);
+  }
   function sync() {
     if (!controller) return;
     const active = controller.active; const queued = controller.queued;
-    publish({ status: controller.state, validation: controller.validation, active, queued, activeLabel: active ? selections.get(active.codeHash)?.label ?? active.codeHash.slice(0, 8) : '—', queuedLabel: queued ? selections.get(queued.codeHash)?.label ?? queued.codeHash.slice(0, 8) : '—', bpm: active ? selections.get(active.codeHash)?.bpm ?? null : null, health: controller.health });
+    publish({ status: controller.state, validation: controller.validation, active, queued, activeLabel: active ? activeSelection?.label ?? active.codeHash.slice(0, 8) : '—', queuedLabel: queued ? queuedSelection?.label ?? queued.codeHash.slice(0, 8) : '—', bpm: active ? activeSelection?.bpm ?? null : null, durationSeconds: active ? activeSelection?.durationSeconds ?? null : null, health: controller.health });
   }
   function runtime() {
-    controller ??= factory({ onState: (status, error) => { publish({ status, ...(error ? { error } : {}) }); sync(); }, onApplied: () => sync(), onQueued: boundary => { publish({ boundary }); sync(); }, onMissedBoundary: boundary => publish({ boundary, error: 'Ölçü sınırı kaçırıldı; sonraki güvenli ölçü bekleniyor.' }), onHealth: health => { publish({ health }); sync(); } });
+    controller ??= factory({ onState: (status, error) => { publish({ status, ...(error ? { error } : {}) }); sync(); }, onApplied: applied => { activeSelection = applications.get(applied.targetTime) ?? activeSelection; applications.delete(applied.targetTime); sync(); }, onQueued: boundary => { queuedSelection = selected; rememberBoundary(boundary, selected); publish({ boundary }); sync(); }, onMissedBoundary: boundary => { rememberBoundary(boundary, queuedSelection); publish({ boundary, error: 'Ölçü sınırı kaçırıldı; sonraki güvenli ölçü bekleniyor.' }); }, onHealth: health => { publish({ health }); sync(); } });
     return controller;
   }
   async function capture(selection: Selection) {
@@ -46,7 +55,7 @@ export function createTransport(factory: typeof createAudioController = createAu
     try {
       const value = validFor(audio.validation, snapshot, audio.runtimeEpoch) ? audio.validation! : await audio.prepare(snapshot);
       if (!validFor(value, snapshot, audio.runtimeEpoch)) throw new Error('STALE_VALIDATION');
-      selections.set(value.codeHash, { label: snapshot.label, bpm: value.bpm }); publish({ failure: null }); sync();
+      selected = { label: snapshot.label, bpm: value.bpm, durationSeconds: value.durationSeconds }; publish({ failure: null }); sync();
       return audio;
     } catch (error) { publish({ failure: { codeHash: snapshot.codeHash!, checks: failureChecks(error instanceof Error ? error.message : 'AUDIO_UNAVAILABLE') } }); throw error; }
   }
@@ -67,18 +76,19 @@ export function createTransport(factory: typeof createAudioController = createAu
       const gesture = event;
       const snapshot = await capture(await select()); if (current !== ticket) return;
       const audio = await prepared(snapshot); if (current !== ticket) return;
-      await audio.play(gesture);
+      await audio.play(gesture); activeSelection = selected;
     }),
     apply: (select: () => Promise<Selection>) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; const audio = await prepared(snapshot); if (current !== ticket) return; await audio.scheduleApply(); }),
     preview: (event: Event, select: () => Promise<Selection>) => action(async current => {
       const gesture = event;
       const snapshot = await capture(await select()); if (current !== ticket) return;
+      applications.clear(); queuedSelection = null; publish({ boundary: null });
       const audio = runtime(); await audio.preview(snapshot, gesture);
       const value = audio.validation;
-      if (value) selections.set(value.codeHash, { label: snapshot.label, bpm: value.bpm });
+      if (value) activeSelection = { label: snapshot.label, bpm: value.bpm, durationSeconds: value.durationSeconds };
     }),
     async invalidatePreview() { if (!controller) return; await controller.invalidatePreview(); sync(); },
-    async stop() { ++ticket; publish({ busy: false }); await controller?.stop(); sync(); publish({ error: null, boundary: null, health: null }); },
+    async stop() { applications.clear(); activeSelection = null; queuedSelection = null; ++ticket; publish({ busy: false }); await controller?.stop(); sync(); publish({ error: null, boundary: null, health: null }); },
     async exitPreview() { ++ticket; publish({ busy: false }); await controller?.exitPreview(); sync(); },
     async setVolume(volume: number) { try { await runtime().setVolume(volume); publish({ volume }); } catch (error) { publish({ error: error instanceof Error ? error.message : 'AUDIO_UNAVAILABLE' }); throw error; } },
     async dispose() { ++ticket; await controller?.dispose(); controller = null; },

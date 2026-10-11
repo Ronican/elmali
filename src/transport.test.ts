@@ -53,3 +53,29 @@ test('failed evaluation exposes a failed check for exact selected code while act
   expect(state.failure?.checks.audioHealth.status).toBe('not_run');
   expect(state.status).toBe('playing'); expect(state.active?.codeHash).toBe(value.codeHash);
 });
+
+test('same-code duration checks cannot relabel the active snapshot; queued Apply keeps its selected duration', async () => {
+  const initial = await identity(); let value = initial;
+  let active: AudioValidation | null = null; let queued: AudioValidation | null = null;
+  let callbacks: Parameters<typeof createAudioController>[0];
+  const factory: typeof createAudioController = options => {
+    callbacks = options;
+    return {
+      get state() { return queued ? 'queued' : active ? 'playing' : 'stopped'; }, get validation() { return value; }, get active() { return active; }, get queued() { return queued; }, runtimeEpoch: 0, volume: 0.5, health: null,
+      prepare: async input => { const seconds = typeof input === 'string' ? 60 : input.durationSeconds ?? 60; value = { ...initial, durationSeconds: seconds, loopCycles: seconds / 2 }; return value; },
+      play: async () => { active = value; },
+      scheduleApply: async () => { queued = value; callbacks?.onQueued?.({ targetCycle: 2, targetTime: 4 }); },
+      stop: async () => { active = queued = null; }, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+    };
+  };
+  const transport = createTransport(factory);
+  await transport.play(new Event('click'), async () => ({ code, codeHash: initial.codeHash, durationSeconds: 60, label: 'Kabul edilmiş 60s' }));
+  await transport.check(async () => ({ code, codeHash: initial.codeHash, durationSeconds: 30, label: 'Yeni aday 30s' }));
+  expect(transport.getState()).toMatchObject({ activeLabel: 'Kabul edilmiş 60s', durationSeconds: 60 });
+  await transport.apply(async () => ({ code, codeHash: initial.codeHash, durationSeconds: 30, label: 'Yeni aday 30s' }));
+  await transport.check(async () => ({ code, codeHash: initial.codeHash, durationSeconds: 90, label: 'Sonraki taslak 90s' }));
+  expect(transport.getState().queuedLabel).toBe('Yeni aday 30s');
+  callbacks?.onMissedBoundary?.({ targetCycle: 3, targetTime: 6 });
+  active = queued; queued = null; callbacks?.onApplied?.({ codeHash: initial.codeHash, targetCycle: 3, targetTime: 6 });
+  expect(transport.getState()).toMatchObject({ activeLabel: 'Yeni aday 30s', durationSeconds: 30 });
+});

@@ -7,14 +7,17 @@ import { Chat } from './chat';
 import { ProposalPanel } from './proposal-panel';
 import { createTransport } from './transport';
 import { TransportPanel, ValidationPanel } from './transport-panel';
+import { createValidationClient } from './validation-client';
 
 const selectedKey = 'elmali-selected-project';
 function selectedProject() { try { return localStorage.getItem(selectedKey); } catch { return null; } }
 const statusText = { saved: 'Kaydedildi', pending: 'Kaydedilmedi · kayıt bekliyor', saving: 'Kaydediliyor…', error: 'Kaydedilemedi · yerel metin korundu' };
 
 export default function App() {
+  const [api] = useState(() => createApi());
+  const validationClient = useRef<ReturnType<typeof createValidationClient> | null>(null);
   const [transport] = useState(() => createTransport());
-  const [studio] = useState(() => createProjectState(createApi(), { beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); } }));
+  const [studio] = useState(() => createProjectState(api, { beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); }, runtimeId: () => validationClient.current!.ensure() }));
   const state = useSyncExternalStore(studio.subscribe, studio.getState);
   const audio = useSyncExternalStore(transport.subscribe, transport.getState);
   const started = useRef(false);
@@ -30,10 +33,11 @@ export default function App() {
   }, [studio]);
   useEffect(() => {
     mounted.current = true;
-    const close = () => { studio.dispose(); void transport.dispose(); };
+    validationClient.current ??= createValidationClient(api, studio, transport);
+    const close = () => { validationClient.current?.dispose(); studio.dispose(); void transport.dispose(); };
     window.addEventListener('pagehide', close);
     return () => { window.removeEventListener('pagehide', close); mounted.current = false; queueMicrotask(() => { if (!mounted.current) close(); }); };
-  }, [studio, transport]);
+  }, [api, studio, transport]);
   useEffect(() => {
     if (project) {
       try { localStorage.setItem(selectedKey, project.id); } catch { /* Project data stays on the server when selection storage is unavailable. */ }

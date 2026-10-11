@@ -7,31 +7,41 @@ import { FixtureProvider } from '../tests/runs-fixture.ts';
 // Explicit test composition; production index never imports this provider.
 const provider = new FixtureProvider();
 const startTurn = provider.startTurn.bind(provider);
-let ticket = 0;
+let ticket = 0; let thread = 0; let turn = 0;
+let foreground = null;
+provider.startThread = async () => `studio-thread-${++thread}`;
+const emit = (ids, event) => { for (const listener of provider.listeners) listener({ ...ids, ...event }); };
 provider.startTurn = async options => {
-  const ids = await startTurn(options);
+  await startTurn(options);
+  const ids = { threadId: options.threadId, turnId: `studio-turn-${++turn}` };
+  if (options.outputSchema?.properties?.summary) {
+    setTimeout(() => emit(ids, { type: 'finished', status: 'completed', text: JSON.stringify({ summary: 'Test adayı bağımsız incelendi.', issues: [] }) }), 20);
+    return ids;
+  }
+  foreground = ids;
   const current = ++ticket;
   const { snapshot } = JSON.parse(options.input);
   setTimeout(() => {
     if (current !== ticket) return;
-    provider.emit({ type: 'delta', text: 'Ritim hazırlanıyor…' });
+    emit(ids, { type: 'delta', text: 'Ritim hazırlanıyor…' });
     if (snapshot.message.includes('bekle')) return;
     if (snapshot.message.includes('soru')) {
-      provider.emit({ type: 'input', request: { requestId: 'tempo-question', kind: 'question', prompt: 'Tempo seçin' }, questions: [{ id: 'tempo', question: 'Hangi tempo?', options: ['120', '128'] }] });
+      emit(ids, { type: 'input', request: { requestId: 'tempo-question', kind: 'question', prompt: 'Tempo seçin' }, questions: [{ id: 'tempo', question: 'Hangi tempo?', options: ['120', '128'] }] });
       return;
     }
     if (snapshot.message.includes('izin')) {
-      provider.emit({ type: 'input', request: { requestId: 'permission', kind: 'permission', prompt: 'Araç izni gerekiyor' } });
+      emit(ids, { type: 'input', request: { requestId: 'permission', kind: 'permission', prompt: 'Araç izni gerekiyor' } });
       return;
     }
-    provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ code: 'setcps(128/60/4)\n// drum\n// groove\n// layer\nnote("c3").s("sine").gain(0.25)', explanation: 'Tempo ve melodi önerildi.', samples: [], sourceIds: [] }) });
+    emit(ids, { type: 'finished', status: 'completed', text: JSON.stringify({ code: snapshot.message.includes('yalnız süre') ? snapshot.code : 'setcps(128/60/4)\n// drum\n// groove\n// layer\nnote("c3").s("sine").gain(0.25)', explanation: 'Tempo ve melodi önerildi.', samples: [], sourceIds: [] }) });
   }, snapshot.message.includes('gecik') ? 1000 : 80);
   return ids;
 };
 provider.cancel = async thread => { provider.cancelled.push(thread); ticket++; };
 provider.answerInput = (_thread, _request, response) => {
+  const ids = foreground;
   provider.answers.push(response);
-  setTimeout(() => provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ code: 'setcps(120/60/4)\nnote("c3").s("sine")', explanation: 'Yanıtınıza göre hazırlandı.', samples: [], sourceIds: [] }) }), 80);
+  setTimeout(() => emit(ids, { type: 'finished', status: 'completed', text: JSON.stringify({ code: 'setcps(120/60/4)\nnote("c3").s("sine")', explanation: 'Yanıtınıza göre hazırlandı.', samples: [], sourceIds: [] }) }), 80);
 };
 const dataDir = await mkdtemp(join(tmpdir(), 'elmali-studio-e2e-'));
 const port = Number(process.env.ELMALI_TEST_PORT ?? process.env.PORT ?? 4315);
@@ -42,7 +52,7 @@ app.addHook('onRequest', async (request, reply) => {
 });
 app.post('/__studio/disconnect', async () => { for (const stream of streams) stream.end(); return { closed: streams.size }; });
 app.post('/__studio/complete', async () => {
-  provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ code: 'setcps(128/60/4)\nnote("c3").s("sine").gain(0.25)', explanation: 'Yeniden bağlantıdan sonra hazır.', samples: [], sourceIds: [] }) });
+  emit(foreground, { type: 'finished', status: 'completed', text: JSON.stringify({ code: 'setcps(128/60/4)\nnote("c3").s("sine").gain(0.25)', explanation: 'Yeniden bağlantıdan sonra hazır.', samples: [], sourceIds: [] }) });
   return { starts: provider.starts };
 });
 app.get('/__studio/stats', async () => ({ starts: provider.starts, cancelled: provider.cancelled.length, answers: provider.answers.length }));
