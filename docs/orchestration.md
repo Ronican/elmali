@@ -141,3 +141,11 @@ T15 worker ön kontrolde harness'in bazı terminal/teknik hatalarda sonraki iste
 R02 iki Required bulguyu gerçek SQLite ile yeniden üretti: restore öncesi aday autosave kaybı; başarısız source discovery açılışının sonraki başarılı açılış kanıtını kalıcılaştırmama. Kanıt `/tmp/elmali-r02-review-evidence/r02-review.tmp.test.ts`; iki assertion fail, overlapping-question clock testi pass. T08/T12 üst görevleri yeniden açıldı.
 
 Onarım `task_05e1ab53a176 / ctx_44ba535a66ec`, child `elmali-r02-restore`, exactbase `d55d0d06c3e79ff879b5c0d448862d6b21029e82` coordinator Git ile doğrulandı; handle `structworker_24bd2609-b5e2-4460-8da7-cf344c0f52ae`, effective Sol6.1/high, port4316. İlk dilim src/project-state.ts + test/rapor; açık ek sahiplik server/runs.ts + server/orchestrator.test.ts, ikinci bulgu için ayrı TDD/commit. Knowledge/shared/package/migration/plan yazarlığı verilmedi. Gerçek model/audio/browser yok; T15/R02 ile çakışan dosya yazarı yok. Dar düzeltmeler bağımsız reviewer'a exact SHA ile dönecek.
+
+## 13:44 UTC düzeltme checkpoint'i
+
+R02 succeeded/released; b349aef →8264aa5 bağımsız rapor, iki Required bulgu. Restore23081f0 →d394640; harness stop4c2af8a →bda1ebc; T15 ön kontrol kanıtı73d9177 →d3757ca. Root84/84 hedef test/typecheck/lint ve build geçti; restore sonrası recovery Chromium5/5 (8.3s). Gerçek40 çağrı hâlâ0, değerlendirme grant'i dar review sonucu bekliyor.
+
+F2 için `msg_3f9116461c83` yalnız aynı onarım worker'ına server/knowledge.ts ve gerekirse server/knowledge.test.ts ek yazarlığını verdi. Mevcut upsert değişen discovery kaynağını stale yaptığından sınır içindeki atomik promoteSource geçişi gerekir; yalnız aynı ID/URL ve exact discovery-only candidate, stale/withdrawn/trusted kanıt korunur. Yeni genel upsert davranışı veya SQL silme yetkisi yok.
+
+R02-R `task_fe6dd785efc2 / ctx_3dfad9561500`, child `elmali-r02-followup`, exactbase `8264aa51722b89e35f2b8990ccdc2c154f42962f` coordinator Git ile doğrulandı; handle `structworker_f661ab79-e39e-45b8-8eb0-91af5460e8f5`, varsayılan model/effort, port4317. İlk öncelik harness/restore exact diff kontrolü; F2 owner SHA geldiğinde yalnız o commit'in import'u ve bağımsız fixture testi. Tek yazdığı kalıcı artifact docs/reports/R02-followup-review.md; gerçek model/audio/browser yok. Bu dispatch üç düzeltme sonuçlanana kadar açık kalır; T15 canlı kaynakları ayrı yetkilendirilir.
