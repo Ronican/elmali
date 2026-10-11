@@ -7,8 +7,8 @@
     "node": ">=22.23.1 <23"
   },
   "scripts": {
-    "dev": "node server/index.ts --dev",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "dev": "node scripts/audio-build.mjs && node server/index.ts --dev",
+    "build": "node scripts/audio-build.mjs && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "lint": "eslint . --max-warnings 0",
