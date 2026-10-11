@@ -45,6 +45,9 @@ export default function App() {
     }
   }, [project?.id]);
   useEffect(() => {
+    if (project?.id) void validationClient.current!.ensure().catch(() => {});
+  }, [project?.id]);
+  useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       const current = studio.getState();
       if ((current.save && current.save.status !== 'saved') || (current.candidateSave && current.candidateSave.status !== 'saved') || current.pendingMode || current.pendingRestore || current.pendingDecision || current.pendingGenerate || current.pendingCancel || current.busy) event.preventDefault();

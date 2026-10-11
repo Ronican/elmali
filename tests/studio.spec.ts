@@ -10,6 +10,26 @@ async function send(page: Page, message = '128 BPM melodi üret') {
   await page.getByLabel('Mesajınız').fill(message); await page.getByRole('button', { name: 'Gönder', exact: true }).click();
 }
 
+test('opening and reloading a project registers fresh silent leases without model or audio', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.AudioContext; const contexts: AudioContext[] = [];
+    Object.assign(window, { studioContexts: contexts });
+    window.AudioContext = class extends Native { constructor(options?: AudioContextOptions) { super(options); contexts.push(this); } };
+  });
+  const runtimeIds: string[] = []; let starts = 0;
+  page.on('request', request => { if (request.method() === 'POST' && /\/runs$/.test(request.url())) starts++; });
+  page.on('response', async response => {
+    if (response.request().method() === 'POST' && response.url().endsWith('/api/runtimes') && response.ok()) runtimeIds.push((await response.json()).runtimeId);
+  });
+  await project(page, 'Sessiz kayıt');
+  await expect.poll(() => runtimeIds.length).toBe(1);
+  await page.reload(); await expect.poll(() => runtimeIds.length).toBe(2);
+  expect(new Set(runtimeIds).size).toBe(2); expect(starts).toBe(0);
+  const counts = await Promise.all(page.frames().map(frame => frame.evaluate(() => (window as unknown as { studioContexts: AudioContext[] }).studioContexts.length)));
+  expect(counts.every(count => count === 0)).toBe(true);
+  await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
+});
+
 test('Turkish chat produces an independent candidate; acceptance saves and stays silent', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.getByLabel('Yeni proje adı').fill('İlk jam');
