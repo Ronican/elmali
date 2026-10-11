@@ -124,3 +124,27 @@ test('rejected restore retains local text and releases the uncertainty barrier',
   expect(studio.getState().save?.code).toBe('newer local');
   await studio.flush();
 });
+
+test('flush rejects while a settings action owns busy instead of reporting unsaved text as saved', async () => {
+  const { api, projects } = fixture();
+  let resolveSettings!: (project: ProjectSnapshot['project']) => void;
+  api.settings = () => new Promise(resolve => { resolveSettings = resolve; });
+  const studio = createProjectState(api);
+  await studio.initialize('a'); studio.edit('not saved yet');
+  const settings = studio.setMode('fast');
+  await expect(studio.flush()).rejects.toThrow('işlem');
+  expect(projects.a.draft.code).toBe('');
+  expect(studio.getState().save?.code).toBe('not saved yet');
+  resolveSettings({ ...projects.a.project, mode: 'fast', settingsVersion: 1 });
+  await settings; await studio.flush();
+  expect(projects.a.draft.code).toBe('not saved yet');
+});
+
+test('after flush snapshot exposes the saved draft version and hash from the API receipt', async () => {
+  const { api } = fixture();
+  api.write = async (_id, command) => ({ projectId: 'a', code: command.code, version: command.expectedVersion + 1, codeHash: 'server-computed-hash', updatedAt: 'saved-at' });
+  const studio = createProjectState(api);
+  await studio.initialize('a'); studio.edit('new code');
+  await studio.flush();
+  expect(studio.getState().snapshot?.draft).toMatchObject({ code: 'new code', version: 1, codeHash: 'server-computed-hash', updatedAt: 'saved-at' });
+});

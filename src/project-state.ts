@@ -16,11 +16,17 @@ export function createProjectState(api: StudioApi) {
   const publish = (patch: Partial<StudioState>) => { state = { ...state, ...patch }; listeners.forEach(listener => listener()); };
   function install(snapshot: ProjectSnapshot) {
     queue?.dispose();
-    queue = createAutosave(snapshot.draft, command => api.write(snapshot.project.id, command), save => publish({ save }));
+    queue = createAutosave(snapshot.draft, async command => {
+      const draft = await api.write(snapshot.project.id, command);
+      if (state.snapshot?.project.id === draft.projectId && draft.version >= state.snapshot.draft.version) {
+        publish({ snapshot: { ...state.snapshot, draft } });
+      }
+      return draft;
+    }, save => publish({ save }));
     publish({ snapshot, save: queue.getState(), recovery: null, error: null });
   }
   async function action(work: () => Promise<void>) {
-    if (state.busy) return;
+    if (state.busy) throw new Error('Önce sürmekte olan işlemin bitmesini bekleyin.');
     publish({ busy: true, error: null });
     try { await work(); }
     catch (error) { publish({ error: error instanceof Error ? error : new Error('İşlem tamamlanamadı.') }); throw error; }
