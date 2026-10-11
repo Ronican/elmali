@@ -15,7 +15,9 @@ T14 gerçek pre-safety ses penceresi: sessizlik peak/RMS0/0; normal sinüs0.072/
 
 Güncel root c82427c: kaynaklı üretim/child bütçeleri, chat/diff/transport, süreli revision ve assignment API/UI bağlantısı entegre. `ELMALI_TEST_PORT=4310 npm test -- --no-file-parallelism` →447/447 (37 dosya,17.47s); typecheck/lint/build geçti. Önceki aynı UI/audio kodunda `ELMALI_TEST_PORT=4310 ELMALI_UI_AUDIO=1 npm run test:e2e` →56/56 Chromium,3.4dakika; son backend sonrası `-- tests/studio.spec.ts` →18/18,29.3s. Bu suite'ler gerçek tarayıcı/ses ve fixture model kullanır; gerçek40 Codex isteğin yerine geçmez.
 
-Bekleyen kabul işleri: bağımsız R02 review, iki modda10 gerçek istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz. Sessiz runtime/evaluation bağlantısı, Stop ve birleşmiş E01–E11 browser senaryoları yukarıdaki koşularda geçti.
+Bekleyen kabul işleri: bağımsız R02 bulgularının son restore düzeltmesi, iki modda10 gerçek istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz. Sessiz runtime/evaluation bağlantısı, Stop ve birleşmiş E01–E11 browser senaryoları yukarıdaki koşularda geçti.
+
+R02 kaynak kalıcılığı bulgusu318e11a → root3fbf77f ile kapandı: önce açılamayan discovery kaynağının sonraki başarılı açılışı aynı ID/URL için atomik olarak kaydedilir. Root32/32 hedef test, typecheck/lint; bağımsız R02-R56/56 knowledge/research/orchestrator testi geçti. Stale/rejected/trusted/farklı kanıtın üzerine yazılmaz; gerçek SQLite rollback ve yeniden açılış test edildi. Restore retry sırasında aday editörün açık kalmasına ilişkin ek P1 henüz bu kanıta dahil değildir.
 
 ## Kabul senaryoları ve kanıt yolları
 

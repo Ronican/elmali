@@ -201,7 +201,7 @@ Kabul: istek ilgili tarif ve tür kaynaklarını kullanır; sonraki edit korunma
 
 Doğrulama: tür karışımı, belirsiz istek, yalnız bass/tempo değişikliği ve kaynak bulunamaması. Geçersiz kod veya uydurma kaynak gerçek sonuç gibi gösterilmez.
 
-### [ ] T12 — Kalıcı bilgi ve tercih hafızası
+### [x] T12 — Kalıcı bilgi ve tercih hafızası
 
 Yeniden açıldı (R02): ilk açılışı başarısız discovery kaynağının sonraki başarılı açılış kanıtı mevcut source ID filtresi nedeniyle kalıcılaşmıyor. Aynı düzeltme dispatch'inde ayrı regression/commit; stale/quarantine koruması sürer.
 
@@ -210,10 +210,12 @@ Kanıt: [T12](../docs/reports/T12-knowledge.md), root447/447; gerçek SQLite kö
 Sözleşme: KNW-05/06/07/08; E08.
 
 - [x] T12.1 — Candidate/sourced/runtime_verified/stale durumları; köken/lisans/sürüm ve kanıt alanları.
-- [ ] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
+- [x] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
 - [x] T12.3 — Proje kapsamlı kabul/ret tercihleri; kaynak prompt injection ve sürüm değişimi regresyonları. Otomatik sınırsız arka plan öğrenmesi yok.
 
 Bağımlılık: T08, T11. Boyut: M. Muhtemel yollar: `server/knowledge.ts`, `server/preferences.ts`, `server/knowledge.test.ts`.
+
+R02-F2 kapanış kanıtı: kaynak318e11a → root3fbf77f; gerçek SQLite yeniden açılışında başarılı source retry kanıtı korunur. Root32/32 hedef test, typecheck/lint; bağımsız R02-R56/56 knowledge/research/orchestrator testi ve dar inceleme geçti. Karantina, farklı ID/URL, eski kanıt ve transaction rollback sınırları korunur. T08'in ayrı restore incelemesi hâlâ açıktır.
 
 Kabul: yeni kaynaklar köken/sürüm/lisansla kaydedilir; çalıştırılmış ve çalıştırılmamış örnekler ayrılır; kabul/ret kişisel tercih olarak saklanır. Kaynak içeriği izinleri veya skill talimatlarını değiştiremez.
 
