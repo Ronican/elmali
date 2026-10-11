@@ -115,11 +115,17 @@ export function createKnowledge(store: Store) {
         checks: { syntax: 'passed', runtime: 'passed', sample: 'passed', audioHealth: 'passed' } });
     },
     importCurated: (corpus: KnowledgeCorpus, recipes: Recipe[] = []) => upsert({ ...corpus, recipes: [...corpus.recipes, ...recipes] }, true),
-    promoteSource(id: string) {
+    promoteSource(id: string, openedSource?: KnowledgeSource) {
       assertId(id);
       return store.transaction(() => {
         const corpus = snapshot(); const source = corpus.sources.find(source => source.id === id);
         if (!source || !['candidate', 'sourced'].includes(source.status)) throw invalid('Conflicting/withdrawn source requires a fresh reviewed record.');
+        if (openedSource) {
+          validateCorpus({ version: corpus.version, sources: [openedSource], cards: [], recipes: [] });
+          if (source.status !== 'candidate' || source.evidence !== 'Discovery only; source not yet opened or checked.' ||
+              openedSource.id !== id || openedSource.url !== source.url || openedSource.status !== 'sourced') throw invalid('Opened source must match an unreviewed discovery candidate.');
+          Object.assign(source, structuredClone(openedSource));
+        }
         validateCorpus(corpus); source.status = 'sourced'; delete source.reason; return save(corpus);
       });
     },

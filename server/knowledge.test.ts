@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createKnowledge } from './knowledge.ts';
 import type { BrowserRuntimeEvidence, ProvenRecipe } from './knowledge.ts';
-import type { KnowledgeCorpus } from './retrieval.ts';
+import type { KnowledgeCorpus, KnowledgeSource } from './retrieval.ts';
 import { codeHash, createStore } from './store.ts';
 
 const paths: string[] = []; const stores: ReturnType<typeof createStore>[] = [];
@@ -79,6 +79,40 @@ it('changed duplicate cannot discard withdrawal reason or restore a rejected sou
   const changed = structuredClone(corpus); changed.sources[0].evidence = 'A changed candidate claim'; knowledge.upsert(changed);
   expect(knowledge.snapshot().sources[0]).toMatchObject({ status: 'rejected', reason: 'Owner withdrew this source.' });
 });
+
+it.each(['stale', 'rejected', 'sourced', 'divergent-candidate', 'different-url', 'different-id', 'unopened', 'missing-license'] as const)(
+  'opened-source promotion rejects %s without changing persisted knowledge', kind => {
+    const { knowledge } = open();
+    const discovery: KnowledgeSource = { ...corpus.sources[0], status: 'candidate', evidence: 'Discovery only; source not yet opened or checked.' };
+    if (kind === 'divergent-candidate') discovery.evidence = 'Existing unreviewed evidence.';
+    knowledge.upsert({ version: 'discovery', sources: [discovery], cards: [], recipes: [] });
+    if (kind === 'stale' || kind === 'rejected') knowledge.markSource(discovery.id, kind, 'Owner quarantined source.');
+    if (kind === 'sourced') knowledge.promoteSource(discovery.id);
+    const opened: KnowledgeSource = { ...discovery, status: 'sourced', evidence: 'Newly opened public excerpt.', accessedAt: '2026-10-11T00:00:00Z' };
+    if (kind === 'different-url') opened.url = 'https://example.org/another-source';
+    if (kind === 'different-id') opened.id = 'another-source';
+    if (kind === 'unopened') opened.status = 'candidate';
+    if (kind === 'missing-license') opened.license = '';
+    const before = knowledge.snapshot();
+    expect(() => knowledge.promoteSource(discovery.id, opened)).toThrow();
+    expect(knowledge.snapshot()).toEqual(before);
+  },
+);
+
+it('opened discovery transition rolls back evidence and status on SQLite write failure', () => {
+  const { store, knowledge } = open();
+  const discovery: KnowledgeSource = { ...corpus.sources[0], status: 'candidate', evidence: 'Discovery only; source not yet opened or checked.' };
+  knowledge.upsert({ version: 'discovery', sources: [discovery], cards: [], recipes: [] });
+  const before = knowledge.snapshot();
+  const opened: KnowledgeSource = { ...discovery, status: 'sourced', evidence: 'Opened fixture excerpt.' };
+  store.transaction(db => db.exec("CREATE TRIGGER fail_opened_source BEFORE UPDATE ON knowledge_sources BEGIN SELECT RAISE(ABORT,'opened source write failed'); END"));
+  expect(() => knowledge.promoteSource(discovery.id, opened)).toThrow('opened source write failed');
+  expect(knowledge.snapshot()).toEqual(before);
+  store.transaction(db => db.exec('DROP TRIGGER fail_opened_source'));
+  knowledge.promoteSource(discovery.id, opened);
+  expect(knowledge.snapshot().sources[0]).toEqual(opened);
+});
+
 it('rejects missing provenance and rolls back lifecycle changes on real SQLite failure', () => {
   const { store, knowledge } = open(); const broken = structuredClone(corpus); broken.sources[0].license = '';
   expect(() => knowledge.upsert(broken)).toThrow(); expect(knowledge.snapshot().sources).toEqual([]);

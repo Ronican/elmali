@@ -1,6 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import { runsFixture, candidate } from '../tests/runs-fixture.ts';
 import { createResearch } from './research.ts';
+import { createKnowledge } from './knowledge.ts';
+import { createStore } from './store.ts';
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const close of cleanups.splice(0).reverse()) await close(); });
@@ -61,3 +63,52 @@ it('production preparation charges at most2 searches and4 opens and persists onl
   await f.service.cancel(run.id, { commandId: 'cancel-source-budget' });
   expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
 });
+
+it('a discovery candidate that later opens successfully persists its evidence and sourced status in SQLite', async () => {
+  let canOpen = false;
+  const researchService = createResearch({ now: () => '2026-10-11T00:00:00Z', get: async url => {
+    if (url.searchParams.get('action') === 'opensearch') return { status: 200, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(['unknown style', ['Unknown style'], [], ['https://en.wikipedia.org/wiki/Unknown_style']]) };
+    if (!canOpen) return { status: 503, headers: {}, body: 'fixture unavailable' };
+    return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: { pages: { '1': { extract: 'Newly opened fixture source evidence.' } } } }) };
+  } });
+  const f = await runsFixture(undefined, { researchService }); cleanups.push(() => f.close());
+  const first = (await f.start({ mode: 'standard', message: 'unknown style' })).json().runId;
+  const discovered = f.product.knowledge.snapshot().sources.find(source => source.id.startsWith('research-'))!;
+  expect(discovered).toMatchObject({ status: 'candidate', evidence: 'Discovery only; source not yet opened or checked.' });
+  await f.service.cancel(first, { commandId: 'cancel-first' }); canOpen = true;
+  const second = (await f.start({ commandId: 'second', mode: 'standard', message: 'unknown style' })).json().runId;
+  const opened = f.service.state.get(second).composition!.research!.sources[0];
+  expect(opened).toMatchObject({ id: discovered.id, url: discovered.url, status: 'sourced' });
+  expect(opened.evidence).toContain('Newly opened');
+  const persisted = f.product.knowledge.snapshot().sources.find(source => source.id === opened.id)!;
+  expect(persisted.evidence).toBe(opened.evidence); expect(persisted.status).toBe('sourced');
+  const reopened = createStore({ dataDir: f.dataDir });
+  try { expect(createKnowledge(reopened).snapshot().sources.find(source => source.id === opened.id)).toEqual(persisted); }
+  finally { reopened.close(); }
+});
+
+it.each(['stale', 'rejected', 'sourced', 'divergent-candidate', 'different-url'] as const)(
+  'successful research open preserves the existing %s source record', async kind => {
+    let canOpen = false;
+    const researchService = createResearch({ now: () => '2026-10-11T00:00:00Z', get: async url => {
+      if (url.searchParams.get('action') === 'opensearch') return { status: 200, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(['unknown style', ['Unknown style'], [], ['https://en.wikipedia.org/wiki/Unknown_style']]) };
+      if (!canOpen) return { status: 503, headers: {}, body: 'fixture unavailable' };
+      return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: { pages: { '1': { extract: 'Newly opened fixture excerpt.' } } } }) };
+    } });
+    const discovery = (await researchService.run({ mode: 'standard', enabled: true, query: 'unknown style' })).discoveries[0];
+    const f = await runsFixture(undefined, { researchService }); cleanups.push(() => f.close());
+    const seeded = { ...discovery };
+    if (kind === 'divergent-candidate' || kind === 'sourced') seeded.evidence = 'Existing divergent evidence to preserve.';
+    if (kind === 'different-url') seeded.url = 'https://en.wikipedia.org/wiki/Another_style';
+    f.product.knowledge.upsert({ version: 'existing-research', sources: [seeded], cards: [], recipes: [] });
+    if (kind === 'stale' || kind === 'rejected') f.product.knowledge.markSource(seeded.id, kind, 'Owner quarantine.');
+    if (kind === 'sourced') f.product.knowledge.promoteSource(seeded.id);
+    const before = f.product.knowledge.snapshot(); canOpen = true;
+    const id = (await f.start({ mode: 'standard', message: 'unknown style' })).json().runId;
+    expect(f.service.state.get(id).composition!.research!.sources[0]).toMatchObject({ id: discovery.id, status: 'sourced' });
+    expect(f.service.state.get(id).status).toBe('running');
+    expect(f.product.knowledge.snapshot()).toEqual(before);
+  },
+);
