@@ -225,7 +225,7 @@ Doğrulama: tekrarlı/çelişen kaynak, bozuk örnek, sürümü eskimiş tarif v
 
 ## Faz 5 — Modlar ve kalite
 
-### [x] T13 — Fast/Standard orkestrasyonu
+### [ ] T13 — Fast/Standard orkestrasyonu
 
 Kanıt: [T13 raporu](../docs/reports/T13-production-orchestration.md), root447/447 ve studio18/18. Fast60s/0child/1repair, Standard180s/≤2child/≤2repair, ortak waiting-input pause ve geç olay/native cleanup. Gerçek Fast33.157s, Standard111.561s/2review ve üçüncü run’da gerçek child interruption. Bunlar süre garantisi değil.
 
@@ -233,7 +233,9 @@ Sözleşme: AGT-05/06/07/08; G04; E09.
 
 - [x] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç. Kanıt: [G04](../docs/experiments/G04-codex-threads.md); backend'in sahip olduğu ayrı thread yolu, gerçek started/completed-interrupted kimlikleri. Tam Standard bütçeleri/araştırma raporları henüz T13.2–3'te.
 - [x] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
-- [x] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
+- [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
+
+T15 gerçek kanıtıyla yeniden açıldı: completed/budget ana run, iptal edilen review child'ı store projection'da hatalı completed gösteriyor. Ayrı Orca T13.3-R worker'ı SQLite/fixture RED→GREEN ile kalıcı child lifecycle ve reload/SSE sonucunu düzeltiyor. Aynı alanda ayrı commit: PREPARE_ONLY inceleme aşamasında beklenen audioHealth/listening not_run kod hatası sayılmamalı; public review issues özete eklenerek onarım gerekçesi saklanmalı. Model/efor/bütçe veya gerçek validation kapısı değişmez. Root entegrasyon kanıtı gelmeden kapanmaz.
 
 Bağımlılık: T13.1/G04 keşfi T02'den sonra; T13.2–3 üretim entegrasyonu T11/T12'den sonra. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
 
