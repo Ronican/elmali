@@ -36,3 +36,13 @@ R00-R `1dd17b2` → integration `b0cd265`; altı bulgu kapalı, dispatch release
 Ortak ekler: `5574e8b` project/draft/message event tipleri ve unavailable kontrol durumu; `7f45d1e` Strudel core/mini/transpiler1.2.6 + webaudio1.3.0 (npm audit0, typecheck geçti). İlgili worker'lara exact cherry-pick SHA'ları iletildi.
 
 T04'e `msg_be6cc35d17ac` ile yalnız mevcut dispatch boyunca app.ts/index.ts/playwright.config.ts ve yeni scripts/test-server.mjs tek yazarlığı devredildi. Amaç store/session/routes'i gerçek uygulamaya bağlamak ve test server'ına geçici dataDir sağlamak. Koordinatör/diğer worker'lar bu dosyalara T04 settlement'ına kadar dokunmaz. Package/lock/shared hâlâ koordinatörde. Host/Origin guard tekrar yazılmadan session/CSRF eklenir.
+
+## Güncel devir — 11 Ekim
+
+T04 kaynak commit'leri 919d099/fa86015/afd341f/668db91/8fb1640/8cd4209 entegre edildi; ürün kanıtı 5b2ecac. Root'ta 45/45 test, typecheck/lint/build ve geçici DB ile Chromium1/1 geçti. Dispatch succeeded/released; app/index ve test config sahipliği koordinatöre döndü.
+
+- T10: `task_08723015e118 / ctx_d50a841461a4`, child `/Users/ronican/orca/workspaces/elmali/elmali-t10-knowledge`, exact base `5b2ecac68154fb8dcbf9b61c3ee09afbc9e2a76c` Git ile doğrulandı. Handle `structworker_3a543295-d94c-4ee4-bd45-ca70c65c2fbe`, effective gpt-6.1-sol/high, port4314. Katalog/retrieval yanında migrations/002.ts, store.ts migration kaydı ve ilgili iki schema test beklentisinin tek yazarı. v1→v2 tutarlı backup/rollback/restore kanıtı zorunlu.
+- T05/T06/T08 backend: `task_594a10c70907` oluşturuldu; T02 ve T04 bağımlı, henüz dispatch yok. T02 tamamlandığında fresh integration SHA'dan başlatılacak. Run/proposal/SSE/recovery sahibi olacak; migration/store/shared sahipliği devredilmedi.
+- G01/G04 gerçek Codex kaynağı hâlâ T02'de; G02/G03 gerçek browser/audio kaynağı hâlâ T03'te. Adapter'ın kendi terminal durumu gerçek provider iptal kanıtı sayılmıyor. Ses ölçümü müzikal beğeni sayılmıyor.
+
+Orca check beklemesine `status` da dahil edilir; actionable worker talepleri yalnız question tipinde gelmeyebilir. Timeout ölüm kanıtı değildir. Structured worker-list projection `missing_status` dönerse worker-show execution-host exact/live/addressable gözlemi esas alınır; kör retry yapılmaz.
