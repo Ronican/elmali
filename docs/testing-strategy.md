@@ -41,4 +41,6 @@ G01–G04 raporları `docs/experiments/` altında sürüm, tam yeniden üretim a
 
 ## Komutların durumu
 
-Başlangıçta package.json/test runner yoktur. T01.2 script'leri oluşturur, lockfile'ı kilitler ve komutların gerçek çıktısını raporlar. Bundan sonra hedef dosya seçimi runner'ın belgelenmiş biçimiyle kullanılır; E2E başlatıcısı kendi test veri dizinini kapatıp temizler. Gerçek Codex smoke normal test suite'inde kendiliğinden çalışmaz.
+Başlangıçta package.json/test runner yoktu. T01.2 script'leri oluşturdu, lockfile'ı kilitledi ve gerçek RED/GREEN çıktısını kaydetti. `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` ve `npm run test:e2e` çalışır; son sonuçlar docs/validation.md içindedir. Hedef dosya seçimi runner'ın belgelenmiş biçimiyle kullanılır; E2E başlatıcısı kendi test veri dizinini kapatıp temizler. Gerçek Codex smoke normal test suite'inde kendiliğinden çalışmaz.
+
+T15 gerçek değerlendirmesi ayrı sahipli dizin ve pozitif Codex/audio yetkisiyle çalışır. Terminal başarısızlık korunur; bağlı edit için başlangıç üretimi uydurulmaz. Kanıtlanmış bir düzeltmeden sonraki kalan işler yeni kaynak commit'ini kendi kayıtlarında taşır. Ayrı supplemental doğrulama önceki başarısız kaydı yeniden başarılı diye etiketlemez. PREPARE_ONLY incelemesinde audioHealth/listening not_run beklenir; gerçek ölçüm yalnız açık Play/Preview sonrasıdır.
