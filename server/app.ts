@@ -13,6 +13,7 @@ import { registerProposalRoutes } from './proposals.ts';
 import { registerEventRoutes } from './events.ts';
 import { loadProductContext } from './product-context.ts';
 import { createValidationService, registerValidationRoutes } from './validations.ts';
+import type { createResearch } from './research.ts';
 
 export interface AppOptions {
   dev?: boolean;
@@ -20,6 +21,7 @@ export interface AppOptions {
   port?: number;
   dataDir?: string;
   provider?: RunProvider;
+  researchService?: Pick<ReturnType<typeof createResearch>, 'run'>;
 }
 
 export async function createApp(options: AppOptions = {}) {
@@ -58,7 +60,7 @@ export async function createApp(options: AppOptions = {}) {
       const provider = options.provider ?? createCodexProvider({ workspaceDir });
       const product = loadProductContext(store);
       const validation = createValidationService({ store, engineVersion: product.engineVersion, sampleManifestVersion: product.sampleManifest.version });
-      const service = createRunService({ store, provider, product, validation });
+      const service = createRunService({ store, provider, product, validation, researchService: options.researchService });
       app.addHook('preClose', async () => { await service.close(); validation.close(); });
       registerValidationRoutes(app, { service: validation, getSessionOwner });
       registerRunRoutes(app, { service, validation, getSessionOwner }); registerProposalRoutes(app, { store }); registerEventRoutes(app, { store });

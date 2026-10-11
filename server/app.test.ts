@@ -78,3 +78,21 @@ it('mounted production Fast prompt carries reviewed context and safe knowledge c
   expect(snapshot.validations[0].checks.runtime.status).toBe('not_run');
   expect(snapshot.draft.version).toBe(0);
 });
+it('explicit AppOptions research seam reaches composition and keeps Standard fixture requests offline', async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'elmali-app-research-seam-')); cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }));
+  const provider = new FixtureProvider(); const modes: string[] = [];
+  const researchService = { async run(input: { mode: string }) { modes.push(input.mode); return { sources: [], discoveries: [], searches: 0, opens: 0, gaps: ['EXPLICIT_OFFLINE_RESEARCH_FIXTURE'] }; } };
+  const app = await createApp({ dataDir, port, provider, researchService }); cleanups.push(() => app.close());
+  const session = await app.inject({ url: '/api/session', headers: { host } });
+  const headers = { host, origin, cookie: String(session.headers['set-cookie']).split(';')[0], 'x-csrf-token': session.json().csrfToken };
+  for (const mode of ['fast','standard']) {
+    const projectId = (await app.inject({ method: 'POST', url: '/api/projects', headers, payload: { commandId: `seam-project-${mode}`, name: mode } })).json().project.id;
+    const start = await app.inject({ method: 'POST', url: `/api/projects/${projectId}/runs`, headers,
+      payload: { commandId: `seam-run-${mode}`, message: 'unknown style', mode, expectedDraftVersion: 0 } });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(modes.at(-1)).toBe(mode);
+    expect(JSON.parse(provider.prompts.at(-1)!).composition.gaps).toContain('EXPLICIT_OFFLINE_RESEARCH_FIXTURE');
+    expect(provider.threadCount).toBe(modes.length);
+    await app.inject({ method: 'POST', url: `/api/runs/${start.json().runId}/cancel`, headers, payload: { commandId: `seam-cancel-${mode}` } });
+  }
+});
