@@ -51,3 +51,30 @@ it.each(['queued','running','waiting_input'] as const)('opening product interrup
   expect(result.json().runs[0].inputRequest).toBeUndefined(); expect(result.json().messages[0].content).toBe('before crash');
   expect(provider.starts).toBe(0); expect(provider.connections).toBe(0);
 });
+it('mounted production Fast prompt carries reviewed context and safe knowledge coverage', async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'elmali-context-http-')); cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }));
+  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port: 4311, provider }); cleanups.push(() => app.close());
+  const session = await app.inject({ url: '/api/session', headers: { host } });
+  const headers = { host, origin, cookie: String(session.headers['set-cookie']).split(';')[0], 'x-csrf-token': session.json().csrfToken };
+  const knowledge = await app.inject({ url: '/api/knowledge', headers });
+  expect(knowledge.statusCode).toBe(200);
+  expect(knowledge.json().coverage.length).toBeGreaterThan(10);
+  expect(JSON.stringify(knowledge.json())).not.toMatch(/artifactPath|authMethod|SKILL.md|\/Users\//);
+  const project = (await app.inject({ method: 'POST', url: '/api/projects', headers, payload: { commandId: 'p', name: 'context' } })).json().project;
+  await app.inject({ method: 'POST', url: `/api/projects/${project.id}/runs`, headers,
+    payload: { commandId: 'run', message: 'techno 120 bpm 30 seconds', mode: 'fast', expectedDraftVersion: 0 } });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(provider.prompts[0]).toContain('elmali-strudel-v1');
+  const context = JSON.parse(provider.prompts[0]);
+  expect(context.composition.inventory.recipes).toHaveLength(3);
+  expect(context.composition.inventory.recipes.every((recipe: {status:string}) => recipe.status === 'runtime_verified')).toBe(true);
+  expect(context.composition.brief.durationSeconds).toBe(30);
+  expect(context.composition.inventory.sourceIds.length).toBeGreaterThan(0);
+  provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ ...JSON.parse(candidate), sourceIds: context.composition.inventory.sourceIds.slice(0, 1) }) });
+  await new Promise(resolve => setImmediate(resolve));
+  const snapshot = (await app.inject({ url: `/api/projects/${project.id}`, headers })).json();
+  expect(snapshot.messages.at(-1).sourceIds).toEqual(context.composition.inventory.sourceIds.slice(0, 1));
+  expect(snapshot.project.brief).toContain('techno');
+  expect(snapshot.validations[0].checks.runtime.status).toBe('not_run');
+  expect(snapshot.draft.version).toBe(0);
+});

@@ -29,6 +29,7 @@ it('HTTP generation captures latest saved draft, retry starts once, candidate ne
   expect((await f.start({ commandId: 'second', expectedDraftVersion: 1 })).json().error.code).toBe('RUN_ACTIVE');
   expect(JSON.parse(f.provider.prompts[0]).snapshot).toMatchObject({ code: 'manual', codeHash: draft.codeHash, draftVersion: 1 });
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
   const snapshot = f.store.getProject(f.projectId);
   expect(snapshot.draft).toEqual(draft); expect(snapshot.proposals[0]).toMatchObject({ candidateCode: JSON.parse(candidate).code, baseCode: 'manual' });
   expect(snapshot.runs[0].status).toBe('completed'); expect(snapshot.messages.at(-1)?.content).toBe(JSON.parse(candidate).explanation);
@@ -43,6 +44,7 @@ it.each(['bad JSON', '{"code":"x","explanation":"ok","secret":"token"}', '{"code
   await new Promise(resolve => setImmediate(resolve));
   expect(f.provider.starts).toBe(2);
   f.provider.emit({ type: 'finished', status: 'completed', text });
+  await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
   const snapshot = f.store.getProject(f.projectId);
   expect(snapshot.runs[0]).toMatchObject({ status: 'failed', finishReason: 'VALIDATION_FAILED' });
@@ -133,12 +135,14 @@ it('manual draft edit during provider work yields durable stale proposal; foreig
   for (const listener of f.provider.listeners) listener({ type: 'finished', threadId: 'thread', turnId: 'foreign-turn', status: 'completed', text: candidate });
   expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
   expect(f.store.getProject(f.projectId).proposals[0].status).toBe('stale'); expect(f.store.getProject(f.projectId).draft.code).toBe('my edit');
 });
 it('untrusted provider failure never exposes raw reason and command reuse conflicts', async () => {
   const f = await fixture(); const response = await f.start();
   expect((await f.start({ message: 'different' })).json().error.code).toBe('VERSION_CONFLICT');
   f.provider.emit({ type: 'finished', status: 'failed', text: '', reason: 'secret token and stack' });
+  await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
   const snapshot = f.store.getProject(f.projectId);
   expect(snapshot.runs[0]).toMatchObject({ status: 'failed', finishReason: 'PROVIDER_UNAVAILABLE' });

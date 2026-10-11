@@ -130,13 +130,33 @@ export function createStore({ dataDir }: { dataDir: string }) {
   }
   function draft(id: string): Draft { return db.prepare('SELECT * FROM drafts WHERE projectId = ?').get(id) as unknown as Draft; }
   function getProject(id: string): ProjectSnapshot {
-    return transaction(() => ({ project: project(id), draft: draft(id),
+    return transaction(() => {
+      const events = db.prepare("SELECT * FROM events WHERE projectId=? AND type IN ('task.updated','validation.requested','validation.updated') ORDER BY seq").all(id)
+        .map(row => ({ seq: Number(row.seq), type: row.type, projectId: id, ...(row.runId ? { runId: row.runId } : {}), at: row.at, data: JSON.parse(row.data as string) }) as AppEvent);
+      const runs = db.prepare('SELECT data FROM runs WHERE projectId=? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Run);
+      const tasks = new Map<string, Extract<AppEvent, { type: 'task.updated' }>>();
+      const validations = new Map<string, Extract<AppEvent, { type: 'validation.updated' }>['data']>();
+      const requests = new Map<string, Extract<AppEvent, { type: 'validation.requested' }>>();
+      for (const event of events) {
+        if (event.type === 'task.updated') tasks.set(event.data.taskId, event);
+        if (event.type === 'validation.requested') requests.set(event.data.validationId, event);
+        if (event.type === 'validation.updated') { validations.set(event.data.id, event.data); requests.delete(event.data.id); }
+      }
+      for (const [key, event] of tasks) {
+        const run = runs.find(run => run.id === event.runId);
+        if (run && !['queued','running','waiting_input'].includes(run.status) && ['queued','running','waiting_input'].includes(event.data.status)) {
+          tasks.set(key, { ...event, data: { ...event.data, status: run.status, result: run.finishReason ?? 'Run finished.' } });
+        }
+      }
+      return { project: project(id), draft: draft(id),
+      tasks: [...tasks.values()], validations: [...validations.values()],
+      validationRequests: [...requests.values()].filter(event => runs.some(run => run.id === event.runId && ['queued','running','waiting_input'].includes(run.status))),
       lastSeq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS seq FROM events WHERE projectId = ?').get(id)?.seq),
       revisions: db.prepare('SELECT * FROM revisions WHERE projectId = ? ORDER BY rowid').all(id) as unknown as Revision[],
       messages: db.prepare('SELECT data FROM messages WHERE projectId = ? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Message),
-      runs: db.prepare('SELECT data FROM runs WHERE projectId = ? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Run),
+      runs,
       proposals: db.prepare('SELECT proposals.data FROM proposals JOIN runs ON proposals.runId = runs.id WHERE runs.projectId = ? ORDER BY proposals.rowid').all(id).map(row => JSON.parse(row.data as string) as Proposal),
-    }));
+    }; });
   }
   function appendEvent(input: EventInput): AppEvent {
     project(input.projectId);
