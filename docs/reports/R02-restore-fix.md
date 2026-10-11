@@ -57,6 +57,8 @@ Transport is deterministic `createResearch` injection, provider is the existing 
 
 Successful two-run transition and a separately reopened SQLite connection contain the actual excerpt and sourced status. Five run-level negative cases leave persisted stale/rejected/sourced/divergent-candidate/different-URL records unchanged and keep the run running. Eight direct boundary cases reject quarantine, trusted/divergent evidence, mismatched URL/ID, unopened state, or missing license without writes. A SQLite trigger proves evidence/status rollback on failure and successful retry after the trigger is removed.
 
+F2 implementation/test/report commit: `318e11a857259007104b6a20f788312add5139ad`. Final documentation checkpoint records both source commit SHAs; coordinator can cherry-pick F1 then F2 then that checkpoint.
+
 ## Final validation and resource ownership
 
 - `ELMALI_TEST_PORT=4316 npm test -- --maxWorkers=1` → **467 passed / 467, 38 files, 18.18 s**. One worker at a time avoids concurrent fixed-port listener conflicts; the entire normal Vitest suite ran.
