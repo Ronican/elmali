@@ -47,3 +47,9 @@ T04 kaynak commit'leri 919d099/fa86015/afd341f/668db91/8fb1640/8cd4209 entegre e
 - G01/G04 gerçek Codex kaynağı hâlâ T02'de; G02/G03 gerçek browser/audio kaynağı hâlâ T03'te. Adapter'ın kendi terminal durumu gerçek provider iptal kanıtı sayılmıyor. Ses ölçümü müzikal beğeni sayılmıyor.
 
 Orca check beklemesine `status` da dahil edilir; actionable worker talepleri yalnız question tipinde gelmeyebilir. Timeout ölüm kanıtı değildir. Structured worker-list projection `missing_status` dönerse worker-show execution-host exact/live/addressable gözlemi esas alınır; kör retry yapılmaz.
+
+T02 succeeded/released; 20 Codex testi root'ta geçti, kaynak commit'leri ac0e61e/b1a13a1/80e1c1b/c8c0b3d, G01/G04 raporları 8a8d955/639b4aa. T05 artık `ctx_0c9a95e73468`, child `/Users/ronican/orca/workspaces/elmali/elmali-t05-runs`, handle `structworker_65974348-8ced-4176-9819-80d08b9bf096`, exact base `639b4aa02d31677b2dc7fbcadd4bc52e24af44d4` Git ile doğrulandı; effective gpt-6.1-sol/high/port4311. app/index/app.test ve store/store.test tek yazarlığı açıkça devredildi. Gerçek Codex kaynağı T05'te. Shared input kimliği commit'i fed26cf ile gönderildi.
+
+T10 succeeded/released; katalog/report 770cdb5/c864cf8/07e93a7, root retrieval74/74. Store/migrations erken açık devirle bırakıldı, store artık T05'te; migrations koordinatörde. T11/T12 context/bilgi temeli `task_de726a45bca5` hazır, T05/T09 üretim bağlantısını beklemeden yalnız bağımsız context/research/preference katmanını kuracak. T07/T09/T14 audio devamı `task_c69ecc07a6d6`, T03'e bağımlı pending.
+
+Audio kaynak dilimleri e39c662/6d4016c → 17b2f6c/01a9e30, build/dev wiring 0edabf5; root27 audio unit/typecheck/lint/build geçti. Gerçek audio kaynak sahibi T03 bitene kadar değişmez. Sonraki audio diliminde onApplied pre-roll göstergesi ve aktif playback runtimeError kimliğinin tüketilmiş prepare isteğine bağlanması incelenmeli; bu not kapanış kanıtı değildir.

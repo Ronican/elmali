@@ -2,7 +2,7 @@
 
 [Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Durum: bağımsız review kapandı, T01/T04 entegre/doğrulandı. Aktif dilimler: T02/G01/G04, T03/G02/G03, T10; ayrı Orca child worktree'ler. Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
-Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 deneylerinin sonuç raporu henüz mevcut değildir.
+Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01/G04 raporları mevcut; G02/G03 son entegrasyon doğrulamasını bekliyor.
 
 ## Faz 1 — Teknik doğrulama
 
@@ -22,14 +22,16 @@ Kabul: tek komutla boş stüdyo açılır; çalışma ve doğrulama komutları t
 
 Doğrulama: kurulum, typecheck/lint/build ve tarayıcıda açılış. Henüz olmayan ürün davranışlarını taklit eden test yazılmaz.
 
-### [ ] T02 — Codex ile bir konuşma turu
+### [x] T02 — Codex ile bir konuşma turu
 
 Sözleşme: AGT-01/02/08; G01; E01.
 
-- [ ] T02.1 — T01 backend kabuğuna bağlanacak app-server initialize/status şema eşlemesi ve stdio süreç yaşam döngüsü; HTTP composition koordinatörde, loopback/Host/session sınırı T04'ün route/security diliminde.
-- [ ] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri.
-- [ ] T02.3 — Cancel/timeout ve eski olayları reddetme; parent bağlantısı kapanınca süreçlerin sahipliğini koruma.
-- [ ] T02.4 — G01 gerçek abonelik ve etkin config/araç/hook izolasyonu deneyi; auth/limit hatasında API fallback olmadığının kanıtı.
+- [x] T02.1 — T01 backend kabuğuna bağlanacak app-server initialize/status şema eşlemesi ve stdio süreç yaşam döngüsü; HTTP composition koordinatörde, loopback/Host/session sınırı T04'ün route/security diliminde.
+- [x] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri.
+- [x] T02.3 — Cancel/timeout ve eski olayları reddetme; parent bağlantısı kapanınca süreçlerin sahipliğini koruma.
+- [x] T02.4 — G01 gerçek abonelik ve etkin config/araç/hook izolasyonu deneyi; auth/limit hatasında API fallback olmadığının kanıtı.
+
+Kanıt: [T02 raporu](../docs/reports/T02-codex.md), [G01](../docs/experiments/G01-codex-0.162.1.md), [G04](../docs/experiments/G04-codex-threads.md). Adapter kaynakları f23a73d/e7145c9/8c29244/602ecb3 → integration ac0e61e/b1a13a1/80e1c1b/c8c0b3d. Root'ta 20/20 Codex test, typecheck/lint geçti. Gerçek ChatGPT streaming/structured output, süreç sonrası resume, araçsız negatif yazma, MCP pozitif kontrol ve iki gerçek interrupted turn kanıtı raporlarda. Hook etkin flag kapalı/marker yok; hook pozitif kontrolünün duyarlılığı kalibre edilemedi. Canlı quota/logout denenmedi; şema fixture'ları auth/rate hatalarını doğruladı. HTTP/proposal entegrasyonu T05'te; bu kutu tam ürün akışını ifade etmez.
 
 Bağımlılık: T01. Boyut: M. Muhtemel yollar: `server/codex.ts`, `server/index.ts`, `server/events.ts`, `server/codex.test.ts`.
 
@@ -149,13 +151,15 @@ Doğrulama: tempo/cycle örnekleri, eksik sample ve değişiklikte korunacak kat
 
 ## Faz 4 — Müzik bilgisi
 
-### [ ] T10 — Techno/house kapsam matrisi ve arama
+### [x] T10 — Techno/house kapsam matrisi ve arama
 
 Sözleşme: KNW-01/02/04; E07.
 
-- [ ] T10.1 — Kaynaklardan tarihli aile/alt tür/alias kataloğu ve üç seviyeli kapsam matrisi çıkar.
-- [ ] T10.2 — Kart/recipe/source ingest ve FTS5 metadata araması; Türkçe/İngilizce alias testleri.
-- [ ] T10.3 — Tür aileleri halinde bilgi kartlarını doldur; her katalog girdisi için sorgu kanıtını ve tarif/dinleme eksiklerini kaydet.
+- [x] T10.1 — Kaynaklardan tarihli aile/alt tür/alias kataloğu ve üç seviyeli kapsam matrisi çıkar.
+- [x] T10.2 — Kart/recipe/source ingest ve FTS5 metadata araması; Türkçe/İngilizce alias testleri.
+- [x] T10.3 — Tür aileleri halinde bilgi kartlarını doldur; her katalog girdisi için sorgu kanıtını ve tarif/dinleme eksiklerini kaydet.
+
+Kanıt: [T10 raporu](../docs/reports/T10-knowledge-retrieval.md); integration a077d48/770cdb5/c864cf8. Root'ta 74/74 retrieval testi, önceki SQLite/store birleşiminde 45/45; migration/retrieval sonrası full80/typecheck/lint/build geçti. 22 kart (10 techno/12 house), 17 kaynak, 46 TR+30 EN alias. Her türün kaynak sorgusu gerçek FTS5'te geçti. Kapsam matrisi tüm tarif/dinleme açıklarını gösteriyor; kaynak kartı müzik kalite kanıtı değildir. Bir microhouse kaynağı doğrudan açılma yerine açıkça etiketli arama indeksi kanıtına dayanır. Üretime retrieval bağlantısı T11'de.
 
 Bağımlılık: T04. Boyut: M. Muhtemel yollar: `knowledge/genres/`, `knowledge/coverage.json`, `server/retrieval.ts`, `server/retrieval.test.ts`.
 
@@ -199,7 +203,7 @@ Doğrulama: tekrarlı/çelişen kaynak, bozuk örnek, sürümü eskimiş tarif v
 
 Sözleşme: AGT-05/06/07/08; G04; E09.
 
-- [ ] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç.
+- [x] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç. Kanıt: [G04](../docs/experiments/G04-codex-threads.md); backend'in sahip olduğu ayrı thread yolu, gerçek started/completed-interrupted kimlikleri. Tam Standard bütçeleri/araştırma raporları henüz T13.2–3'te.
 - [ ] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
 - [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
 
