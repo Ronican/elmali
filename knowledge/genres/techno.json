@@ -1,0 +1,473 @@
+[
+  {
+    "id": "techno",
+    "title": "Techno",
+    "family": "techno",
+    "genreId": "techno",
+    "aliases": {
+      "tr": [
+        "tekno",
+        "tekno müziği"
+      ],
+      "en": [
+        "techno"
+      ]
+    },
+    "tags": [
+      "machine",
+      "repetition"
+    ],
+    "sourceIds": [
+      "beatport-techno"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Detroit, 1980’ler; özgün üretim sentezi.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Düzenli kick omurgası.",
+      "groove": "Makine tekrarında küçük değişim.",
+      "bass": "Döngüsel sentetik bas.",
+      "timbre": "Davul makinesi ve synth.",
+      "harmony": "Kısa motif; armoni değişken.",
+      "arrangement": "Katman girişleriyle gelişim."
+    },
+    "distinctions": [
+      {
+        "genreId": "house",
+        "detail": "House’un disco/vokal odağına karşı makine dokusu öne çıkabilir; sınırlar örtüşür."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "detroit-techno",
+    "title": "Detroit Techno",
+    "family": "techno",
+    "genreId": "detroit-techno",
+    "aliases": {
+      "tr": [
+        "detroit tekno",
+        "detroit tarzı tekno"
+      ],
+      "en": [
+        "detroit techno"
+      ]
+    },
+    "tags": [
+      "machine-funk",
+      "synth"
+    ],
+    "sourceIds": [
+      "beatport-techno"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Detroit’in Siyah elektronik müzik geleneği, 1980’ler.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Programlanmış dans ritmi.",
+      "groove": "Funk etkili senkop.",
+      "bass": "Hareketli synth bas.",
+      "timbre": "Fütüristik elektronik katmanlar.",
+      "harmony": "Duygulu akor veya motif.",
+      "arrangement": "Motiflerin katmanlı dönüşümü."
+    },
+    "distinctions": [
+      {
+        "genreId": "industrial-techno",
+        "detail": "Detroit çizgisinde funk/müzikal anlatım; industrial çizgide sert doku daha belirleyici."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "minimal-techno",
+    "title": "Minimal Techno",
+    "family": "techno",
+    "genreId": "minimal-techno",
+    "aliases": {
+      "tr": [
+        "minimal tekno",
+        "seyrek tekno"
+      ],
+      "en": [
+        "minimal techno"
+      ]
+    },
+    "tags": [
+      "sparse",
+      "timbre"
+    ],
+    "sourceIds": [
+      "ableton-minimal"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Robert Hood örneği; üretim önerileri özgün sentez.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Az sayıda davul olayı.",
+      "groove": "Tekrarın içindeki ince vurgu.",
+      "bass": "Seyrek, kısa bas notaları.",
+      "timbre": "Az ses; sürekli tını dönüşümü.",
+      "harmony": "Tekrarlanan dar motif.",
+      "arrangement": "Yavaş mikro varyasyon."
+    },
+    "distinctions": [
+      {
+        "genreId": "melodic-techno",
+        "detail": "Melodic techno’daki gelişen temalar yerine az motif ve tınıdaki ince değişim."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "dub-techno",
+    "title": "Dub Techno",
+    "family": "techno",
+    "genreId": "dub-techno",
+    "aliases": {
+      "tr": [
+        "dub tekno",
+        "yankılı tekno"
+      ],
+      "en": [
+        "dub techno"
+      ]
+    },
+    "tags": [
+      "echo",
+      "chord",
+      "space"
+    ],
+    "sourceIds": [
+      "ableton-dub",
+      "ableton-dub-bass"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Dub ve techno kesişimi; El Choop üretim yaklaşımından sentez.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Sabit kick; yankı ritimleri.",
+      "groove": "Boşluk ve gecikme etkileşimi.",
+      "bass": "Tekrarlanan derin bas.",
+      "timbre": "Filtreli akor, delay, reverb.",
+      "harmony": "Kısa minör akor vuruşları.",
+      "arrangement": "Send ve filtrelerle yavaş dönüşüm."
+    },
+    "distinctions": [
+      {
+        "genreId": "deep-house",
+        "detail": "Deep house’un akor/groove gelişimine karşı dub’da yankı uzamı ve akor kuyruğu öne çıkar."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "acid-techno",
+    "title": "Acid Techno",
+    "family": "techno",
+    "genreId": "acid-techno",
+    "aliases": {
+      "tr": [
+        "asit tekno",
+        "asitli tekno"
+      ],
+      "en": [
+        "acid techno"
+      ]
+    },
+    "tags": [
+      "303",
+      "resonance",
+      "machine"
+    ],
+    "sourceIds": [
+      "roland-303",
+      "beatport-peak"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Acid tınısının techno omurgasıyla birleşimi; tek köken tarihi dayatılmaz.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Israrlı kick tekrarı.",
+      "groove": "Bas aksanlarıyla itiş.",
+      "bass": "303 benzeri kaymalı bas.",
+      "timbre": "Rezonans ve filtre hareketi.",
+      "harmony": "Kısa ostinato.",
+      "arrangement": "Filtre gerilimiyle katman değişimi."
+    },
+    "distinctions": [
+      {
+        "genreId": "acid-house",
+        "detail": "Aynı acid tınısı kullanılabilir; techno itişi ile house shuffle/disco hissi karşılaştırılır."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "industrial-techno",
+    "title": "Industrial Techno",
+    "family": "techno",
+    "genreId": "industrial-techno",
+    "aliases": {
+      "tr": [
+        "endüstriyel tekno",
+        "sanayi tekno"
+      ],
+      "en": [
+        "industrial techno"
+      ]
+    },
+    "tags": [
+      "metallic",
+      "distortion"
+    ],
+    "sourceIds": [
+      "beatport-techno",
+      "futureproof-hard"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Birmingham/Downwards çizgisi; özgün doku önerileri.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Sert, tekrarlayan vuruşlar.",
+      "groove": "Gergin mekanik aksanlar.",
+      "bass": "Doygun bas veya kick kuyruğu.",
+      "timbre": "Metalik, gürültülü yüzeyler.",
+      "harmony": "Perküsyon öncelikli; melodi koşul değil.",
+      "arrangement": "Doku yoğunluğu değişir."
+    },
+    "distinctions": [
+      {
+        "genreId": "hard-techno",
+        "detail": "Industrial tını tanımıdır; hard techno’nun hız/enerji eğilimiyle zorunlu eşanlamlı değildir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "hard-techno",
+    "title": "Hard Techno",
+    "family": "techno",
+    "genreId": "hard-techno",
+    "aliases": {
+      "tr": [
+        "sert tekno",
+        "yüksek enerjili sert tekno"
+      ],
+      "en": [
+        "hard techno"
+      ]
+    },
+    "tags": [
+      "distortion",
+      "rumble",
+      "energy"
+    ],
+    "sourceIds": [
+      "futureproof-hard"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Avrupa techno/hardcore kesişimleri; tek evrensel sınır değil.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Yoğun ve güçlü kick.",
+      "groove": "Kesintisiz yüksek itiş.",
+      "bass": "Kick ile bütünleşen rumble.",
+      "timbre": "Distorsiyonlu davul ve dokular.",
+      "harmony": "Ritim öncelikli; melodik varyantlar var.",
+      "arrangement": "Basınç artışı ve enerji geçişleri."
+    },
+    "distinctions": [
+      {
+        "genreId": "peak-driving-techno",
+        "detail": "Sertlik yalnız BPM değildir; peak/driving daha temiz kick ve belirgin build kullanabilir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    },
+    "bpm": {
+      "min": 145,
+      "max": 160,
+      "descriptive": true
+    }
+  },
+  {
+    "id": "melodic-techno",
+    "title": "Melodic Techno",
+    "family": "techno",
+    "genreId": "melodic-techno",
+    "aliases": {
+      "tr": [
+        "melodik tekno",
+        "melodili tekno"
+      ],
+      "en": [
+        "melodic techno"
+      ]
+    },
+    "tags": [
+      "melody",
+      "arpeggio"
+    ],
+    "sourceIds": [
+      "beatport-techno",
+      "beatport-peak"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "2010’lar Afterlife örnekleri; tarihli, örtüşen etiket.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Düzenli kick ve perküsyon.",
+      "groove": "Tema çevresinde itiş.",
+      "bass": "Tekrarlı synth bas.",
+      "timbre": "Atmosferik synth katmanları.",
+      "harmony": "Belirgin tema ve arpej.",
+      "arrangement": "Temanın açıldığı gerilim geçişleri."
+    },
+    "distinctions": [
+      {
+        "genreId": "minimal-techno",
+        "detail": "Minimal’de tını mikro değişir; burada tematik gelişim öne alınır. Progressive house ile örtüşebilir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "peak-driving-techno",
+    "title": "Peak Time / Driving Techno",
+    "family": "techno",
+    "genreId": "peak-driving-techno",
+    "aliases": {
+      "tr": [
+        "zirve saat tekno",
+        "sürükleyici tekno"
+      ],
+      "en": [
+        "peak time techno",
+        "driving techno"
+      ]
+    },
+    "tags": [
+      "driving",
+      "build",
+      "energy"
+    ],
+    "sourceIds": [
+      "beatport-peak"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Beatport’un tarihli DJ/üretim kategorisi; evrensel soy ağacı değildir.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Güçlü dört kick.",
+      "groove": "Tekrar içinde küçük perküsyon hareketi.",
+      "bass": "Yuvarlanan, darbeli bas.",
+      "timbre": "Gelişen synth ve keskin davul.",
+      "harmony": "Kısa tekrar eden hook.",
+      "arrangement": "Build, breakdown ve yeniden giriş."
+    },
+    "distinctions": [
+      {
+        "genreId": "hard-techno",
+        "detail": "Hard techno’daki yoğun distorsiyon şart değildir; düzenleme gerilim/çözülme yaratır."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    },
+    "bpm": {
+      "min": 126,
+      "max": 132,
+      "descriptive": true
+    }
+  },
+  {
+    "id": "hardgroove-techno",
+    "title": "Hardgroove Techno",
+    "family": "techno",
+    "genreId": "hardgroove-techno",
+    "aliases": {
+      "tr": [
+        "funklı tekno",
+        "groove odaklı tekno"
+      ],
+      "en": [
+        "hardgroove techno",
+        "hardgroove"
+      ]
+    },
+    "tags": [
+      "funk",
+      "sampling",
+      "groove"
+    ],
+    "sourceIds": [
+      "sims-hardgroove"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Ben Sims’in 1990’lar DJ yaklaşımı; etiket anlamı tartışmalı.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Üst üste perküsyon döngüleri.",
+      "groove": "Funk ve jacking etkisi.",
+      "bass": "Groove’u taşıyan kısa bas.",
+      "timbre": "Ham davullar; kesilmiş sample fikri.",
+      "harmony": "Kısa riff veya vokal parçacığı.",
+      "arrangement": "DJ katmanlamasına uygun araç yapı."
+    },
+    "distinctions": [
+      {
+        "genreId": "hard-techno",
+        "detail": "Hız veya distorsiyon tek ölçüt değil; funk/groove ilişkisi ayırt edici. Sample kullanımı izin gerektirir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  }
+]
