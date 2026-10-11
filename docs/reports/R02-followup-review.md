@@ -1,6 +1,6 @@
 # R02-R bounded independent follow-up
 
-2026-10-11. **Harness clearance: PASS. Restore: residual P1 requires repair. Source-evidence fix: exact-SHA review pending.** This report remains open until the dispatched follow-up checks finish.
+2026-10-11. **Harness clearance: PASS. Source-evidence fix: PASS. Restore: residual P1 requires repair.** This report remains open until the dispatched follow-up checks finish.
 
 ## Authority and source
 
@@ -46,6 +46,15 @@ Read-only in-memory Node TypeScript loading with actual `createProjectState`, te
 
 Escalated as `msg_287f007294ee`. Existing receipt regression has no edit between failed response and retry, so its passing result does not cover this window. Smallest safe owner remedy: also block candidate editing while pendingRestore at both state and editor boundaries, or explicitly preserve/reconcile candidate state across replay of the old restore receipt. Merely flushing on retry is insufficient if installation still uses an older receipt snapshot.
 
+## Source-evidence follow-up
+
+**PASS, no remaining required issue in this bounded source review.** Coordinator `msg_ad88ab4033a7` authorized exact owner commit `318e11a857259007104b6a20f788312add5139ad`; imported without conflict as `349ca48179433c90a62debe0d986e05e2374538b`. This was an owner-commit import, not reviewer source authoring. Clearance sent as `msg_aacc621858f6`.
+
+- `server/runs.ts:309–314` now identifies a previously stored discovery-only candidate with the same ID/URL and passes successful-open evidence to the knowledge owner. New-ID insertion retains its previous path.
+- `server/knowledge.ts:118–132` extends the existing promotion boundary, validates the complete supplied provenance and atomically copies the opened record only onto a matching discovery candidate. Existing sourced/divergent/stale/rejected records remain protected; ordinary promotion and general upsert behavior remain unchanged. This does not grant runtime or listening verification.
+- Independent real temporary SQLite tests pass the original failed-open → successful-open regression, a separate SQLite reopen, eight direct rejection boundaries, five run-level preservation cases and rollback of both evidence/status on a triggered SQLite write failure. Injected research transport and FixtureProvider keep network and model use absent.
+- No new dependency, migration or trust-reset abstraction. The source's accessedAt/evidence/status come from the successful-open record; scoped source updates do not overwrite unrelated quarantine or trusted evidence.
+
 ## Fresh verification
 
 | Command | Result |
@@ -56,10 +65,11 @@ Escalated as `msg_287f007294ee`. Existing receipt regression has no edit between
 | `npm run typecheck` | Exit 0. |
 | `npm run lint` | Exit 0. |
 | Read-only `node --input-type=module` candidate/restore-retry reproduction | Exit 1: actual visible/durable candidate mismatch shown above; temporary DB closed and removed. |
+| `ELMALI_TEST_PORT=4317 npm test -- --no-file-parallelism server/orchestrator.test.ts server/knowledge.test.ts server/research.test.ts server/source-refresh.test.ts` at `349ca48` | **56/56**, 3 files, 16:50:45 TRT, 880ms, exit 0. The extra `server/source-refresh.test.ts` filter matches no file and is not counted as coverage; the three existing named suites ran. |
 
 ## Limits and remaining work
 
-Source-evidence R02-P2 owner fix is still pending exact-SHA import authorization/review. No build/browser/audio/Codex/network run; these fixes receive focused fixture/static verification. Existing G01 hook-positive-control, heap containment, hardware/background stress and human-listening limitations remain unchanged. No broad audit, unrelated cleanup or model/effort override.
+Only residual restore-retry fix F1b remains pending exact-SHA review. Coordinator reassigned it to T15-B dispatch `ctx_fd5282b86dce`; exact reproduction delivered directly as `msg_1d6c51ab4438`. No build/browser/audio/Codex/network run; these fixes receive focused fixture/static verification. Existing G01 hook-positive-control, heap containment, hardware/background stress and human-listening limitations remain unchanged. No broad audit, unrelated cleanup or model/effort override.
 
 ## Exact read-only residual reproduction
 
