@@ -52,3 +52,32 @@ Paralel worktree'lerde `ELMALI_TEST_PORT=4314 npm run test:e2e` ile koordinatör
 macOS varsayılan veri dizini **`~/Library/Application Support/Elmali/`**; SQLite chat/taslak/revision/öneri/kararları burada tutar. Farklı mutlak dizin için `ELMALI_DATA_DIR=/tam/yol npm run dev` kullan. Sürüm yükseltmede v1 DB önce tutarlı yerel yedeğe alınır. Kaydedilmemiş RAM metni işletim sistemi çökmesinde kurtarılamaz; UI kayıt hatasını gösterir ve metni açık oturumda korur.
 
 Kabul kodu kaydeder; Uygula doğrulanmış snapshot'ı ölçü sınırına kuyruklar. Stop sesi, üretimi iptal ise Codex işini durdurur. Reload ses veya model işini kendiliğinden başlatmaz. Ses sağlık ölçümü müzikal beğeni değildir; dinleme değerlendirmesi ayrı kaydedilir.
+
+## Yedek ve ayrı dizinde kurtarma
+
+Sunucuyu Ctrl+C ile kapat. Repository kökünde, yeni bir hedef dizine tutarlı SQLite yedeği al:
+
+```sh
+ELMALI_BACKUP_DIR="$HOME/Elmali-yedek-$(date +%Y%m%d-%H%M%S)" node --input-type=module <<'JS'
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { createStore } from './server/store.ts';
+const store = createStore({ dataDir: process.env.ELMALI_DATA_DIR ?? join(homedir(), 'Library', 'Application Support', 'Elmali') });
+try { console.log(await store.backupTo(process.env.ELMALI_BACKUP_DIR)); }
+finally { store.close(); }
+JS
+```
+
+Geri yüklemede yedek dosyanın ve yeni, boş hedef dizinin mutlak yollarını ver. Mevcut verinin üzerine yazılmaz:
+
+```sh
+ELMALI_BACKUP_FILE=/tam/yedek/elmali.sqlite ELMALI_RESTORE_DIR=/tam/yeni-kurtarma node --input-type=module <<'JS'
+import { restoreBackup } from './server/store.ts';
+const store = await restoreBackup({ backupPath: process.env.ELMALI_BACKUP_FILE, dataDir: process.env.ELMALI_RESTORE_DIR });
+console.log(store.path);
+store.close();
+JS
+ELMALI_DATA_DIR=/tam/yeni-kurtarma npm run start
+```
+
+Yedek proje/chat/kod geçmişini içerir; Codex hesabının giriş bilgisi bu veritabanında tutulmaz. Eski veri dizinini doğrulama tamamlanana kadar koru.
