@@ -1,0 +1,99 @@
+# Uygulama planı — yerel AI müzik stüdyosu
+
+Durum: ayrıntılı uygulama planı hazır; geliştirme ve teknik deneyler başlamadı. Tarih: 11 Ekim 2026.
+
+Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
+
+## Hedef ve bitiş koşulu
+
+Kullanıcı localhost'ta Türkçe konuşarak Codex üzerinden 30–90 saniyelik techno/house jam üretir. Kod elle düzenlenebilir; AI değişiklikleri diff olarak kabul/reddedilir. Kabul kayıt oluşturur. Kullanıcı Uygula dediğinde doğrulanmış sürüm sonraki ölçüde çalmaya başlar. Konuşma, kod ve tercihler yeniden açılışta korunur.
+
+Fast ilk doğrulanmış öneri için 30–60 saniye, Standard 1–3 dakika hedefler. Bu aralıklar ölçülene kadar performans garantisi değildir. İlk sürüm Codex kullanır; gerektiğinde araştırma ve inceleme yapan alt agent'lar da Codex'tir. Claude, Deep, ses dosyası yükleme, WAV/MIDI export ve model fine-tuning bu planın dışında.
+
+Tamamlanma, yalnız çalışan arayüz anlamına gelmez: görevler ve kontrol noktaları geçmeli; gerçek tarayıcı ve Codex deneyi kayıt altına alınmalı; müzikal kalite kullanıcının dinleme değerlendirmesiyle teknik doğrulamadan ayrı raporlanmalı. Techno/house kapsamındaki boşluklar tür matrisinde görünür kalmalı.
+
+## Teknik kararlar
+
+| Alan | Planlanan çözüm |
+|---|---|
+| UI ve editör | React, TypeScript, Vite; CodeMirror 6 ve merge. Masaüstü için chat/kod panelleri. |
+| Ses | Sürümü sabitlenmiş Strudel; ayrı, kısıtlı tarayıcı runtime'ı. Tam paket bileşimi T03'te kanıtlanır. |
+| Yerel backend | Node.js/TypeScript + Fastify; HTTP komutları ve SSE olayları. |
+| Agent bağlantısı | Kurulu resmi `codex app-server`, stdio üzerinden. Ayrı Codex modülü; genel provider framework'ü yok. |
+| Kalıcılık ve arama | SQLite, FTS5 ve yerel sample/bilgi dosyaları. Çalışan uygulama için cloud backend yok. |
+
+Başlangıç doğrulama ortamı mevcut macOS ve Chromium. Diğer tarayıcılar test edilmeden destekleniyor diye sunulmaz. Paket sürümleri kurulum sırasında güncel upstream ve birbirleriyle uyumluluk kontrolüyle seçilip kilitlenir.
+
+Müzik runtime'ı backend kimliğine veya dosya araçlarına erişemez. Localhost servisi origin/host ve yerel oturumu doğrular. Modelin kodu ana uygulama bağlamında veya backend'de `eval` edilmez. Timeout/kurtarma ve ses durdurma yolu T03'te denenir; iframe tek başına CPU izolasyonu garantisi sayılmaz.
+
+## Veri ve değişiklik sözleşmesi
+
+`Project` geçerli brief'i, tercihleri ve seçilen modu taşır. `Revision` değişmez kod snapshot'ıdır. `Proposal` baz taslağın kod/sürüm/hash bilgisini, aday metni ve kontrol sonuçlarını taşır. `Run` durum, iptal ve provider thread/turn bağlantısını; `Source` kaynak/sürüm/lisans ve doğrulama durumunu taşır. Bunlar kavramsal sınırlar; ilk gün bütün tablolar oluşturulmaz.
+
+Kabul edilmiş kod, manuel çalışma, öneri, çalan ve uygulanmayı bekleyen snapshot birbirine karıştırılmaz. Üretimin bazı gerçek taslağın `draftVersion + codeHash + code` değeridir; yalnız kabul edilmiş revizyon yetmez. Kısmi kabulün sonucu yeniden doğrulanır. Hatalı kod kaydedilebilir; kontrol geçmeden çalmaya uygulanamaz. Eski baza ait öneri sessizce uygulanmaz. Kaydetme ve revizyon oluşturma transaction ile yapılır; bekleyen öneriler ve manuel taslak da yeniden açılışta kurtarılır.
+
+Uygula tıklandığı andaki geçerli snapshot'ı kuyruğa alır. Sonraki yazı değişikliği kuyruğu değiştirmez; yeni Uygula bekleyen snapshot'ı değiştirir. Stop bekleyen geçişi de iptal eder. Yeniden açılış otomatik ses başlatmaz. Üretimi iptal etmekle sesi durdurmak farklı kontrollerdir.
+
+Agent oturumu tek hafıza kaynağı değildir. Her üretim güncel kod, brief, kabul/ret kararları ve ilgili kaynakları alır. Bir kullanıcının beğenisi genel müzik bilgisi olarak kaydedilmez. Kaynak dokümanlar agent talimatlarını veya araç yetkilerini değiştiremez.
+
+## Üretim ve bilgi akışı
+
+İstek → brief + güncel taslak snapshot'ı → ilgili Strudel/tür bilgisi → gerektiğinde araştırma → kod önerisi → kontroller → diff → kullanıcı kabul/ret.
+
+Fast ağırlıkla yerel bilgi ve tek aday kullanır. Standard gerektiğinde Codex araştırma/inceleme alt görevleri açar. Alt görevler kaynak ve öneri döndürür; aktif kodu yazmaz. Başlangıç bütçeleri [agent-runtime sözleşmesinde](../SPEC-agent-runtime.md): Fast 0 alt görev/1 onarım; Standard en çok 2 alt görev/2 onarım. Native alt görev yönetimi kurulu protokolde yetersizse backend'in yönettiği ayrı Codex thread'leri denenir; G04 kanıtı olmadan özellik var sayılmaz.
+
+Strudel skill'i syntax, tempo/cycle, enstrümanlar, efektler, düzenleme ve doğrulama yöntemini öğretir. Tür bilgisi aranan ayrı kaynaklardadır. Techno/house kapsam matrisi ana/alt türleri ve alias'ları, kaynak güvenini, müzikal özellikleri ve çalıştırılmış örnek durumunu izler. İlk test kümesi geniş müzik kapsamının yerine geçmez.
+
+Öğrenme: kaynak getir → köken/sürüm/lisans kaydet → örneği kontrol et → doğrulama durumuyla erişilebilir yap. Çalıştırılmamış bir tarif doğrulanmış tarif gibi kullanılmaz. Skill metni araştırma sonuçlarıyla otomatik yeniden yazılmaz.
+
+## Fazlar ve bağımlılıklar
+
+| Faz | Görevler | Görünen sonuç |
+|---|---|---|
+| 1 — Teknik doğrulama | T01–T03 | Localhost açılır, Codex yanıtı gelir, bilinen Strudel örneği çalar/durur. |
+| 2 — İlk çalışan ürün akışı | T04–T06 | Chat'ten öneri, düzenlenebilir diff ve kabul/ret; kullanıcı başlatınca ses. |
+| 3 — Güvenilir düzenleme | T07–T09 | Ölçüde uygulama, yeniden açılışta kurtarma, doğrulanmış Strudel skill'i. |
+| 4 — Müzik bilgisi | T10–T12 | Techno/house retrieval, kaynaklı beste ve kalıcı bilgi/tercih kaydı. |
+| 5 — Modlar ve kalite | T13–T15 | Fast/Standard, kontrollü alt görevler, gerçek ses ölçümü ve uçtan uca doğrulama. |
+
+Kritik sıra: T01 → T02/T03 → T04 → T05 → T06 → T07 → T08. T09, motor doğrulanınca; T10, depolama sözleşmesi netleşince bağımsız ilerleyebilir. T11 bu iki bilgi katmanını üretime bağlar. T13, bağlantı ve zenginleştirilmiş üretim akışına dayanır. T15 bütünleşik son kontrol noktasıdır.
+
+İlk üç görevde mimari varsayım başarısızsa ilgili sınır düzeltilir; teknik engelin üstüne özellik eklenmez. Çalışan her faz sonunda sonuç ve doğrulama kanıtı kullanıcıya gösterilir. Olağan yerel geliştirme için her görevde yeniden izin istenmez; kapsamı değiştiren karar ayrıca konuşulur.
+
+## Doğrulama stratejisi
+
+1. Protokol ve durum testleri: streaming olayları, izin soruları, iptal, tekrar bağlanma, eski turn olayları, revision çakışması ve kısmi kabul.
+2. Gerçek tarayıcı: kullanıcı hareketiyle ses başlatma, Stop, ölçüde geçiş, editör, reload ve izole runtime hatası.
+3. Üretim kontrolleri: parse/transpile, erişilebilir sample'lar, sınırlı pattern sorgusu ve kısa ses sağlık ölçümü.
+4. Müzikal değerlendirme: kaynaklı brief'e uygunluk ve kullanıcı dinlemesi; salt kod yorumunu işitsel değerlendirme diye sunmama.
+5. Mod ölçümleri: aynı isteklerde ilk geçerli öneriye kadar süre, hata/onarım, kullanılan kaynaklar ve kabul tercihleri; soğuk/sıcak başlangıç ayrımı.
+
+T01 sırasında test komutları tanımlanır: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`; tarayıcı paketi eklendiğinde `npm run test:e2e`. Bunlar şu an mevcut veya çalıştırılmış komutlar değildir. Her görevin anlamlı hedef testi çalıştırılır; tip/lint/build ilgili kontrol noktalarında topluca doğrulanır. Deterministik testler sürekli gerçek model çağrısı yapmaz; abonelik entegrasyonu ayrıca sınırlı gerçek smoke deneyiyle ölçülür.
+
+## Başlıca belirsizlikler
+
+| Belirsizlik | Çözüleceği iş |
+|---|---|
+| Kurulu Codex protokolü, izin/oturum ve alt görev iptali | T02 ve T13; kurulu sürümün şemasıyla gerçek deney. |
+| Strudel'in izole ortamda sample/audio çalışması, ölçü sınırı ve durdurulamayan kod | T03 ve T07; bilinen örnekler ve hata senaryoları. |
+| Geniş tür bilgisinin iyi duyulan üretime dönüşmesi | T10–T11 ve T15; kapsam matrisi ve dinleme örnekleri. |
+| Fast/Standard gecikmeleri | T13 ve T15; ölçüm, sınırlı bütçe, servis limitlerini açık gösterme. |
+| Gerçek ses analizi yolunun paketlerle uyumu | T14; motorun gerçek çıkışından ölçüm, desteklenmeyen render yolunu varsaymama. |
+
+İlk teknik faz için önceki 0.5–1.5 geliştirme günü tahmini korunuyor; T03 sonucu takvimi değiştirebilir. Diğer fazların takvimi ilk çalışan akış ve tür kapsam matrisi sonrası güncellenir. Bütün alt türlerde eşit kalite için şimdiden bir teslim süresi verilmiyor.
+
+## Planı uygulama yöntemi
+
+1. İş listesinden bağımlılıkları tamamlanmış sıradaki dilimi seç. Yalnız ilgili modül sözleşmesini ve ortak sözleşmenin gereken bölümünü yükle.
+2. Görevdeki girdileri/çıktıları doğrula; davranış testi gereken yerde önce başarısız örneği kur. Belirsiz SDK/engine davranışını G01–G04 deneyine bağla.
+3. Küçük dilimi uygula, hedef testi çalıştır, sonucu oku. Gereksinimden sapma varsa sözleşmeyi gerekçesiyle güncelle; özelliği sessizce azaltma.
+4. Dilimi kanıtıyla işaretle: değişen dosyalar, test komutu/sonucu, manuel kontrol ve kalan risk. Bir sonraki dilime geç.
+5. Faz kontrol noktasında bütünleşik build/tip/lint ve ilgili browser akışını doğrula. Kullanıcıya çalışan sonucu göster; ilk 15 üst görevin tamamlanması tek başına test kanıtı değildir.
+
+T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturumlarının hedefidir. Aynı dosyaları değiştiren işler sırayla yürür. API/veri sınırı netleşince bilgi kartları ile ses/UI dışı fixture hazırlığı paralel olabilir. İlerleme listesi dışında ikinci görev durum sistemi oluşturulmaz.
+
+## Detay düzeyinin sınırı
+
+Kullanıcı davranışları ve durum/API sözleşmeleri şimdi yazılıdır. Strudel izolasyon tekniği, kurulu Codex'in etkin araç ayarları, ölçü geçişi ve alt görev yönetiminin gerçek mekanizması deney kapılarıdır. Bu dört teknik ayrıntıya kanıt olmadan kesin paket/API adı atamak planı daha güvenilir yapmaz; deneyin çıktısı ve kabul şartı şimdiden tanımlanmıştır.
+
+Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Sıradaki uygulanabilir dilim T01.1; ilk tamamlanmış ürün kontrol noktası T06.

@@ -1,0 +1,127 @@
+# Teknik sözleşmeler ve deney kapıları
+
+[Ürün sözleşmesi](../SPEC.md). Bu belge implementasyon için önerilen iç API'dir; Codex veya Strudel'in belgelenmiş API'siymiş gibi okunmamalı. Sağlayıcıya özgü eşleme kurulu sürümün şemasından yapılır.
+
+## Ortak kurallar
+
+ID'ler uygulamanın ürettiği opak string'lerdir; provider thread/turn ID'lerinden proje yetkisi türetilmez. Zamanlar UTC ISO; süreler milisaniye. Kod hash'i saklanan UTF-8 metnin SHA-256 değeridir. Metni normalize etmek gerekiyorsa bu işlem hash'ten önce ve kullanıcıya gösterilen metinle aynı biçimde yapılır.
+
+Mutasyonlar `commandId` taşır. Aynı ID ve aynı içerik önceki sonucu döndürür; aynı ID farklı içerik 409'dur. Kalıcı kayıt ve ilgili olay aynı SQLite transaction'ında yazılır. Sunucu snapshot'ı kaynak gerçektir; istemci zaman damgası conflict çözmez.
+
+Başlangıç giriş sınırları: chat 32 KiB, kod 256 KiB, açılan araştırma kaynağı 1 MiB. Daha büyük içerik sessizce kesilip tam işlenmiş sayılmaz. Araç çıktısı modele verilmeden ayrı bağlam bütçesine göre özetlenir. SQL parametreli; sample ve veri yolları izinli kökün dışına çıkamaz.
+
+## Kalıcı veri
+
+| Kayıt | Temel alanlar | Değişmez/atomik kural |
+|---|---|---|
+| Project | id, name, createdAt, updatedAt, mode, activeRevisionId, brief | Proje ID'si provider ID'sinden bağımsız. |
+| Draft | projectId, code, version, codeHash, updatedAt | Proje başına bir tane; beklenen version ile yazılır. |
+| Revision | id, projectId, parentId, code, codeHash, origin, createdAt | Değişmez; geri dönüş yeni revision/draft oluşturur. |
+| Message | id, projectId, runId?, role, content, sourceIds, createdAt | Kabul/ret olayları model anlatısından ayrı saklanır. |
+| Run | id, projectId, mode, inputSnapshot, status, finishReason?, providerIds, deadline, usage? | Bir aktif foreground run; terminal iş yeniden açılmaz. |
+| Proposal | id, runId, baseCode, baseDraftVersion, baseCodeHash, candidateCode, version, status | Aday editi version artırır ve kontrolleri eskir. |
+| Validation | id, codeHash, engineVersion, sampleManifestVersion, checks, createdAt | Sonuç yalnız aynı içerik/sürümler için kullanılabilir. |
+| Source/Recipe/Preference | türüne özgü metadata, provenance, validation, project scope | Kaynak bilgisi, kod güveni ve kişisel tercih ayrıdır. |
+| Event | seq, projectId?, runId?, type, payload, createdAt | Artan seq ile replay; secret veya gizli muhakeme saklanmaz. |
+
+Kodun asıl kaydı SQLite'tır. Büyük sample'lar disk; içerik manifest'i veritabanı/kaynak paketinde. İlk sürüm otomatik geçmiş silmez. Yedek açık DB dosyasını rastgele kopyalayarak değil kullanılan SQLite sürücüsünün tutarlı yöntemiyle alınır; geri yükleme ayrı veri dizininde test edilir. Schema sürümü ve migration sonucu kayıtlıdır.
+
+## HTTP sınırı
+
+Backend yalnız loopback üzerinde dinler; Host ve Origin allowlist'i vardır. Same-origin uygulama oturumu HttpOnly/SameSite=Strict cookie ile, mutasyonlar ayrıca CSRF doğrulamasıyla korunur. İlk bootstrap cross-site/opaque-origin isteğine oturum yetkisi vermez. `Origin: null`, beklenmeyen Host ve CORS erişimi proje API'sinde reddedilir. Giriş cookie'si tek başına farklı portları güvenlik sınırı yapmaz.
+
+Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app API'sine CSP/ağ izni yoktur; sample asset yüzeyi salt-okunur ve oturum bilgisi gerektirmez. Asset yanıtlama, rastgele dosya okuma proxy'si değildir. G02 bunun gerçekten çalıştığını doğrular.
+
+| İşlem | İstek özeti | Sonuç / özel durum |
+|---|---|---|
+| `GET /api/status` | — | CLI bağlantısı, auth yöntemi durumu, erişilebilir özellikler; token/hesap sırrı yok. |
+| `GET/POST /api/projects` | POST: name, commandId | Liste veya yeni proje snapshot'ı. |
+| `GET /api/projects/:id` | — | Draft, revision, pending proposal ve açık iş özeti. |
+| `PATCH /api/projects/:id/draft` | code, expectedVersion, commandId | Yeni version; eski yazı 409. |
+| `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. |
+| `POST /api/runs/:id/cancel` | commandId | İdempotent iptal talebi; terminal sonuç korunur. |
+| `POST /api/runs/:id/input` | requestId, response, commandId | Yalnız o run'ın hâlâ açık sorusu için geçerli. |
+| `PATCH /api/proposals/:id` | candidateCode, expectedProposalVersion, commandId | Aday version artar; kod kontrolü stale olur. |
+| `POST /api/proposals/:id/decisions` | action, resolvedCode?, nextCandidateCode?, expectedDraftVersion, expectedProposalVersion, commandId | Kabul/ret/all/kapat; çalışma metni, kalan aday ve karar aynı transaction'da güncellenir. |
+| `POST /api/projects/:id/restore` | revisionId, expectedDraftVersion, commandId | Geçmişi silmeden yeni çalışma sürümü. |
+| `GET /api/projects/:id/events` | Last-Event-ID veya after | SSE replay; yoksa proje snapshot'ıyla senkronizasyon. |
+| `POST /api/validations/:id/result` | assignedRuntimeId, codeHash, checks | Yalnız beklenen aktif runtime oturumu ve bekleyen validation işi kabul edilir. |
+
+Tüm endpoint'ler proje aidiyetini ve şemayı kontrol eder. Bir kullanıcılı olması rastgele path/ID'yi kabul etme nedeni değildir. Diff hunks UI'da hesaplanabilir; sunucu istemciden gelen eski sürüm veya modeli otorite saymaz. `resolvedCode` kullanıcı tarafından düzenlenebilir olduğu için son kaydedilecek belgedir; kabul eylemi bağlamı ayrıca event'e yazılır. Kodun güvenli çalması bundan ayrı doğrulanır.
+
+Kısmi ret için `nextCandidateCode` zorunludur: reddedilen farkı baz metne döndürür, kalan adayı korur. Kısmi kabulde `resolvedCode` yeni çalışma kodudur, `nextCandidateCode` kalan adaydır. Sunucu beklenen sürümleri, şemayı ve eylemin belge değişimini kontrol eder. Karar event'i önceki/sonraki aday metni ile kabul edilen kod hash'ini saklar; öneri version'ı artar. Ret tek başına çalışma kodunu veya aktif revision'ı değiştirmez. Böylece A farkı reddedilip B kabul edildikten sonra reload, A'yı yeniden bekleyen fark olarak göstermez.
+
+Hata biçimi: `{ error: { code, message, retryable, details? } }`. Temel kodlar: `VERSION_CONFLICT`, `PROPOSAL_STALE`, `RUN_ACTIVE`, `AUTH_REQUIRED`, `RATE_LIMITED`, `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `AUDIO_UNAVAILABLE`, `BUDGET_EXCEEDED`. Ham stack/secret son kullanıcı yanıtına eklenmez.
+
+## Event ve run sözleşmesi
+
+SSE zarfı: `{ seq, type, projectId, runId?, at, data }`. Türler: `run.started`, `message.delta`, `task.updated`, `input.requested`, `validation.requested`, `validation.updated`, `proposal.ready`, `proposal.updated`, `revision.created`, `run.finished`. Her delta için yeni DB transaction zorunlu değildir; metin parçaları sıralı gruplanabilir ama terminal snapshot kalıcı olmalıdır.
+
+Reconnect'te aynı seq iki kez işlenmez. İstemcinin event boşluğu varsa server snapshot getirir; geçmişi tamamlamak için model tekrar çağrılmaz. Bir işin terminal durumu sonrasında gelen provider/child olayları o işi yeni öneriye çeviremez. Kullanıcı logout/backend restart olayı live socket sahipliği ile karıştırılmaz.
+
+```mermaid
+stateDiagram-v2
+    [*] --> queued
+    queued --> running
+    queued --> cancelled
+    queued --> failed
+    queued --> interrupted
+    running --> waiting_input
+    waiting_input --> running
+    waiting_input --> cancelled
+    waiting_input --> failed
+    running --> completed
+    running --> failed
+    running --> cancelled
+    running --> interrupted
+    waiting_input --> interrupted
+```
+
+`completed` başarılı, kalıcı sonuç içindir. Bütçe bitiminde daha önce doğrulanmış aday sunulmuşsa `completed/finishReason=budget` olabilir; geçerli aday yoksa `failed/BUDGET_EXCEEDED`. Kullanıcı iptali `cancelled`; backend kaybı `interrupted`. Yeniden deneme yeni run'dır. Bekleyen soruya sonradan gelen cevap terminal işi canlandırmaz.
+
+## Diff ve snapshot algoritması
+
+1. Generate önce taslağı flush eder; input snapshot gerçek `draftVersion + codeHash + code` içerir.
+2. Model tam aday belge üretir. Proposal baz ve adayı saklar; metin farkı editör tarafından çıkarılır.
+3. Manuel çalışma bazdan ayrılmışsa öneri stale olur. İlk sürüm otomatik rebase yapmaz; kullanıcı adayı inceleyebilir ama güncel kod üzerine kabul için yeniden üretim gerekir.
+4. Kısmi kabul güncel resolved metni transaction ile kaydeder; kalan farklar yeni baz üzerinden hesaplanır. Kontrol sonuçları hash'e göre yenilenir. Ret, kabul edilmiş gibi kaydedilmez.
+5. Play/Uygula tam snapshot ve güncel kontrolleri kullanır. Sonradan gelen autosave veya aday editi seçilmiş snapshot'ı değiştirmez.
+
+## Ses mesajları
+
+Ana UI ile runtime arasında dar MessageChannel: `prepare`, `validate`, `play`, `scheduleApply`, `stop`, `preview`, `dispose`. Yanıtlar `ready`, `validationResult`, `transportState`, `applied`, `runtimeError`.
+
+Her mesaj `requestId`, `runtimeEpoch` ve gerekiyorsa `codeHash` taşır. Eski/dispose edilmiş runtime'ın sonucu reddedilir. Runtime cookie/token almaz. Parent yalnız doğru porttan beklenen şemayı kabul eder; genel `window.message` trafiği güvenilir sayılmaz. Payload içinde HTML, shell komutu veya keyfi dosya yolu yürütülmez.
+
+Temel transport durumları: stopped, preparing, playing, queued, previewing, error. `scheduleApply` ancak hazır kod için; Stop herhangi bir durumdan stopped'a gider ve epoch/queue kontrolü eski applied olayını etkisiz kılar. Actual audio clock/cycle index esas alınır, browser `setTimeout` müzik clock'u yerine geçmez.
+
+Tek aktif ses sahibi sekme kuralı: uygulama tek canonical origin'den açılır. Ana UI, Play/Preview sırasında `elmali-audio` adlı exclusive Web Lock'u `ifAvailable` ile almayı dener; kuyrukta bekleyip kendiliğinden ses başlatmaz. Kilit yoksa başka sekmede ses olduğunu gösterir. Stop/proje değişimi/dispose sesi durdurup kilidi bırakır. Sekme kapanışından sonra başka sekme ancak yeni açık Play/Preview ile sahip olur; `steal` kullanılmaz. İlk Chromium ortamında bu yetenek T07'de doğrulanır. [Web Locks API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
+
+## Kanıt gerektiren deneyler
+
+| Kapı | Deney ve çıktı | Geçiş koşulu / başarısızlıkta yol |
+|---|---|---|
+| G01 — Codex | Kurulu şema, abonelik turu, izin/config denetimi, cancel/resume. Çıktı: sürüm ve temizlenmiş olay örneği. | İlgisiz global hook/araç ve proje dışı yazı engellenir; başarısızsa kısıtsız çalıştırma yerine başlatma yöntemi yeniden tasarlanır. |
+| G02 — İzolasyon | Strudel paket uyumu, frame/worker ayrımı, sample yükleme ve sonsuz döngü sırasında UI kurtarma. | Veri/ağ izolasyonu ve sonlandırılabilir eval kanıtlanır. Worker yaklaşımı yetersizse ayrı denetlenen runtime süreci incelenir; aynı kilitlenebilir iframe yeterli sayılmaz. |
+| G03 — Transport | Sabit tempo okuma, 120→128 BPM sınır geçişi, hazırlık gecikmesi ve Stop. | Çalan sürümün sınırında tek scheduler geçişi, doğru tempo ve kontrol edilebilir ses; geçemezse özellik tamamlanmış işaretlenmez. |
+| G04 — Alt görev | Kurulu native çocuk görev veya ayrı app-server thread'leriyle araştırma/inceleme ve toplu cancel. | En çok 2 alt işin durumu/sonucu/iptali gözlenir; bir yöntem kanıtla seçilir, metin içindeki rol etiketleri gerçek alt görev gibi sunulmaz. |
+
+G01/G02 erken; G03 kontrol edilen düzenleme fazında; G04 modlardan önce yapılır. Her biri `docs/validation.md` içine adım, sürüm, sonuç ve seçilen karar olarak kaydedilir. Bu dosya henüz sonuç raporu değildir. Teknik geçiş koşulu başarısızsa hedef sessizce küçültülmez; uygulanabilir alternatif ve etkisi belgelenir.
+
+## Gereksinim → test → görev eşlemesi
+
+| Senaryo ID | Gereksinimler | Örnek test | Görev |
+|---|---|---|---|
+| E01 | AGT-01/02/08 | Abonelik, izin sorusu, bağlantı ve limit hatası | T02 |
+| E02 | AUD-01/07/08 | Bilinen pattern, sample, güvenlik ve kurtarma | T03 |
+| E03 | PRJ-02/03, UI-03/04 | AI sırasında manuel edit ve stale Accept all | T05/T06/T08 |
+| E04 | PRJ-04/05 | A'yı reddet/B'yi kabul et/reload; bozuk birleşim ve tekrarlı komut | T06 |
+| E05 | AUD-02/03/04/09 | Ölçüde uygula, yeni kuyruk, Stop ve iki sekmede tek ses sahibi | T07 |
+| E06 | PRJ-06/07, AGT-09 | Revision restore; queued restart/waiting_input provider kaybı; crash sonrası replay | T08 |
+| E07 | KNW-01–04 | Tür/alias kapsamı ve çalışan Strudel tarifleri | T09/T10/T11 |
+| E08 | KNW-05–08 | Kaynaksız/bozuk/çelişkili bilgi ve prompt injection | T12 |
+| E09 | AGT-05/06/07 | Bütçe, iptal, alt görev timeout ve geç sonuç | T13 |
+| E10 | AUD-05/06, UI-06 | Sessizlik/clipping, preview ve not-run sonucu | T14 |
+| E11 | UI-01–08 | İlk üretim, hedefli edit, klavye ve reload | T15 |
+
+Performans denemeleri aynı istek/seed/model ayarı ve sıcak/soğuk koşulları kaydeder. İlk küçük örneklemde ölçülen süreler raporlanır; anlamlı örneklem olmadan percentile veya tür başarı yüzdesiyle kesin sonuç verilmez. Kullanıcı beğenisi ayrıca istenir; otomatik test geçmişse dinleme değerlendirmesi yapılmış sayılmaz.

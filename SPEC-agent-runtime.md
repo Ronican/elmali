@@ -1,0 +1,49 @@
+# agent-runtime sözleşmesi
+
+[Modül haritası](SPEC.md). Amaç: kullanıcının mevcut Codex aboneliğini, sınırları belirli müzik üretim işlerine bağlamak.
+
+## Gereksinimler
+
+| ID | Davranış | Kabul kanıtı |
+|---|---|---|
+| AGT-01 | Resmi kurulu app-server, stdio ve mevcut resmi giriş kullanılır. | Gerçek abonelik turu, streaming, resume ve model listesinden kullanılabilir seçim. |
+| AGT-02 | Kimlik bilgisi client'a aktarılmaz; ücretli API'ye sessiz fallback yoktur. | Auth/limit hatası bağlantı durumudur, başka ödeme kanalı açılmaz. |
+| AGT-03 | Üretim flush edilmiş taslak snapshot'ı, brief, ilgili kaynak ve kabul/ret durumunu alır. | Son manuel değişiklik ve reddedilmiş öneri bir sonraki istekte doğru temsil edilir. |
+| AGT-04 | Aday çıktı kod ve açıklama olarak doğrulanır; aktif projeye doğrudan yazmaz. | Model araç veya düz metin yoluyla kabul edilmiş kodu değiştiremez. |
+| AGT-05 | Proje başına tek aktif run; ilk sürümde uygulama genelinde tek foreground üretim. | Çift gönderim/iki sekme ikinci kontrolsüz tur açmaz. |
+| AGT-06 | İptal parent ve bütün child işleri kapsar; eski olaylar aktif sonuç olmaz. | İptalden sonra gelen child sonucunda kod/öneri değişmez. |
+| AGT-07 | Fast/Standard gerçek bütçe farkı uygular; doğrulama gereklilikleri aynıdır. | Sahte saat/yanıtlarla bütçe, onarım ve alt görev sınırları test edilir. |
+| AGT-08 | İzin soruları ve kullanıcı soruları açık durumla UI'a iletilir; cevap yoksa işlem varsayılan onaylanmaz. | Gecikmiş cevap, iptal ve bağlantı kopmasında izin uygulanmaz. |
+| AGT-09 | Yeniden bağlantı olayları tekrar oynatır, model işini tekrar başlatmaz. | SSE kopup dönünce tek üretim ve tutarlı konuşma görünür. |
+
+## Başlatma ve erişim
+
+G01 kurulu CLI'nin şemasını, giriş tipini ve etkin ayarlarını doğrular. Runtime müzik çalışma alanını kullanır; genel repository değiştirme, terminalde keyfi komut ve ilgisiz global plugin/hook çalıştırma izni verilmez. Bu sınırlama yalnız prompt talimatıyla sağlanmış sayılmaz; kurulu runtime izin/araç yapılandırmasıyla test edilir. G01 bu kontrolü kanıtlayamazsa sınırsız izinle devam edilmez.
+
+Uygulama Codex auth dosyasını parse edip token almaz. Giriş gerekiyorsa Codex'in resmi giriş akışı kullanıcıya açılır. App-server hata ve kullanım durumu hassas alanlardan temizlenir. Model adı hardcode edilmez; erişilebilir modellerden desteklenen ayarlar seçilir. Yerel ayarlar kimlik bilgilerini miras alma ile gereksiz araç/hook miras almayı aynı şey saymaz.
+
+## Önerilen ilk bütçeler
+
+| Politika | Fast | Standard |
+|---|---|---|
+| İlk geçerli öneri hedefi | 30–60 s | 60–180 s |
+| Yeni iş başlatma bütçesi | 60 s | 180 s |
+| Alt görev | 0 | En fazla 2; araştırma ve bağımsız inceleme |
+| Kod onarım denemesi | En fazla 1 | En fazla 2 |
+| Ek web araştırması | Varsayılan yok; yerel retrieval | En fazla 2 arama ve 4 kaynak açma |
+
+Bunlar uygulama başlangıç ayarlarıdır, model sağlayıcısının garanti ettiği limitler değildir. Bütçe denetimi backend'dedir. Kullanıcı girdisi bekleme süresi iş bütçesini duraklatır; performans raporu toplam duvar süresini ve kullanıcı bekleme süresini ayrı kaydeder. Başlangıç/sample yükleme toplam gecikmeye dahildir. Beklenmedik uzun servis yanıtında iptal istenir; kesin durdurma kanıtı G01/G04'te alınır.
+
+Süre bitince yeni alt görev açılmaz. Önceden tamamlanıp kontrol edilmiş aday varsa bütçe nedeniyle durulduğu belirtilerek sunulabilir. Geçerli aday yoksa açıklanmış başarısızlık döner; çalışma kodu değişmez. Kullanıcının seçmediği Standard/Deep veya ücretli bağlantıya geçilmez.
+
+## Orkestrasyon
+
+Orkestratör brief ve görev sınırlarını belirler. Araştırmacı kaynaklı özellik önerir; besteci kod üretir; inceleyen istek/kod/ölçüm kanıtını kontrol eder. Her rol için her mesajda ayrı süreç açılmaz. Standard'ın basit edit isteği araştırmasız tamamlanabilir.
+
+İlk seçenek kurulu Codex'in yönetilebilir native alt görevleri; gereken görünürlük/iptal kanıtlanamazsa backend'in sahip olduğu ayrı app-server thread'leri. G04 iki yoldan birini kanıtlayıp seçer. Bağımsız child görevleri aynı kabul edilmiş kodu yazmaz. Child raporları run/child ID ve kaynaklarıyla parent'a gelir; UI görev adı/durum/sonuç gösterir, gizli muhakeme vaat etmez.
+
+Run durumları, hata biçimi ve olay şeması [contracts.md](docs/contracts.md) içinde. Ses doğrulaması tarayıcı runtime'ına yönlendirilir. Tarayıcı yoksa çıktı metin olarak kaydedilebilir ama ses kontrolü `not_run` kalır; yeniden bağlanınca otomatik çalma yapılmaz.
+
+## Test
+
+Unit/integration: JSON satır parçalanması, şema hatası, izin sorusu, cancel, child timeout, geç sonuç, çift gönderim, context yeniden kurma. Gerçek çağrılar yalnız sınırlı smoke/eval turlarında; çoğu regresyon sahte adapter ile. Planlanan komutlar ana SPEC'te; G01/G04 sonuçları `docs/validation.md` içinde kanıt olarak yazılır.
