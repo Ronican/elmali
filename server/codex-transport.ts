@@ -14,8 +14,14 @@ export class CodexTransport {
   private closed = false;
   private pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout }>();
 
-  constructor(readonly write: (data: string) => void, readonly onMessage: (message: RpcMessage) => void,
-    readonly timeoutMs = 10_000, readonly onFailure: (error: Error) => void = () => {}) {}
+  readonly write: (data: string) => void;
+  readonly onMessage: (message: RpcMessage) => void;
+  readonly timeoutMs: number;
+  readonly onFailure: (error: Error) => void;
+  constructor(write: (data: string) => void, onMessage: (message: RpcMessage) => void,
+    timeoutMs = 10_000, onFailure: (error: Error) => void = () => {}) {
+    this.write = write; this.onMessage = onMessage; this.timeoutMs = timeoutMs; this.onFailure = onFailure;
+  }
 
   send(message: RpcMessage): void {
     if (this.closed) throw new Error('Codex transport closed');
