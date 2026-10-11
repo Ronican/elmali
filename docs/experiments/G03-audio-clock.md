@@ -29,6 +29,7 @@ Numbers are observed command outputs from separate test runs, not averaged preci
 ## Remaining T07/T14 work
 
 - Coordinator integrates snapshot/UI contracts and independently reruns combined tests; this worker does not edit plans/shared/UI.
-- Default/explicit30–90s horizon must be derived from actual evaluated constant tempo and normalized whole bars; no fixed-cycle truncation should count as universally valid code.
+- Default60/explicit30–90s horizon now derives from actual evaluated constant tempo and normalized whole bars; validation returns actual loop duration/cycles. This does not imply general unbounded JavaScript/Strudel arrangement support.
+- `onApplied` currently reports scheduling commitment during pre-roll, before target audio time. T07 UI must use `targetTime` against actual AudioContext time before claiming the audible active-version change. Audio event deadlines themselves remain on the measured boundary; coordinator explicitly retained this display work for T07.
 - Broad arrangement/effect coverage, calibrated pre-limiter silence/peak/clipping health, preview, long background-tab suspension and hardware/device latency remain separate work.
 - Effect-tail behavior is measured for native delay only. Reverb and AudioWorklet effects are not claimed passed; worklets remain disabled in this discovery configuration.
