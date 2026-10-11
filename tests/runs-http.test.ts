@@ -2,7 +2,7 @@ import { afterEach, expect, it } from 'vitest';
 import type { AppEvent } from '../shared/types.ts';
 import { candidate, host, origin, port, runsFixture } from './runs-fixture.ts';
 import { CodexError } from '../server/codex-transport.ts';
-import { StoreError } from '../server/store.ts';
+import { createStore, StoreError } from '../server/store.ts';
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -265,10 +265,26 @@ it('Standard review cancellation during child start retains global foreground an
   f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"late","issues":[]}' }, childId);
   finish(); await cancelled;
   expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread', childId]));
+  expect(f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.threadId === childId).at(-1)).toMatchObject({ data: { status: 'cancelled', turnId: 'turn-2' } });
   expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
   const seq = f.store.getProject(f.projectId).lastSeq;
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
   expect(f.store.getProject(f.projectId).lastSeq).toBe(seq);
+});
+it('cancel during child thread creation durably settles the queued task after native cleanup', async () => {
+  const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;
+  let finishThread!: (id: string) => void;
+  f.provider.startThread = () => new Promise(resolve => { finishThread = resolve; });
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const queued = f.store.getProject(f.projectId).tasks.find(event => event.data.taskId !== id)!;
+  const cancelled = f.service.cancel(id, { commandId: 'queued-child-cancel' });
+  try {
+    expect(f.store.getProject(f.projectId).tasks.find(event => event.data.taskId === queued.data.taskId)?.data.status).toBe('queued');
+    expect((await f.start({ commandId: 'queued-overlap' })).json().error.code).toBe('RUN_ACTIVE');
+  } finally { finishThread('late-child'); await cancelled; }
+  expect(f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.taskId === queued.data.taskId).at(-1)).toMatchObject({ data: { status: 'cancelled', threadId: 'late-child' } });
+  expect(f.provider.cancelled).toContain('late-child');
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
 });
 it('child question has its own public identity and globally pauses parent and child native timers', async () => {
   const f = await fixture(); const start = await f.start({ mode: 'standard' }); const id = start.json().runId;
@@ -358,8 +374,28 @@ it.each([true, false])('deadline during review offers only previously browser-va
       await new Promise(resolve => setImmediate(resolve));
     }
     expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(180_000); await new Promise(resolve => setImmediate(resolve));
+    let finishCancel!: () => void;
+    f.provider.cancelGate = new Promise(resolve => { finishCancel = resolve; });
+    const childId = f.service.state.get(id).providerIds.childThreadIds![0];
+    const childTask = () => f.store.getProject(f.projectId).tasks.find(event => event.data.threadId === childId)!;
+    try {
+      await vi.advanceTimersByTimeAsync(180_000); await new Promise(resolve => setImmediate(resolve));
+      expect(f.service.state.get(id)).toMatchObject({ status: validated ? 'completed' : 'failed', foregroundHeld: true });
+      expect(childTask().data.status).toBe('running');
+      expect((await f.start({ commandId: 'budget-cleanup-overlap' })).json().error.code).toBe('RUN_ACTIVE');
+      f.provider.emit({ type: 'finished', status: 'interrupted', text: '' }, childId);
+    } finally { finishCancel(); await new Promise(resolve => setImmediate(resolve)); }
     expect(f.service.state.get(id)).toMatchObject({ status: validated ? 'completed' : 'failed', finishReason: validated ? 'budget' : 'BUDGET_EXCEEDED', foregroundHeld: false });
+    const rawChild = f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.taskId === childTask().data.taskId).at(-1)!;
+    expect(rawChild).toMatchObject({ type: 'task.updated', runId: id, data: { status: 'interrupted', threadId: childId, turnId: 'turn-2' } });
+    const reopened = createStore({ dataDir: f.dataDir });
+    try {
+      expect(reopened.getProject(f.projectId).tasks.find(event => event.data.taskId === childTask().data.taskId)).toEqual(rawChild);
+      expect(reopened.getProject(f.projectId).runs[0]).toMatchObject({ status: validated ? 'completed' : 'failed', finishReason: validated ? 'budget' : 'BUDGET_EXCEEDED' });
+    } finally { reopened.close(); }
+    const seq = f.store.getProject(f.projectId).lastSeq;
+    f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"late","issues":[]}' }, childId);
+    expect(f.store.getProject(f.projectId).lastSeq).toBe(seq);
     expect(f.store.getProject(f.projectId).proposals).toHaveLength(validated ? 1 : 0);
     expect(f.provider.starts).toBe(2); expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread','thread-2']));
   } finally { vi.useRealTimers(); }
@@ -378,6 +414,22 @@ it('Standard review issues use at most two children and two repair turns', async
   expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(2);
   expect(f.provider.starts).toBe(5); expect(f.provider.threadCount).toBe(3);
 });
+it('completed first child survives native cancellation of a later review', async () => {
+  const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"Kick missing","issues":["Preserve kick"]}' }, 'thread-2');
+  await new Promise(resolve => setImmediate(resolve));
+  const completed = f.store.getProject(f.projectId).tasks.find(event => event.data.threadId === 'thread-2')!;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  await f.service.cancel(id, { commandId: 'cancel-later-review' });
+  const reopened = createStore({ dataDir: f.dataDir });
+  try {
+    const tasks = reopened.getProject(f.projectId).tasks;
+    expect(tasks.find(event => event.data.threadId === 'thread-2')).toEqual(completed);
+    expect(tasks.find(event => event.data.threadId === 'thread-3')?.data.status).toBe('cancelled');
+    expect(reopened.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.threadId === 'thread-2').at(-1)).toEqual(completed);
+  } finally { reopened.close(); }
+});
 it('early completion cannot release foreground before original parent start acknowledgment', async () => {
   const f = await fixture(); let finish!: () => void;
   f.provider.startGate = new Promise(resolve => { finish = resolve; });
@@ -394,12 +446,20 @@ it('one child cancellation failure still awaits every other native cancellation 
   const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
   let finish!: () => void; const gate = new Promise<void>(resolve => { finish = resolve; });
+  let finishClose!: () => void; const closeGate = new Promise<void>(resolve => { finishClose = resolve; });
+  f.provider.close = async () => { await closeGate; };
   f.provider.cancel = async threadId => { if (threadId === 'thread-2') throw new Error('fixture cancellation failure'); await gate; };
   const cancelled = f.service.cancel(id, { commandId: 'partial-cleanup-failure' });
   await new Promise(resolve => setImmediate(resolve));
-  const held = f.service.state.get(id).foregroundHeld;
-  finish(); await cancelled;
-  expect(held).toBe(true); expect(f.service.state.get(id).foregroundHeld).toBe(false);
+  try {
+    expect(f.service.state.get(id).foregroundHeld).toBe(true);
+    expect(f.store.getProject(f.projectId).tasks.find(event => event.data.threadId === 'thread-2')?.data.status).toBe('running');
+    finish(); await new Promise(resolve => setImmediate(resolve));
+    expect(f.service.state.get(id).foregroundHeld).toBe(true);
+    expect(f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.threadId === 'thread-2').at(-1)).toMatchObject({ data: { status: 'running' } });
+  } finally { finish(); finishClose(); await cancelled; }
+  expect(f.service.state.get(id).foregroundHeld).toBe(false);
+  expect(f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.threadId === 'thread-2').at(-1)).toMatchObject({ data: { status: 'cancelled' } });
 });
 it('full bounded draft reaches prompt once per snapshot without inflating durable project brief', async () => {
   const f = await fixture(); const code = '// synthetic draft\n' + 'x'.repeat(250_000);

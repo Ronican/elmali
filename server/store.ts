@@ -147,7 +147,9 @@ export function createStore({ dataDir }: { dataDir: string }) {
       for (const [key, event] of tasks) {
         const run = runs.find(run => run.id === event.runId);
         if (run && !['queued','running','waiting_input'].includes(run.status) && ['queued','running','waiting_input'].includes(event.data.status)) {
-          tasks.set(key, { ...event, data: { ...event.data, status: run.status, result: run.finishReason ?? 'Run finished.' } });
+          const child = event.data.taskId !== run.id;
+          if (child && 'foregroundHeld' in run && run.foregroundHeld) continue;
+          tasks.set(key, { ...event, data: { ...event.data, status: child ? 'interrupted' : run.status, result: run.finishReason ?? 'Run finished.' } });
         }
       }
       return { project: project(id), draft: draft(id),

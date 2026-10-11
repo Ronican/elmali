@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, basename } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createStore } from './store.ts';
+import { createRunState } from './run-state.ts';
 
 const cleanups: (() => void)[] = [];
 afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); });
@@ -13,6 +14,23 @@ function fixture() {
   cleanups.push(() => store.close());
   return { store, dataDir };
 }
+it.each([true, false])('budget reload never invents child completion while cleanup held=%s', held => {
+  const { store, dataDir } = fixture();
+  const { project } = store.createProject({ name: 'budget', commandId: 'project' });
+  const state = createRunState(store);
+  const run = state.start(project.id, { commandId: 'run', message: 'techno', mode: 'standard', expectedDraftVersion: 0 });
+  state.save({ ...run, status: 'completed', finishReason: 'budget', foregroundHeld: held });
+  store.appendEvent({ type: 'task.updated', projectId: project.id, runId: run.id, data: { taskId: run.id, name: 'Üretim', status: 'running' } });
+  store.appendEvent({ type: 'task.updated', projectId: project.id, runId: run.id, data: { taskId: 'unfinished', name: 'Review', status: 'running', threadId: 'native' } });
+  const completed = store.appendEvent({ type: 'task.updated', projectId: project.id, runId: run.id, data: { taskId: 'done', name: 'Research', status: 'completed', result: 'Checked' } });
+  const reopened = createStore({ dataDir }); cleanups.push(() => reopened.close());
+  const snapshot = reopened.getProject(project.id);
+  expect(snapshot.runs[0]).toMatchObject({ status: 'completed', finishReason: 'budget' });
+  expect(snapshot.tasks.find(event => event.data.taskId === run.id)?.data.status).toBe('completed');
+  expect(snapshot.tasks.find(event => event.data.taskId === 'unfinished')?.data.status).toBe(held ? 'running' : 'interrupted');
+  expect(snapshot.tasks.find(event => event.data.taskId === 'done')).toEqual(completed);
+  expect(reopened.events(project.id).find(event => event.type === 'task.updated' && event.data.taskId === 'unfinished')?.data).toMatchObject({ status: 'running' });
+});
 it('rejects a stale draft write with current version and preserves the persisted original', () => {
   const { store } = fixture();
   const { project } = store.createProject({ name: 'techno', commandId: 'create' });

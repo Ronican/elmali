@@ -72,7 +72,13 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       publish({ snapshot: next });
       reconcileInput();
       const run = current.runs.find(item => item.id === event.runId);
-      if (event.type === 'task.updated' && (!run || activeRun(run))) publish({ tasks: [...state.tasks.filter(item => item.data.taskId !== event.data.taskId), event] });
+      if (event.type === 'task.updated' && event.projectId === current.project.id) {
+        const previous = state.tasks.find(item => item.data.taskId === event.data.taskId);
+        const childStopped = run && event.data.taskId !== run.id && previous?.runId === run.id &&
+          ['queued','running','waiting_input'].includes(previous.data.status) && ['cancelled','interrupted','failed'].includes(event.data.status) &&
+          (!previous.data.threadId || previous.data.threadId === event.data.threadId) && (!previous.data.turnId || previous.data.turnId === event.data.turnId);
+        if (!run || activeRun(run) || childStopped) publish({ tasks: [...state.tasks.filter(item => item.data.taskId !== event.data.taskId), event] });
+      }
       if (event.type === 'validation.updated') publish({ validations: [...state.validations.filter(item => item.id !== event.data.id), event.data], validationRequests: state.validationRequests.filter(item => item.data.validationId !== event.data.id) });
       if (event.type === 'validation.requested' && (!run || activeRun(run))) publish({ validationRequests: [...state.validationRequests.filter(item => item.data.validationId !== event.data.validationId), event] });
       syncCandidate();

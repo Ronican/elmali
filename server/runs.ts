@@ -88,7 +88,14 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
       const ids = [...(run.providerIds.childThreadIds ?? []), ...(run.providerIds.threadId ? [run.providerIds.threadId] : [])];
       const results = await Promise.allSettled(ids.map(threadId => provider.cancel(threadId)));
       if (results.some(result => result.status === 'rejected')) { await provider.close(); providerStatus = { connected: false, authMethod: 'unknown', features: [] }; }
-      release(id);
+      store.transaction(() => {
+        for (const event of store.getProject(run.projectId).tasks) {
+          if (event.runId === id && event.data.taskId !== id && ['queued','running','waiting_input'].includes(event.data.status)) {
+            task({ ...event.data, runId: id, turnId: children.get(event.data.threadId ?? '')?.turnId ?? event.data.turnId }, run.status === 'cancelled' ? 'cancelled' : 'interrupted', run.finishReason);
+          }
+        }
+        release(id);
+      });
     })();
     cleaning.set(id, work); void work.finally(() => cleaning.delete(id)); return work;
   }
@@ -182,6 +189,7 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
     const taskId = randomUUID(); task({ runId: id, taskId, name }, 'queued');
     const threadId = await provider.startThread();
     threads.set(threadId, id); run = state.get(id); run.providerIds.childThreadIds = [...run.providerIds.childThreadIds ?? [], threadId]; state.save(run);
+    task({ runId: id, taskId, name, threadId }, 'queued');
     if (!activeRun(run) || clock.remaining() <= 0) { await provider.cancel(threadId); throw new CodexError('BUDGET_EXCEEDED'); }
     let resolve!: (text: string) => void; let reject!: (error: unknown) => void;
     const result = new Promise<string>((yes, no) => { resolve = yes; reject = no; }); void result.catch(() => {});

@@ -218,3 +218,36 @@ test('atomic snapshot recovers real task and validation history without restarti
   expect(studio.getState().tasks[0].data).toMatchObject({ name: 'Araştırma', status: 'completed' });
   expect(studio.getState().validations[0].checks.runtime.status).toBe('not_run'); expect(starts).toBe(0); studio.dispose();
 });
+test.each(['cancelled', 'interrupted', 'failed'] as const)('child %s updates remain visible after parent completion without reviving late work', async status => {
+  const { api, projects } = fixture(); let receive!: (event: AppEvent) => void;
+  projects.a.runs = [{ ...running(), status: 'completed', finishReason: 'budget' }];
+  projects.a.tasks = [{ seq: 1, type: 'task.updated', projectId: 'a', runId: 'run', at: '', data: { taskId: 'child', name: 'Review', status: 'running', threadId: 'native', turnId: 'turn' } }];
+  projects.a.lastSeq = 1;
+  api.events = (_id, _seq, handler) => { receive = handler; return () => {}; };
+  const studio = createProjectState(api); await studio.initialize('a');
+  const terminal: Extract<AppEvent, { type: 'task.updated' }> = { ...projects.a.tasks[0], seq: 2, data: { ...projects.a.tasks[0].data, status, result: 'budget' } };
+  try {
+    receive({ ...terminal, data: { ...terminal.data, turnId: 'foreign' } });
+    expect(studio.getState().tasks[0].data.status).toBe('running');
+    receive({ ...terminal, seq: 3 });
+    expect(studio.getState().tasks[0].data).toMatchObject({ status, result: 'budget' });
+    receive({ ...terminal, seq: 4, data: { ...terminal.data, status: 'running' } });
+    receive({ ...terminal, seq: 5, data: { ...terminal.data, status: 'completed', result: 'late' } });
+    receive({ ...terminal, seq: 6, data: { ...terminal.data, taskId: 'unknown' } });
+    expect(studio.getState().tasks).toHaveLength(1);
+    expect(studio.getState().tasks[0].data).toMatchObject({ status, result: 'budget' });
+    expect(studio.getState().snapshot?.runs[0].status).toBe('completed');
+  } finally { studio.dispose(); }
+});
+test('queued child can acquire confirmed native identity after parent finishes', async () => {
+  const { api, projects } = fixture(); let receive!: (event: AppEvent) => void;
+  projects.a.runs = [{ ...running(), status: 'cancelled' }];
+  projects.a.tasks = [{ seq: 1, type: 'task.updated', projectId: 'a', runId: 'run', at: '', data: { taskId: 'child', name: 'Review', status: 'queued' } }];
+  projects.a.lastSeq = 1;
+  api.events = (_id, _seq, handler) => { receive = handler; return () => {}; };
+  const studio = createProjectState(api); await studio.initialize('a');
+  try {
+    receive({ ...projects.a.tasks[0], seq: 2, data: { ...projects.a.tasks[0].data, status: 'cancelled', threadId: 'native', turnId: 'turn' } });
+    expect(studio.getState().tasks[0].data).toMatchObject({ status: 'cancelled', threadId: 'native', turnId: 'turn' });
+  } finally { studio.dispose(); }
+});
