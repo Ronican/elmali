@@ -1,6 +1,6 @@
 # İş listesi — yerel AI müzik stüdyosu
 
-[Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md). Durum: geliştirme başlamadı. Sıradaki dilim: T01.1. Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Dosya yolları öneridir; mevcut kod değildir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
+[Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Durum: Orca runtime doğrulandı; başlangıç belgeleri yerel commit'te korundu. Sıradaki dilim: bağımsız plan review ve T01.1–3. Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Dosya yolları öneridir; mevcut kod değildir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
 Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 deneylerinin sonuç raporu henüz mevcut değildir.
 
@@ -61,7 +61,7 @@ Sözleşme: PRJ-01/02/04; contracts HTTP/veri bölümü.
 - [ ] T04.2 — Proje oluştur/aç ve draft version kontrolü; transaction/idempotency yardımcıları gereken endpoint'lerde.
 - [ ] T04.3 — Same-origin oturum/CSRF sınırı, yetkisiz Origin/Host testleri; tutarlı yedek/ayrı dizine geri yükleme deneyi.
 
-Bağımlılık: T02. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `server/local-session.ts`, `server/projects.test.ts`.
+Bağımlılık: T01 HTTP/test ve ortak tip temeli; Codex hesabı/gerçek tur gerektirmez. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `server/local-session.ts`, `server/projects.test.ts`.
 
 Kabul: proje oluşturulur/açılır; sohbet ve kod snapshot'ları transaction ile kaydedilir; localhost origin/host ve yerel oturum doğrulaması yetkisiz erişimi reddeder.
 
@@ -121,7 +121,7 @@ Sözleşme: PRJ-02/06/07; AGT-09; UI-08; E06.
 - [ ] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
 - [ ] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
 
-Bağımlılık: T07. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `src/project-state.ts`, `tests/recovery.spec.ts`.
+Bağımlılık: T04/T05/T06; yalnız sesli reload kabulü T07 entegrasyonunu bekler. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `src/project-state.ts`, `tests/recovery.spec.ts`.
 
 Kabul: chat, manuel taslak, kabul edilmiş revizyon ve bekleyen öneri reload sonrası korunur; yeni istek gerçekleşmiş kabul/ret durumunu bilir; reload otomatik ses veya eski uygulama kuyruğunu başlatmaz.
 
@@ -199,7 +199,7 @@ Sözleşme: AGT-05/06/07/08; G04; E09.
 - [ ] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları.
 - [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
 
-Bağımlılık: T02, T11, T12. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
+Bağımlılık: T13.1/G04 keşfi T02'den sonra; T13.2–3 üretim entegrasyonu T11/T12'den sonra. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
 
 Kabul: Fast/Standard seçimi gerçek iş bütçesini değiştirir; Standard gerektiğinde Codex araştırma/inceleme alt görevleri kullanır; iptal bütün alt görevleri durdurur ve geç sonuçları reddeder. Aktif kod yalnız kullanıcı akışıyla değişir.
 
@@ -235,3 +235,57 @@ Kabul: temel uçtan uca akışlar, hata kurtarma ve klavye erişimi geçer; Fast
 Doğrulama: typecheck/lint/unit/build/e2e; gerçek Codex ile sınırlı üretim/edit/resume deneyi; en az 10–15 ilk istek/düzenleme çifti. Bu set tüm alt türlerin müzikal kalitesini kanıtlamaz; açık eksikler raporlanır.
 
 **[ ] Kontrol noktası 5:** İstenen ilk sürüm akışı çalışıyor; tüm görevler kanıtla tamamlandı veya kullanıcıyla açıkça yeniden kapsamlandı. Ölçülmemiş başarı iddiası ve gizli doğrulama açığı yok.
+
+## Dilim bazlı TDD ve bağımlılık eşlemesi
+
+Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` gerçek sınır/SQLite/HTTP, `B` browser, `X` keşif/gerçek smoke, `S` statik/altyapı doğrulamasıdır. Davranış satırlarının bitiş kanıtı: raporda gerçek RED assertion → GREEN komutu/sonucu, commit ve entegrasyonda tekrar geçen ilgili test. X satırları gerçek deney çıktısı ister; S satırları yapay RED istemez. Worker task/dispatch/base/son commit eşlemesi docs/orchestration.md'dedir.
+
+| Dilim | İlk anlamlı senaryo / gözlenebilir sonuç | Katman | Hazır bağımlılık |
+|---|---|---|---|
+| T01.1 | Localhost boş ekran açılır; dış interface bind olmaz | S/B | Plan/sözleşme |
+| T01.2 | Runner hedef test seçer; tip/lint/build gerçek komutları mevcut | S | T01.1 |
+| T01.3 | Build+start statik uygulamayı sunar; kapatınca çocuk süreç bırakmaz | I/B | T01.2 |
+| T02.1 | Parçalanmış initialize cevabı doğru çözülür; izinsiz Host reddedilir | U/I | T01 |
+| T02.2 | Delta/izin/soru ve resume olayları kimliği korunarak iletilir | I fixture | T02.1 |
+| T02.3 | Cancel sonrası geç completion öneri oluşturmaz; süreç sahibi kapanır | U/I | T02.2 |
+| T02.4 | Gerçek abonelik/config/hook izolasyonu/cancel/resume; API fallback yok | X G01 | T02.1–3 |
+| T03.1 | Kurulu motor bilinen pattern üretir; sample kökeni kayıtlı | X | T01 |
+| T03.2 | Yetkisiz mesaj reddedilir; Play kullanıcı eylemiyle, Stop idempotent | U/B | T03.1 |
+| T03.3 | Sonsuz kod sırasında UI/Stop çalışır; ağ/proje verisi erişilemez | X G02 | T03.2 |
+| T04.1 | Gerçek geçici DB migrate/reopen; veri ve schema sürümü korunur | I | T01 |
+| T04.2 | Eski draft 409; aynı komut tek kayıt; rollback yarım revision bırakmaz | I | T04.1 |
+| T04.3 | Origin null/yanlış Host/CSRF reddi; backup ayrı dizinde açılır | I | T04.2 |
+| T05.1 | İkinci foreground reddedilir; SSE reconnect seq tekrar üretim başlatmaz | I | T02/T04 |
+| T05.2 | Flush başarısızsa üretim yok; son manuel metin gerçek bazdır | U/I | T05.1 |
+| T05.3 | Bozuk aday proje kodunu değiştirmez; soru/cancel kalıcı görünür | I/B/X | T05.2/G01 |
+| T06.1 | Aday editi taslağı değiştirmez; manuel edit kaydetme durumunu gösterir | B | T05; ses için T03 |
+| T06.2 | A ret/B kabul/reload A'yı geri getirmez; komut tekrarı çoğalmaz | I/B | T06.1 |
+| T06.3 | AI sırasında manuel edit stale kabulü engeller; hatalı birleşim kaydolur | U/I/B | T06.2 |
+| T07.1 | Queued snapshot editten etkilenmez; eski epoch olayı reddedilir | U | T06/G02 |
+| T07.2 | 120→128 BPM gerçek eski ölçü sınırında tek scheduler ile değişir | X G03 | T07.1 |
+| T07.3 | İkinci Apply değiştirir; Stop iptal eder; ikinci sekme otomatik başlamaz | U/B | T07.2 |
+| T08.1 | 400 ms sıralı autosave; hata metni korur; eski sekme conflict gösterir | U/I/B | T04/T06 |
+| T08.2 | Restart queued/running/waiting_input terminalleşir; reconnect model başlatmaz | I/B | T05/T06 |
+| T08.3 | Restore yeni revision; pending kararlar korunur; reload sessizdir | I/B | T08.1–2; ses için T07 |
+| T09.1 | Rehber tempo/cycle ve güvenli araç sınırını doğru açıklar | S | G02 |
+| T09.2 | Her tarif engine/sample/köken/lisans metadata'sı taşır | S | T09.1 |
+| T09.3 | 120 BPM 0.5 CPS; bozuk sample/tempo fail; gerçek tarif sorgusu geçer | U/I/X | T09.2/G01 |
+| T10.1 | Tarihli katalog bilgi/tarif/dinleme kapsamını ayrı gösterir | S | T04; içerik hazırlığı bağımsız |
+| T10.2 | Her tür TR/EN alias sorgusunda beklenen kaynak; güvensiz kayıt elenir | I FTS5 | T04/T10.1 |
+| T10.3 | Aile kartlarında ayırt edici özellik/kaynak; kapsam boşluğu gizlenmez | I/S | T10.2 |
+| T11.1 | Yalnız bass edit brief'i korunacak drum ve gerçek kararları taşır | U/I | T05/T09/T10 |
+| T11.2 | Kaynak/recipe bütçesi aşılmaz; uydurma source/sample reddedilir | U/I | T11.1 |
+| T11.3 | 50 mesaj fixture'da açık kısıt korunur; ret gerçekleşmiş sayılmaz | U/I | T11.2 |
+| T12.1 | Candidate doğrudan trusted olmaz; sürüm değişimi stale yapar | U/I | T08/T11 |
+| T12.2 | Bozuk/çelişkili recipe terfi etmez; kanıtlı örnek eder | I | T12.1 |
+| T12.3 | Ret tercihi yalnız kendi projesi; kaynak talimatı araç yetkisi vermez | I | T12.2 |
+| T13.1 | Gerçek child/thread olay kimliği ve toplu iptal; rol etiketi sayılmaz | X G04 | G01/T02 |
+| T13.2 | Fast 0 child/1 repair; Standard ≤2/2; deadline yeni işi engeller | U/I | G04/T11/T12 |
+| T13.3 | Waiting-input bütçeyi duraklatır; rate-limit/late result güvenli biter | U/I/X | T13.2 |
+| T14.1 | Hash/engine/sample değişince önceki validation geçersizdir | U/I | T03/T07/T11 |
+| T14.2 | Gerçek pre-limiter çıkış sessiz/taşan/sağlıklı fixture'ı ayırır | X/B | T14.1 |
+| T14.3 | Preview ana ses/kuyruğu durdurur; çıkış otomatik devam etmez | U/B | T14.2 |
+| T15.1 | Klavye/IME/focus/resize ve boş/hata durumları akışı korur | B | T06–T14 |
+| T15.2 | E01–E11 birleşmiş kodda; gerçek Codex/audio ile temel akış | I/B/X | T15.1 |
+| T15.3 | 10–15 istek/edit çifti iki mod; gecikme ölçümü ve dinleme pending ayrı | X | T15.2 |
+| T15.4 | Temiz kurulum/start/backup/recovery komutları tekrar üretilebilir | S/I | T15.2–3 |

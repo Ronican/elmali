@@ -1,6 +1,6 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: ayrıntılı uygulama planı hazır; geliştirme ve teknik deneyler başlamadı. Tarih: 11 Ekim 2026.
+Durum: mevcut plan TDD ve gözetimli Orca uygulaması için güncellendi; bağımsız review ve T01 temeli sırada. Tarih: 11 Ekim 2026.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 
@@ -56,11 +56,15 @@ Strudel skill'i syntax, tempo/cycle, enstrümanlar, efektler, düzenleme ve doğ
 | 4 — Müzik bilgisi | T10–T12 | Techno/house retrieval, kaynaklı beste ve kalıcı bilgi/tercih kaydı. |
 | 5 — Modlar ve kalite | T13–T15 | Fast/Standard, kontrollü alt görevler, gerçek ses ölçümü ve uçtan uca doğrulama. |
 
-Kritik sıra: T01 → T02/T03 → T04 → T05 → T06 → T07 → T08. T09, motor doğrulanınca; T10, depolama sözleşmesi netleşince bağımsız ilerleyebilir. T11 bu iki bilgi katmanını üretime bağlar. T13, bağlantı ve zenginleştirilmiş üretim akışına dayanır. T15 bütünleşik son kontrol noktasıdır.
+Kritik sıra: T01 temel/sözleşme → paralel T02 (G01), T03 (G02) ve T04 → T05 → T06 → T07 (G03). T08 depolama/recovery, T05/T06'dan sonra ses T07'yi beklemeden ilerleyebilir; sesli reload kontrolü T07 entegrasyonunda tamamlanır. T09 G02'den, T10 T04'ten sonra bağımsızdır. T11, T05/T09/T10'u birleştirir. G04 keşfi T02 sonrasında erkene alınır; T13 üretim entegrasyonu T11/T12'yi bekler. T15 bütünleşik son kontrol noktasıdır.
+
+Gerekçe: gerçek SQLite kalıcılığı Codex hesabına, recovery ise ölçü scheduler'ına bağlı değildir. T04'ün T02 bağımlılığı T01 HTTP/test temeline indirildi; T08'in T07 bağımlılığı yalnız sesli kabul senaryosuna ayrıldı. G04 belirsizliği son faza bırakılmaz. Ürün gereksinimleri ve görev ID'leri korunur.
 
 İlk üç görevde mimari varsayım başarısızsa ilgili sınır düzeltilir; teknik engelin üstüne özellik eklenmez. Çalışan her faz sonunda sonuç ve doğrulama kanıtı kullanıcıya gösterilir. Olağan yerel geliştirme için her görevde yeniden izin istenmez; kapsamı değiştiren karar ayrıca konuşulur.
 
 ## Doğrulama stratejisi
+
+Uygulanacak kısa sözleşme: [testing-strategy.md](../docs/testing-strategy.md). Unit/integration/outside-in katmanları risklerine göre seçildi; görev bazlı RED senaryoları ve bağımlılıkları todo'nun TDD eşlemesindedir. G01–G04 deneyleri keşif olarak kaydedilir; üretime taşınan sonuç regression testi alır.
 
 1. Protokol ve durum testleri: streaming olayları, izin soruları, iptal, tekrar bağlanma, eski turn olayları, revision çakışması ve kısmi kabul.
 2. Gerçek tarayıcı: kullanıcı hareketiyle ses başlatma, Stop, ölçüde geçiş, editör, reload ve izole runtime hatası.
@@ -90,7 +94,17 @@ T01 sırasında test komutları tanımlanır: `npm run typecheck`, `npm run lint
 4. Dilimi kanıtıyla işaretle: değişen dosyalar, test komutu/sonucu, manuel kontrol ve kalan risk. Bir sonraki dilime geç.
 5. Faz kontrol noktasında bütünleşik build/tip/lint ve ilgili browser akışını doğrula. Kullanıcıya çalışan sonucu göster; ilk 15 üst görevin tamamlanması tek başına test kanıtı değildir.
 
-T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturumlarının hedefidir. Aynı dosyaları değiştiren işler sırayla yürür. API/veri sınırı netleşince bilgi kartları ile ses/UI dışı fixture hazırlığı paralel olabilir. İlerleme listesi dışında ikinci görev durum sistemi oluşturulmaz.
+T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturumlarının hedefidir. Aynı dosyaları değiştiren işler sırayla yürür. Orca Run/Task/Dispatch lifecycle otoritesidir; todo yalnız entegrasyonu doğrulanmış ürün ilerlemesidir. [Orca devam kaydı](../docs/orchestration.md) task/dispatch/branch/base/commit eşlemesini taşır; ikinci ürün ilerleme kaydı değildir.
+
+## Orca çalışma dalgaları ve tek yazarlık
+
+1. Koordinatör plan/sözleşme günceller; bağımsız Orca review worker'ı inceler. T01 bootstrap worker'ı package/config/test/shared tip temelini kurar. Başlangıçta 2 worker; review düzeltmeleri uygulanmadan ürün dilimi dağıtılmaz.
+2. Bootstrap entegre edilip doğrulanınca ayrı child worktree'lerde T02 ve T03 başlar; üçüncü lane T04 olabilir. Her worker kesin Git base SHA'sını doğrular; parent metadata'sı base kanıtı değildir.
+3. Hazır DAG'a göre state/chat, audio ve bilgi/UI dalgaları dağıtılır. Gerçek Codex çağrıları tek worker'a, ses deneyleri tek audio worker'ına tahsis edilir. Aynı davranışın test/kodu ayrılmaz.
+4. Küçük commit'ler integration/elmali-v1'e alınır; koordinatör hedef testleri ve faz kontrollerini birleşmiş kodda çalıştırır. Plan/ortak sözleşme/entegrasyon düzeltmeleri koordinatör yetkisindedir.
+5. worker_done değerlendirilir, soru/escalation yanıtlanır; settlement sonrası worker reuse veya release edilir, sonra delivery ack yapılır. Timeout ölüm kanıtı değildir. Son rapor hiçbir reclaimable worker bırakmaz.
+
+`package.json`, lockfile, test/build config ve `shared/` ilk dalgada yalnız T01 worker'ının; sonrasında koordinatörün. Migration/store yalnız state worker'ının; devir açık mesajla yapılır. Plan/SPEC/contracts/todo yalnız koordinatörün. Diğer worker'lar gereken değişiklikleri talep eder; kendi alan raporlarını ayrı dosyaya yazar. Kullanıcının son tercihi kodlama worker'larında `gpt-6.1-sol`/`high`; runtime effective launch doğrulanır. Koordinatörün modeli değiştirilmez.
 
 ## Detay düzeyinin sınırı
 
