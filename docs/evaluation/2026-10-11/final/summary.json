@@ -1,0 +1,808 @@
+{
+  "kind": "product",
+  "requestedPhases": 40,
+  "generation": {
+    "completed": 13,
+    "failed": 14,
+    "cancelled": 0,
+    "interrupted": 0,
+    "blocked": 13
+  },
+  "technical": {
+    "syntax": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "sample": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "audioHealth": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "requestConstraints": {
+    "tempo": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "duration": {
+      "not_run": 27,
+      "waiting_audio": 0,
+      "passed": 13,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "preserveLayers": {
+      "not_run": 40,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "stop": null,
+  "remaining": [
+    "detroit-techno:fast:edit",
+    "dub-techno:fast:edit",
+    "minimal-techno:fast:edit",
+    "melodic-techno:fast:edit",
+    "industrial-techno:fast:edit",
+    "chicago-house:fast:edit",
+    "deep-house:fast:edit",
+    "acid-house:fast:edit",
+    "tech-house:fast:edit",
+    "afro-house:fast:edit",
+    "detroit-techno:standard:edit",
+    "dub-techno:standard:edit",
+    "deep-house:standard:edit"
+  ],
+  "latency": {
+    "targetsGuaranteed": false,
+    "targetsSeconds": {
+      "fast": [
+        30,
+        60
+      ],
+      "standard": [
+        60,
+        180
+      ]
+    },
+    "observations": [
+      {
+        "caseId": "detroit-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 60936,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "dub-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 60865,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "minimal-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61156,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "melodic-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61097,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "industrial-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61055,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "chicago-house",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61001,
+        "waitingMs": 0,
+        "activeMs": 60000,
+        "providerMetrics": {
+          "wallMs": 60000,
+          "waitingMs": 0,
+          "activeMs": 60000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "deep-house",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61338,
+        "waitingMs": 0,
+        "activeMs": 60000,
+        "providerMetrics": {
+          "wallMs": 60000,
+          "waitingMs": 0,
+          "activeMs": 60000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "acid-house",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61250,
+        "waitingMs": 0,
+        "activeMs": 60000,
+        "providerMetrics": {
+          "wallMs": 60000,
+          "waitingMs": 0,
+          "activeMs": 60000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "tech-house",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 60965,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "afro-house",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61024,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "detroit-techno",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 181040,
+        "waitingMs": 0,
+        "activeMs": 180001,
+        "providerMetrics": {
+          "wallMs": 180001,
+          "waitingMs": 0,
+          "activeMs": 180001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "dub-techno",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 186001,
+        "waitingMs": 0,
+        "activeMs": 180000,
+        "providerMetrics": {
+          "wallMs": 180000,
+          "waitingMs": 0,
+          "activeMs": 180000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "minimal-techno",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 115606,
+        "waitingMs": 0,
+        "activeMs": 114297,
+        "providerMetrics": {
+          "wallMs": 114297,
+          "waitingMs": 0,
+          "activeMs": 114297
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "minimal-techno",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "failed",
+        "totalMs": 180192,
+        "waitingMs": 0,
+        "activeMs": 180004,
+        "providerMetrics": {
+          "wallMs": 180004,
+          "waitingMs": 0,
+          "activeMs": 180004
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "melodic-techno",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 92396,
+        "waitingMs": 0,
+        "activeMs": 91376,
+        "providerMetrics": {
+          "wallMs": 91376,
+          "waitingMs": 0,
+          "activeMs": 91376
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "melodic-techno",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 141313,
+        "waitingMs": 0,
+        "activeMs": 141047,
+        "providerMetrics": {
+          "wallMs": 141047,
+          "waitingMs": 0,
+          "activeMs": 141047
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "industrial-techno",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 100395,
+        "waitingMs": 0,
+        "activeMs": 100030,
+        "providerMetrics": {
+          "wallMs": 100030,
+          "waitingMs": 0,
+          "activeMs": 100030
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "industrial-techno",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 40805,
+        "waitingMs": 0,
+        "activeMs": 40545,
+        "providerMetrics": {
+          "wallMs": 40545,
+          "waitingMs": 0,
+          "activeMs": 40545
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "chicago-house",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 180284,
+        "waitingMs": 0,
+        "activeMs": 180001,
+        "providerMetrics": {
+          "wallMs": 180001,
+          "waitingMs": 0,
+          "activeMs": 180001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "chicago-house",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 104284,
+        "waitingMs": 0,
+        "activeMs": 103972,
+        "providerMetrics": {
+          "wallMs": 103972,
+          "waitingMs": 0,
+          "activeMs": 103972
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "deep-house",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 180267,
+        "waitingMs": 0,
+        "activeMs": 180003,
+        "providerMetrics": {
+          "wallMs": 180003,
+          "waitingMs": 0,
+          "activeMs": 180003
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "acid-house",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 112052,
+        "waitingMs": 0,
+        "activeMs": 110105,
+        "providerMetrics": {
+          "wallMs": 110105,
+          "waitingMs": 0,
+          "activeMs": 110105
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "acid-house",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 101211,
+        "waitingMs": 0,
+        "activeMs": 101017,
+        "providerMetrics": {
+          "wallMs": 101017,
+          "waitingMs": 0,
+          "activeMs": 101017
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "tech-house",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 178236,
+        "waitingMs": 0,
+        "activeMs": 177892,
+        "providerMetrics": {
+          "wallMs": 177892,
+          "waitingMs": 0,
+          "activeMs": 177892
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "tech-house",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 52527,
+        "waitingMs": 0,
+        "activeMs": 52281,
+        "providerMetrics": {
+          "wallMs": 52281,
+          "waitingMs": 0,
+          "activeMs": 52281
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "afro-house",
+        "mode": "standard",
+        "phase": "initial",
+        "status": "completed",
+        "totalMs": 155676,
+        "waitingMs": 0,
+        "activeMs": 155311,
+        "providerMetrics": {
+          "wallMs": 155311,
+          "waitingMs": 0,
+          "activeMs": 155311
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "afro-house",
+        "mode": "standard",
+        "phase": "edit",
+        "status": "completed",
+        "totalMs": 104378,
+        "waitingMs": 0,
+        "activeMs": 104159,
+        "providerMetrics": {
+          "wallMs": 104159,
+          "waitingMs": 0,
+          "activeMs": 104159
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      }
+    ]
+  },
+  "genreCoverage": [
+    {
+      "genre": "Detroit techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Dub techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Minimal techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "genre": "Melodic techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "genre": "Industrial techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "genre": "Chicago house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "genre": "Deep house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Acid house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "genre": "Tech house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "genre": "Afro house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        },
+        {
+          "mode": "standard",
+          "phase": "initial",
+          "status": "completed"
+        },
+        {
+          "mode": "standard",
+          "phase": "edit",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "listening": "pending_human_listening",
+  "qualityClaim": null
+}

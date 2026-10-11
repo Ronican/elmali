@@ -1,0 +1,151 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_3919eb6f3e15",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 13048,
+  "gitHead": "59bcff2677b896706d23a5373fb831269b67740f",
+  "checkpointInitialGitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:32:57.864Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:34:17.595Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:35:49.535Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:40:07.441Z"
+    },
+    {
+      "reason": "HARNESS_ERROR",
+      "resumedAt": "2026-10-11T15:04:55.011Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T15:11:16.655Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T15:28:34.101Z",
+  "latestRecord": {
+    "caseId": "deep-house",
+    "mode": "standard",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "6a6f10ab-6630-4ee0-84d1-0ef9e155c0e4",
+    "providerIds": {
+      "threadId": "01a12b8f-3819-7131-95a2-e1303727ed91",
+      "turnId": "01a12b8f-383e-7033-9844-a6a66beb7429"
+    },
+    "commands": {
+      "project": "87426f0b-1dc6-4650-845d-a2ca1afe7bd4",
+      "generate": "e683985c-e5b4-462d-a1c6-6f0737ab83e2",
+      "accept": "77cc025e-420a-4991-9794-f9eb496cb860",
+      "cancel": "df3a835b-53af-40bb-bbb5-601d1297ff0b"
+    },
+    "timing": {
+      "totalMs": 180267,
+      "waitingMs": 0,
+      "activeMs": 180003,
+      "providerMetrics": {
+        "wallMs": 180003,
+        "waitingMs": 0,
+        "activeMs": 180003
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "118 BPM, 4/4, yaklaşık 90 saniyelik deep house jam kur. Yumuşak triangle yedili akor renkleri, sine sub-bas, elmali_kick ve seyrek kısa synth üst aksanları kullan. Armoni nefes alsın; agresif lead ve keskin build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle yap.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 14,
+    "blocked": 12,
+    "completed": 7
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted.",
+  "finalPersistedRun": {
+    "status": "failed",
+    "finishReason": "BUDGET_EXCEEDED",
+    "foregroundHeld": false,
+    "providerIds": {
+      "threadId": "01a12b8f-3819-7131-95a2-e1303727ed91",
+      "turnId": "01a12b8f-383e-7033-9844-a6a66beb7429"
+    },
+    "metrics": {
+      "wallMs": 180003,
+      "waitingMs": 0,
+      "activeMs": 180003
+    }
+  },
+  "finalChildTaskEvents": []
+}

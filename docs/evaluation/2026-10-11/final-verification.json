@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-11T15:59:27.566Z",
+  "source": "fcc936d401cababc3f3cdca79fb6f4d41f3c34c0",
+  "rootProduct": "021136d",
+  "productDiff": "empty",
+  "actualGenerationRequests": 33,
+  "mandatoryRealSupplementChecks": 4,
+  "pids": [
+    {
+      "scenario": "dub-edit-recovery",
+      "pid": 50598,
+      "status": "ESRCH"
+    },
+    {
+      "scenario": "minimal-edit",
+      "pid": 58915,
+      "status": "ESRCH"
+    },
+    {
+      "scenario": "detroit-initial",
+      "pid": 67486,
+      "status": "ESRCH"
+    },
+    {
+      "scenario": "detroit-edit",
+      "pid": 77936,
+      "status": "ESRCH"
+    }
+  ],
+  "listener4318": "absent",
+  "evaluationLock": "absent",
+  "foregroundHeld": false,
+  "credentialScan": {
+    "scope": "owned reviewable JSON/log/md/mjs; excludes SQLite and preserved cumulative corrected-attempt01 local copy",
+    "matchingPaths": []
+  },
+  "static": "node --check supplemental-ui/finalize-evidence; npx eslint supplemental-ui/finalize-evidence/capture-attempt exit0",
+  "limits": "Historical Dub child cancellation acknowledgment absent; no musical or full-loop health claim."
+}

@@ -1,0 +1,194 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_3919eb6f3e15",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 89583,
+  "gitHead": "59bcff2677b896706d23a5373fb831269b67740f",
+  "checkpointInitialGitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:32:57.864Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:34:17.595Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:35:49.535Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:40:07.441Z"
+    },
+    {
+      "reason": "HARNESS_ERROR",
+      "resumedAt": "2026-10-11T15:04:55.011Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T15:10:18.596Z",
+  "latestRecord": {
+    "caseId": "minimal-techno",
+    "mode": "standard",
+    "phase": "edit",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "0b8ff070-d127-41d9-8831-75722b077851",
+    "providerIds": {
+      "threadId": "01a12b80-af4c-7cd2-b53b-25dc92deb65b",
+      "turnId": "01a12b80-af71-7fc3-9353-ef060fbadcf4",
+      "childThreadIds": [
+        "01a12b81-a974-7202-b470-37bc73f9f9fe"
+      ]
+    },
+    "commands": {
+      "project": "5526f731-bee4-4304-8bc2-3a3f4b73d491",
+      "generate": "ba58bdd8-d021-4760-b00f-59a5d91d4baa",
+      "accept": "8931ce3e-1263-4edc-9e2b-d912f82b4878",
+      "cancel": "d9a4d3d0-44a9-4729-9cd4-110b798020df"
+    },
+    "timing": {
+      "totalMs": 180192,
+      "waitingMs": 0,
+      "activeMs": 180004,
+      "providerMetrics": {
+        "wallMs": 180004,
+        "waitingMs": 0,
+        "activeMs": 180004
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "Yalnız üst tık/perküsyon katmanına her dört ölçü sonunda tek cevap aksanı ekle; sürekli yoğunlaştırma. Kick, bas, diğer boşluklar, 126 BPM, 4/4 ve yaklaşık 45 saniyelik süre değişmesin.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 6,
+      "message.delta": 91,
+      "validation.requested": 1,
+      "validation.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 13,
+    "blocked": 12,
+    "completed": 1
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted.",
+  "finalPersistedRun": {
+    "status": "failed",
+    "finishReason": "BUDGET_EXCEEDED",
+    "foregroundHeld": false,
+    "providerIds": {
+      "threadId": "01a12b80-af4c-7cd2-b53b-25dc92deb65b",
+      "turnId": "01a12b80-af71-7fc3-9353-ef060fbadcf4",
+      "childThreadIds": [
+        "01a12b81-a974-7202-b470-37bc73f9f9fe"
+      ]
+    },
+    "metrics": {
+      "wallMs": 180004,
+      "waitingMs": 0,
+      "activeMs": 180004
+    }
+  },
+  "finalChildTaskEvents": [
+    {
+      "at": "2026-10-11T15:08:00.241Z",
+      "taskId": "4977ea09-3e50-410d-86cf-c41fe3496bff",
+      "name": "Bağımsız inceleme",
+      "status": "queued"
+    },
+    {
+      "at": "2026-10-11T15:08:00.272Z",
+      "taskId": "4977ea09-3e50-410d-86cf-c41fe3496bff",
+      "name": "Bağımsız inceleme",
+      "status": "queued",
+      "threadId": "01a12b81-a974-7202-b470-37bc73f9f9fe"
+    },
+    {
+      "at": "2026-10-11T15:08:00.272Z",
+      "taskId": "4977ea09-3e50-410d-86cf-c41fe3496bff",
+      "name": "Bağımsız inceleme",
+      "status": "running",
+      "threadId": "01a12b81-a974-7202-b470-37bc73f9f9fe"
+    },
+    {
+      "at": "2026-10-11T15:08:00.274Z",
+      "taskId": "4977ea09-3e50-410d-86cf-c41fe3496bff",
+      "name": "Bağımsız inceleme",
+      "status": "running",
+      "threadId": "01a12b81-a974-7202-b470-37bc73f9f9fe",
+      "turnId": "01a12b81-a991-7701-97ab-c3cdbdfbc563"
+    },
+    {
+      "at": "2026-10-11T15:09:56.204Z",
+      "taskId": "4977ea09-3e50-410d-86cf-c41fe3496bff",
+      "name": "Bağımsız inceleme",
+      "status": "failed",
+      "threadId": "01a12b81-a974-7202-b470-37bc73f9f9fe",
+      "turnId": "01a12b81-a991-7701-97ab-c3cdbdfbc563",
+      "result": "BUDGET_EXCEEDED"
+    }
+  ]
+}

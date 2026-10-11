@@ -1,0 +1,44 @@
+{
+  "scenario": "dub-edit",
+  "caseId": "dub-techno",
+  "phase": "edit",
+  "grant": "msg_6ca677e1f5b3",
+  "kind": "real public UI supplemental; original checkpoint immutable",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "projectId": "5faf086e-12ab-462e-80da-a2d6898e8f6e",
+  "originalRunId": "6b7b1092-9a88-405b-aa4f-5dcbd763282b",
+  "source": "fcc936d401cababc3f3cdca79fb6f4d41f3c34c0",
+  "startedAt": "2026-10-11T15:44:44.640Z",
+  "status": "failed",
+  "request": "Yalnız akor katmanının delay yoğunluğunu azalt ve son bölümde akor darbeleri arasına daha çok boşluk koy. Basın nota/ritmi, kick, 120 BPM, 4/4 ve yaklaşık 75 saniyelik form korunsun; efekti genel master'a taşıma.",
+  "mode": "standard",
+  "model": null,
+  "effort": null,
+  "seed": null,
+  "listening": "pending_human_listening",
+  "steps": [
+    {
+      "name": "persisted input verified",
+      "at": "2026-10-11T15:44:45.980Z"
+    }
+  ],
+  "commands": [],
+  "chromium": "156.0.8078.4",
+  "input": {
+    "projectId": "5faf086e-12ab-462e-80da-a2d6898e8f6e",
+    "code": "setcpm(120 / 4);\n\nconst drums = s(\"elmali_kick*4\").gain(0.26);\n\nconst bass = note(\"~ c2 ~ ~ ~ c2 ~ bb1\")\n  .s(\"sine\")\n  .attack(0.012).decay(0.16).sustain(0.25).release(0.14)\n  .gain(0.18);\n\nconst stabs = note(\"~ [c3,eb3,g3,bb3] ~ ~\")\n  .s(\"triangle\")\n  .cutoff(900).resonance(0.7)\n  .attack(0.008).decay(0.12).sustain(0).release(0.12)\n  .gain(0.065)\n  .delay(0.32).delaytime(0.375).delayfeedback(0.45)\n  .room(0.18).roomsize(1.4);\n\nstack(drums, bass, stabs)",
+    "version": 1,
+    "codeHash": "aa71dd4ce90693b7a7ee786032078dec5c007a93907d36b7a9012cca0910dd7c",
+    "updatedAt": "2026-10-11T14:43:08.478Z"
+  },
+  "error": {
+    "name": "Error",
+    "message": "locator.click: Error: strict mode violation: locator('details').filter({ has: locator('summary').filter({ hasText: /^Kod ve ses kontrolleri$/ }) }).first().locator('summary') resolved to 3 elements:\n    1) <summary>Kod ve ses kontrolleri</summary> aka getByText('Kod ve ses kontrolleri')\n    2) <summary>Sunucu kontrolü · aa71dd4c</summary> aka getByText('Sunucu kontrolü · aa71dd4c').first()\n    3) <summary>Sunucu kontrolü · aa71dd4c</summary> aka getByText('Sunucu kontrolü · aa71dd4c').nth(1)\n\nCall log:\n\u001b[2m  - waiting for locator('details').filter({ has: locator('summary').filter({ hasText: /^Kod ve ses kontrolleri$/ }) }).first().locator('summary')\u001b[22m\n"
+  },
+  "cleanup": {
+    "closed": true,
+    "allForegroundHeld": false
+  },
+  "finishedAt": "2026-10-11T15:44:46.053Z",
+  "wallMs": 1413
+}

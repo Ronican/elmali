@@ -1,0 +1,9 @@
+(node:67486) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+{"scenario":"detroit-initial","status":"completed","runId":"3525e07e-f060-4ee0-957a-74ba2112dac7","acceptedHash":"665e228436385c128afb042343c29a3a7f7cb6849cfb8d27240c29ab94337dad","cleanup":{"closed":true,"allForegroundHeld":false}}
