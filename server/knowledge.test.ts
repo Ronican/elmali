@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createKnowledge } from './knowledge.ts';
-import type { RuntimeEvidence, ProvenRecipe } from './knowledge.ts';
+import type { BrowserRuntimeEvidence, ProvenRecipe } from './knowledge.ts';
 import type { KnowledgeCorpus } from './retrieval.ts';
 import { codeHash, createStore } from './store.ts';
 
@@ -21,7 +21,7 @@ it('new candidate cannot declare itself sourced/trusted or runtime verified thro
   expect(imported.recipes[0].status).toBe('candidate');
   expect(knowledge.retrieval.search({ query: 'acid house', engineVersion: 'fixture-engine', sampleManifestVersion: 'fixture-samples' }).sourceIds).toEqual([]);
 });
-const evidence: RuntimeEvidence = { validationId: 'fixture-validation', assignedRuntimeId: 'fixture-runtime', runtimeEpoch: 1,
+const evidence: BrowserRuntimeEvidence = { kind: 'browser-assignment', validationId: 'fixture-validation', assignedRuntimeId: 'fixture-runtime', runtimeEpoch: 1,
   codeHash: codeHash(corpus.recipes[0].code), engineVersion: 'fixture-engine', sampleManifestVersion: 'fixture-samples',
   checkedAt: '2026-10-11T00:00:00Z', checks: { syntax: 'passed', runtime: 'passed', sample: 'passed' } };
 function sourced(knowledge: ReturnType<typeof createKnowledge>) {
@@ -36,7 +36,7 @@ it('requires provenance and exact trusted runtime evidence before recipe enters 
   for (const invalid of [{ ...evidence, codeHash: codeHash('wrong') }, { ...evidence, engineVersion: 'wrong' },
     { ...evidence, sampleManifestVersion: 'wrong' }, { ...evidence, assignedRuntimeId: '' },
     { ...evidence, checks: { ...evidence.checks, runtime: 'failed' } }]) {
-    expect(() => knowledge.verifyRecipe('fixture-recipe', invalid as RuntimeEvidence)).toThrow();
+    expect(() => knowledge.verifyRecipe('fixture-recipe', invalid as BrowserRuntimeEvidence)).toThrow();
   }
   knowledge.verifyRecipe('fixture-recipe', evidence);
   const result = knowledge.retrieval.search({ query: 'acid house', engineVersion: evidence.engineVersion, sampleManifestVersion: evidence.sampleManifestVersion });
@@ -91,4 +91,57 @@ it('imports supplied recipe corpus without trusting self-declared validation met
   const { knowledge } = open(); const curated = structuredClone(corpus); curated.recipes = [];
   const imported = knowledge.importCurated(curated, structuredClone(corpus.recipes));
   expect(imported.cards[0].status).toBe('sourced'); expect(imported.recipes[0].status).toBe('candidate');
+});
+function experimentArtifact() {
+  const identity = { codeHash: codeHash(corpus.recipes[0].code), engineVersion: 'fixture-engine', sampleManifestVersion: 'fixture-samples', runtimeEpoch: 1 };
+  const record = { id: 'fixture-recipe', checkedAt: '2026-10-11T00:00:00Z', ...identity, bpm: 120, loopCycles: 30, durationSeconds: 60,
+    checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'passed' } },
+    health: { type: 'health', ...identity, peak: 0.1, rms: 0.02, clippedSamples: 0, sampleCount: 4096, windowStart: 1, windowEnd: 2, measuredSeconds: 1, reason: null, check: { status: 'passed' } },
+    scheduled: [{ cycle: 0, time: 1, bpm: 120, sound: 'fixture-kick' }], listening: 'pending', method: 'Synthetic test artifact only; never real audio evidence' };
+  const artifactText = JSON.stringify(record);
+  return { recipeId: 'fixture-recipe', artifactPath: 'knowledge/strudel/evidence/fixture-recipe.json', artifactHash: codeHash(artifactText), artifactText };
+}
+it('owner-reviewed curated experiment proof promotes a bound recipe without fabricating production runtime IDs', () => {
+  const { knowledge } = open(); knowledge.importCurated(structuredClone(corpus));
+  knowledge.importReviewedRecipeEvidence(experimentArtifact());
+  const verified = knowledge.snapshot().recipes[0] as ProvenRecipe;
+  expect(verified.status).toBe('runtime_verified');
+  expect(verified.runtimeEvidence).toMatchObject({ kind: 'curated-experiment', artifactPath: 'knowledge/strudel/evidence/fixture-recipe.json', artifactHash: experimentArtifact().artifactHash });
+  expect(verified.runtimeEvidence).not.toHaveProperty('validationId'); expect(verified.runtimeEvidence).not.toHaveProperty('assignedRuntimeId');
+  expect(verified.listening).toBe('pending');
+});
+it('curated proof rejects hash/path/recipe/version/check/health/scheduler mismatch without promoting candidate', () => {
+  const { knowledge } = open(); knowledge.importCurated(structuredClone(corpus));
+  const valid = experimentArtifact();
+  for (const artifact of [{ ...valid, artifactPath: '../secret.json' }, { ...valid, artifactPath: 'knowledge/strudel/evidence/another.json' },
+    { ...valid, artifactHash: codeHash('wrong') }]) expect(() => knowledge.importReviewedRecipeEvidence(artifact)).toThrow();
+  for (const patch of [
+    { id: 'another-recipe' }, { codeHash: codeHash('different code') }, { engineVersion: 'another-engine' }, { sampleManifestVersion: 'other-samples' },
+    { checks: { syntax: { status: 'passed' }, runtime: { status: 'not_run' }, sample: { status: 'passed' }, audioHealth: { status: 'passed' } } },
+    { health: { ...JSON.parse(valid.artifactText).health, codeHash: codeHash('different health') } },
+    { health: { ...JSON.parse(valid.artifactText).health, clippedSamples: 1 } }, { scheduled: [] }, { durationSeconds: 90 }, { listening: 'listening_reviewed' },
+  ]) {
+    const artifactText = JSON.stringify({ ...JSON.parse(valid.artifactText), ...patch });
+    expect(() => knowledge.importReviewedRecipeEvidence({ ...valid, artifactText, artifactHash: codeHash(artifactText) })).toThrow();
+    expect(knowledge.snapshot().recipes[0].status).toBe('candidate');
+  }
+});
+it('untrusted upsert cannot promote or smuggle curated proof, and reviewed proof still needs sourced provenance', () => {
+  const { knowledge } = open(); const candidate = structuredClone(corpus);
+  Object.assign(candidate.recipes[0], { runtimeEvidence: { kind: 'curated-experiment', ...experimentArtifact() } });
+  knowledge.upsert(candidate);
+  expect(knowledge.snapshot().recipes[0].status).toBe('candidate');
+  expect((knowledge.snapshot().recipes[0] as ProvenRecipe).runtimeEvidence).toBeUndefined();
+  expect(() => knowledge.importReviewedRecipeEvidence(experimentArtifact())).toThrow('provenance');
+  expect(() => knowledge.verifyRecipe('fixture-recipe', { ...evidence, kind: 'curated-experiment' } as unknown as BrowserRuntimeEvidence)).toThrow('browser assignment');
+});
+it('curated proof survives reload, duplicate upsert and version invalidation without gaining browser authority', () => {
+  const { knowledge, store, dataDir } = open(); knowledge.importCurated(structuredClone(corpus)); knowledge.importReviewedRecipeEvidence(experimentArtifact());
+  store.close(); stores.splice(stores.indexOf(store), 1); const reloaded = createStore({ dataDir }); stores.push(reloaded);
+  const service = createKnowledge(reloaded); service.upsert(structuredClone(corpus));
+  const proof = (service.snapshot().recipes[0] as ProvenRecipe).runtimeEvidence;
+  expect(proof).toMatchObject({ kind: 'curated-experiment', artifactHash: experimentArtifact().artifactHash });
+  expect(proof).not.toHaveProperty('assignedRuntimeId');
+  service.invalidateVersions({ engineVersion: 'next-engine', sampleManifestVersion: 'fixture-samples' });
+  expect(service.snapshot().recipes[0].status).toBe('stale');
 });

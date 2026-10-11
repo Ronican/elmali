@@ -4,7 +4,7 @@
 
 ## Knowledge lifecycle
 
-`createKnowledge(store)` in `server/knowledge.ts` exposes `snapshot`, `upsert`, `importCurated`, `promoteSource`, `promoteItem`, `verifyRecipe`, `markSource`, `invalidateVersions` and existing retrieval.
+`createKnowledge(store)` in `server/knowledge.ts` exposes `snapshot`, `upsert`, `importCurated`, `promoteSource`, `promoteItem`, `verifyRecipe`, `importReviewedRecipeEvidence`, `markSource`, `invalidateVersions` and existing retrieval.
 
 `upsert(corpus)` is the untrusted content entry: new sources/cards/recipes become `candidate` even if model metadata says sourced/runtime_verified. New recipe validation/listening claims are discarded. Structural malformed provenance (URL/date/license/origin/excerpt/IDs) rejects before persistence. New candidates require existing T10 provenance shape; missing provenance is not fabricated to make an import succeed.
 
@@ -12,7 +12,7 @@
 
 `promoteSource` permits candidate/sourced records with complete validated provenance. Conflicting/withdrawn stale/rejected source cannot simply be promoted; fresh reviewed source identity is required. `promoteItem` requires every referenced source sourced. Source opening/promotion is provenance evidence, not a universal claim about editorial suggestions.
 
-`verifyRecipe(id,evidence)` is an **audio-owner/backend internal boundary**, not an HTTP/model tool. Required evidence: `{validationId,assignedRuntimeId,runtimeEpoch,codeHash,engineVersion,sampleManifestVersion,checkedAt,checks:{syntax:'passed',runtime:'passed',sample:'passed'}}`. Recipe must have reviewed sources; exact code hash plus both versions must match. Evidence is retained in recipe JSON, with passed dated validation and `runtime_verified`; listening stays separately pending. These IDs are supplied only by the future trusted runtime caller: this foundation validates binding, does not authenticate a browser or execute audio itself. All tests use explicitly synthetic evidence, never musical/runtime production proof.
+`verifyRecipe(id,evidence)` is an **audio-owner/backend internal boundary**, not an HTTP/model tool. Required evidence: `{kind:'browser-assignment',validationId,assignedRuntimeId,runtimeEpoch,codeHash,engineVersion,sampleManifestVersion,checkedAt,checks:{syntax:'passed',runtime:'passed',sample:'passed'}}`. Recipe must have reviewed sources; exact code hash plus both versions must match. Evidence is retained in recipe JSON, with passed dated validation and `runtime_verified`; listening stays independent (new imports pending). These IDs are supplied only by the future trusted runtime caller: this foundation validates binding, does not authenticate a browser or execute audio itself. All tests use explicitly synthetic evidence, never musical/runtime production proof.
 
 `invalidateVersions` quarantines old engine/sample recipes as stale with reason. Retrieval with new versions excludes them. Changed recipe content/version requires revalidation. Duplicate imports preserve existing statuses/proof, never falsely upgrade candidate or stale records. Withdrawn/rejected source reason survives both identical and changed duplicate imports; all dependent items remain stale. Source/item/reference/FTS updates occur within one SQLite transaction; forced trigger error rolls back the whole lifecycle transition. Data survives close/reopen.
 
@@ -68,4 +68,28 @@ Direct five-axis review corrected lost withdrawal reason and async snapshot mixi
 
 Owned changes: `server/knowledge.ts`, `server/knowledge.test.ts`, `server/preferences.ts`, `server/preferences.test.ts`, `server/research.ts`, `server/research.test.ts`, importer/validator exports only in `server/retrieval.ts`, `tests/fixtures/knowledge/corpus.json`, `tests/fixtures/knowledge/public-smoke.mjs`, this report. Brief/composition files listed in T11 report. No retrieval baseline test changes, migrations, store/store tests, app/index, UI/shared, package/lock/config or plan/SPEC edits; no dependencies added.
 
-Pending: coordinator mounts backend APIs after T05/T09 and supplies trusted audio evidence/real recipe corpus/versioned skill. Actual production decision service calls were not wired here; SQL fixtures use owner-supplied exact durable contract, not guessed production APIs. Real Codex/audio/browser/E2E/listening not run. No production composition, semantic musical quality, exhaustive genre coverage, trained model or universal preference claim.
+Pending: coordinator mounts backend APIs after T05/T09 and supplies final committed audio evidence/recipe corpus/versioned skill through the explicit trusted importer below. Actual production decision service calls were not wired here; SQL fixtures use owner-supplied exact durable contract, not guessed production APIs. Real Codex/audio/browser/E2E/listening not run. No production composition, semantic musical quality, exhaustive genre coverage, trained model or universal preference claim.
+
+## Final inbox follow-up: reviewed packaged experiment proof
+
+Coordinator `msg_7ad25738b030` clarified that actual T09 isolated browser experiments have no production backend assignment IDs. Follow-up arrived before worker_done; no settlement was sent prematurely. Read actual owner artifact at `/Users/ronican/orca/workspaces/elmali/elmali-t07-audio-controls/knowledge/strudel/evidence/elmali-techno-drum.json` only; observed `id,checkedAt,codeHash,engineVersion,sampleManifestVersion,runtimeEpoch,bpm,loopCycles,durationSeconds,checks,health,scheduled,listening,method`. Owner is still re-running stronger evidence, so current bytes/hash are not treated as committed production proof. Tests use own deterministic representative fixture, not copied owner/user data or another audio experiment.
+
+Minimal final loader seam:
+
+```ts
+knowledge.importCurated(reviewedMergedCorpus); // recipes remain candidate
+knowledge.importReviewedRecipeEvidence({
+  recipeId,
+  artifactPath: `knowledge/strudel/evidence/${recipeId}.json`,
+  artifactHash, // trusted loader's reviewed final packaged SHA256
+  artifactText, // exact UTF-8 JSON bytes from that reviewed artifact
+});
+```
+
+This **owner-only** method reads no arbitrary path itself, exposes no HTTP/model tool, and accepts only the exact recipe-bound package-relative path and matching 64-hex SHA256. Loader must use reviewed final package bytes; a client computing a checksum of its own text does not establish authority. Parsed proof requires recipe ID, exact code hash/engine/sample binding, date/epoch, all four canonical checks passed, measurable health with matching identity/no clipping/passed health, nonempty bounded scheduler evidence and consistent 30–90 second duration using four beats per cycle. Method text must exist; it is retained as data. Raw proof capped at 256 KiB, scheduler records at 4096; only compact proof identity/check metadata stored in recipe JSON.
+
+Stored proof is explicitly `kind:'curated-experiment'` with `recipeId,artifactPath,artifactHash,codeHash,engineVersion,sampleManifestVersion,runtimeEpoch,checkedAt,checks,method`. It has **no** fabricated `validationId` or `assignedRuntimeId`; `verifyRecipe` accepts only `kind:'browser-assignment'` and its actual IDs. Curated import can promote candidate code only with all sources already sourced plus owner-reviewed bound evidence. Untrusted `upsert` discards either proof kind/self-declared success. Reload, duplicate imports, source withdrawal and version invalidation remain unchanged; listening is not inferred from runtime success.
+
+RED: `ELMALI_TEST_PORT=4314 npm test -- server/knowledge.test.ts -t 'owner-reviewed'`, **15:23:36**, callable importer scaffold left recipe `candidate`, expected `runtime_verified`. GREEN at **15:24:58**, 11/11 knowledge tests; extended mismatch/source/reload/version tests at **15:26:21**, 14/14. Final five-file command at **15:26:52** passed **59/59**; full suite at **15:26:52** passed **225/225 across sixteen files**, then typecheck/lint/build/diff checks passed. Prior 55/221 totals above are retained historical evidence, not the final totals.
+
+Coordinator must merge duplicate `strudel-cycles` metadata canonically using reviewed registry source identity: differing content under same ID is conservatively stale with reason. Do not silently upgrade a withdrawn/conflicting duplicate. Explicit prerequisite `d6d0885` was highlighted in `msg_20c82c0c5b44`; curated importer does not replace that lifecycle fix. Final follow-up commit is included in worker_done/HEAD.

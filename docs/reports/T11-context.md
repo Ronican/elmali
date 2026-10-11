@@ -35,7 +35,7 @@ All times below are local Europe/Istanbul. Existing dependencies installed with 
 
 The first scaffold functions were callable, so RED failures were assertion/product behavior, not missing imports. Fifty synthetic messages use fixed time and fixture code; no user data copied. Rejected candidate `s("hh*16")` never becomes current draft. Real T05 decisions are projected separately; see [T12 report](T12-knowledge.md).
 
-Final validation:
+Initial foundation validation (superseded by the additional curated-proof checks below):
 
 - `ELMALI_TEST_PORT=4314 npm test -- server/brief.test.ts server/compose.test.ts server/knowledge.test.ts server/preferences.test.ts server/research.test.ts`, 15:17:21: **55/55 tests, five files passed**.
 - `ELMALI_TEST_PORT=4314 npm test`, 15:17:33: **221/221 tests, sixteen files passed**.
@@ -67,3 +67,5 @@ Smoke explicitly reported missing version-matched recipe and caller skill; runti
 Owned changed paths: `server/brief.ts`, `server/brief.test.ts`, `server/compose.ts`, `server/compose.test.ts`, `tests/fixtures/compose/history.json`, `tests/fixtures/knowledge/public-smoke.mjs`, this report. Shared knowledge/research changes are enumerated in T12 report. Report commit is identified by final lifecycle receipt/HEAD, avoiding a self-referential SHA.
 
 Production run/mode/provider/audio integration remains pending after T05/T09 settlement. No app/index, store/store tests/migrations, shared types, UI, package/lock/config, SPEC or plans changed. No real Codex, browser/E2E, real audio/listening or user preference quality evaluation run. Coordinator owns mounting APIs, atomic run snapshots and actual audio-owner evidence; **T11.2 production composition is not claimed complete**.
+
+Final inbox follow-up `msg_7ad25738b030` requested an explicit trusted curated-experiment proof route before settlement; worker_done had not been sent. Actual T09 shape read only from audio-owner `elmali-t07-audio-controls/knowledge/strudel/evidence/elmali-techno-drum.json`; owner files unchanged and active artifacts not treated as final committed hashes. `importReviewedRecipeEvidence` now supports reviewed packaged path/hash/recipe identity, without invented production validation/runtime IDs; browser assignment proof is separately discriminated. See T12 addendum. Fresh final command at **15:26:52** passed **59/59 targeted tests**; full run at **15:26:52** passed **225/225 across sixteen files**, followed by successful typecheck/lint/build/diff checks. No additional public requests or audio execution were used for this follow-up.
