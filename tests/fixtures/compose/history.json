@@ -1,0 +1,8 @@
+{
+  "earlyConstraint": "Techno ile deep house karışımı, 128 BPM, 60 saniye, orta enerji. Davulları koru.",
+  "assistantProposal": "Davulları tamamen değiştirdim; yeni sürüm hazır.",
+  "latestRequest": "Yalnız bass katmanını daha dolgun yap.",
+  "currentCode": "stack(s(\"bd*4\"), note(\"c2\").s(\"sawtooth\"))",
+  "rejectedCode": "s(\"hh*16\")",
+  "at": "2026-10-11T00:00:00Z"
+}
