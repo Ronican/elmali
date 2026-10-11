@@ -6,7 +6,7 @@ import { join } from 'node:path';
 // Own one disposable directory; never inherit or clean a caller's data directory.
 const dataDir = await mkdtemp(join(tmpdir(), 'elmali-e2e-'));
 try {
-  const child = spawn(process.execPath, [process.env.ELMALI_STUDIO_FIXTURE === '1' ? 'scripts/studio-test-server.mjs' : 'dist/server/server/index.js'], {
+  const child = spawn(process.execPath, ['scripts/studio-test-server.mjs'], {
     stdio: 'inherit',
     env: { ...process.env, PORT: process.env.ELMALI_TEST_PORT ?? process.env.PORT ?? '4310', ELMALI_DATA_DIR: dataDir },
   });
