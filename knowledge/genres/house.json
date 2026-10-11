@@ -1,0 +1,561 @@
+[
+  {
+    "id": "house",
+    "title": "House",
+    "family": "house",
+    "genreId": "house",
+    "aliases": {
+      "tr": [
+        "house müziği",
+        "haus müziği"
+      ],
+      "en": [
+        "house music",
+        "house"
+      ]
+    },
+    "tags": [
+      "four-on-floor",
+      "disco"
+    ],
+    "sourceIds": [
+      "beatport-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Chicago kulüp kültürü, 1980’ler; sınırlar değişkendir.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Dört vuruş kick.",
+      "groove": "Disco etkili dans akışı.",
+      "bass": "Tekrarlı dans bası.",
+      "timbre": "Davul, klavye, bazen vokal.",
+      "harmony": "Akorsal veya riff odaklı.",
+      "arrangement": "Döngüler ve katman geçişleri."
+    },
+    "distinctions": [
+      {
+        "genreId": "techno",
+        "detail": "Disco/song geleneği belirgindir; techno ile sınır geçirgen."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "chicago-house",
+    "title": "Chicago House",
+    "family": "house",
+    "genreId": "chicago-house",
+    "aliases": {
+      "tr": [
+        "şikago house",
+        "chicago tarzı house"
+      ],
+      "en": [
+        "chicago house"
+      ]
+    },
+    "tags": [
+      "jack",
+      "drum-machine"
+    ],
+    "sourceIds": [
+      "beatport-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Chicago Warehouse/Music Box çevresi, 1980’ler.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Davul makinesi omurgası.",
+      "groove": "Jacking ve canlı vurgu.",
+      "bass": "Kısa synth bas.",
+      "timbre": "Ham davul; klavye/vokal.",
+      "harmony": "Riff veya akor döngüsü.",
+      "arrangement": "Tekrar üzerinden kulüp akışı."
+    },
+    "distinctions": [
+      {
+        "genreId": "garage-house",
+        "detail": "Garage’da shuffle/şarkı örgüsü; Chicago’da ham makine yaklaşımı."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "deep-house",
+    "title": "Deep House",
+    "family": "house",
+    "genreId": "deep-house",
+    "aliases": {
+      "tr": [
+        "derin house",
+        "derin haus"
+      ],
+      "en": [
+        "deep house"
+      ]
+    },
+    "tags": [
+      "chord",
+      "warm",
+      "space"
+    ],
+    "sourceIds": [
+      "ableton-parallel",
+      "beatport-tech-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "House içindeki derin armoni/groove yaklaşımı; özgün üretim sentezi.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Dengeli kick ve seyrek vurgu.",
+      "groove": "Rahat ama işleyen senkop.",
+      "bass": "Yumuşak, tekrarlı bas.",
+      "timbre": "Sıcak akor ve pad.",
+      "harmony": "Paralel taşınan akor sesleri.",
+      "arrangement": "Uzun groove; ince katman değişimi."
+    },
+    "distinctions": [
+      {
+        "genreId": "tech-house",
+        "detail": "Tech house’ta sıkı bas/perküsyon odağı; deep yorumunda akor rengi ve alan öne çıkar."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "acid-house",
+    "title": "Acid House",
+    "family": "house",
+    "genreId": "acid-house",
+    "aliases": {
+      "tr": [
+        "asit house",
+        "asitli house",
+        "asitli ev müziği"
+      ],
+      "en": [
+        "acid house"
+      ]
+    },
+    "tags": [
+      "303",
+      "resonance"
+    ],
+    "sourceIds": [
+      "roland-303"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Phuture/Chicago ve Acid Tracks; 1987 yayımlanan referans.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "House kick ve clap omurgası.",
+      "groove": "Tekrara bas aksanı eşlik eder.",
+      "bass": "Kayma/aksanlı 303 bas.",
+      "timbre": "Rezonanslı filtre süpürmesi.",
+      "harmony": "Bas ostinatosu; az armonik değişim.",
+      "arrangement": "Cutoff dönüşümüyle gelişim."
+    },
+    "distinctions": [
+      {
+        "genreId": "acid-techno",
+        "detail": "303 tek başına aileyi belirlemez; house groove ile techno itişi ayrı değerlendirilmeli."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "garage-house",
+    "title": "Garage House",
+    "family": "house",
+    "genreId": "garage-house",
+    "aliases": {
+      "tr": [
+        "garaj house",
+        "new york garaj house"
+      ],
+      "en": [
+        "garage house",
+        "new york garage house"
+      ]
+    },
+    "tags": [
+      "shuffle",
+      "vocal"
+    ],
+    "sourceIds": [
+      "beatport-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "New York/New Jersey, Paradise Garage ve Zanzibar çevresi.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "House omurgası.",
+      "groove": "Belirgin shuffle.",
+      "bass": "Dans bası.",
+      "timbre": "Vokal ve klavye.",
+      "harmony": "Şarkı odaklı armoni.",
+      "arrangement": "Vokal/dub bölümleri."
+    },
+    "distinctions": [
+      {
+        "genreId": "chicago-house",
+        "detail": "Garage house, UK garage/2-step ile eşanlamlı değil; Chicago’nun ham yaklaşımından farklı şarkı örgüsü."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "soulful-house",
+    "title": "Soulful House",
+    "family": "house",
+    "genreId": "soulful-house",
+    "aliases": {
+      "tr": [
+        "soul etkili house",
+        "duygulu vokal house"
+      ],
+      "en": [
+        "soulful house"
+      ]
+    },
+    "tags": [
+      "vocal",
+      "song",
+      "soul"
+    ],
+    "sourceIds": [
+      "defected-soulfuric"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Soulfuric vokal/songwriting çizgisi; tek değişmez formül değildir.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Sağlam dans kick’i.",
+      "groove": "Vokali destekleyen groove.",
+      "bass": "Yuvarlanan house bası.",
+      "timbre": "Vokal, klavye ve sıcak dokular.",
+      "harmony": "Şarkı ve akor ilişkisi.",
+      "arrangement": "Vokal cümleler ve dub geçişleri."
+    },
+    "distinctions": [
+      {
+        "genreId": "deep-house",
+        "detail": "Deep house instrumental kalabilir; soulful çizgide ses/şarkı anlatımı daha merkezi olabilir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "tech-house",
+    "title": "Tech House",
+    "family": "house",
+    "genreId": "tech-house",
+    "aliases": {
+      "tr": [
+        "teknik house",
+        "tekno etkili house"
+      ],
+      "en": [
+        "tech house"
+      ]
+    },
+    "tags": [
+      "bass",
+      "shuffle",
+      "stripped"
+    ],
+    "sourceIds": [
+      "beatport-tech-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "UK DJ yaklaşımı, 1990’lar; sonraki dönemlerde anlamı değişir.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Sıkı kick/perküsyon döngüsü.",
+      "groove": "House shuffle ile techno tekrarı.",
+      "bass": "Belirgin kısa bas groove’u.",
+      "timbre": "Seyrek synth ve keskin davul.",
+      "harmony": "Az armonik malzeme; kısa hook.",
+      "arrangement": "DJ’ye açık katman ve geçişler."
+    },
+    "distinctions": [
+      {
+        "genreId": "deep-house",
+        "detail": "Akorsal derinlikten çok bas/perküsyon ekonomisi; her tech house parçası aynı büyük drop’u taşımaz."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "progressive-house",
+    "title": "Progressive House",
+    "family": "house",
+    "genreId": "progressive-house",
+    "aliases": {
+      "tr": [
+        "progresif house",
+        "gelişen house"
+      ],
+      "en": [
+        "progressive house",
+        "prog house"
+      ]
+    },
+    "tags": [
+      "progression",
+      "space"
+    ],
+    "sourceIds": [
+      "beatport-house"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "1990’lar progressive çizgisi; güncel kullanımı değişken.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "House kick; ek ritimler.",
+      "groove": "Uzun akış.",
+      "bass": "Dub etkili bas.",
+      "timbre": "Geniş atmosfer.",
+      "harmony": "Gelişen motifler.",
+      "arrangement": "Kademeli, uzun yapı."
+    },
+    "distinctions": [
+      {
+        "genreId": "tech-house",
+        "detail": "Tech house’un kısa araç döngüsünden daha gelişen yapı; melodik techno ile etiket sınırı geçirgen."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "french-house",
+    "title": "French House",
+    "family": "house",
+    "genreId": "french-house",
+    "aliases": {
+      "tr": [
+        "fransız house",
+        "filtreli house"
+      ],
+      "en": [
+        "french house",
+        "french touch",
+        "filter house"
+      ]
+    },
+    "tags": [
+      "filter",
+      "disco",
+      "sampling"
+    ],
+    "sourceIds": [
+      "roland-french",
+      "poldoore-french"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "French touch, 1990’lar; kaynak parça/sampling izni ayrı konudur.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Roland davul omurgası.",
+      "groove": "Funk/disco tekrarları.",
+      "bass": "Akılda kalıcı synth bas.",
+      "timbre": "Kesilmiş disco katmanı; filtre.",
+      "harmony": "Kısa sample/akor döngüsü.",
+      "arrangement": "Filtreyle açılan katmanlar."
+    },
+    "distinctions": [
+      {
+        "genreId": "disco-house",
+        "detail": "Disco house geniş gelenek; French touch belirli sahne ve işleme estetiği. Hak sahibi eseri kopyalanmaz."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "disco-house",
+    "title": "Disco House",
+    "family": "house",
+    "genreId": "disco-house",
+    "aliases": {
+      "tr": [
+        "disko house",
+        "disko etkili house"
+      ],
+      "en": [
+        "disco house"
+      ]
+    },
+    "tags": [
+      "disco",
+      "loop",
+      "funk"
+    ],
+    "sourceIds": [
+      "beatport-house",
+      "roland-french"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Disco döngülerinin house bağlamında yeniden işlenmesi.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Kick ve disco üst ritimleri.",
+      "groove": "Funk vurgusu.",
+      "bass": "Disco bas hareketi.",
+      "timbre": "Yaylı/klavye dokusu.",
+      "harmony": "Kısa armonik döngü.",
+      "arrangement": "Döngü katmanlaması."
+    },
+    "distinctions": [
+      {
+        "genreId": "french-house",
+        "detail": "French touch ile örtüşür; disco house tek ulusal sahneye veya filtre tekniğine indirgenmez."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "microhouse",
+    "title": "Microhouse / Minimal House",
+    "family": "house",
+    "genreId": "microhouse",
+    "aliases": {
+      "tr": [
+        "mikro house",
+        "minimal house",
+        "seyrek house"
+      ],
+      "en": [
+        "microhouse",
+        "minimal house"
+      ]
+    },
+    "tags": [
+      "sparse",
+      "rim",
+      "swing"
+    ],
+    "sourceIds": [
+      "beatport-micro",
+      "ableton-minimal"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Minimal ve house kesişimi; microhouse/minimal etiketleri örtüşür.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Sıkı, seyrek drum olayları.",
+      "groove": "Rim ve swing ayrıntıları.",
+      "bass": "Az notalı etkili bas.",
+      "timbre": "Rim ve kısa vurmalı renkler.",
+      "harmony": "Arka planda ölçülü armoni.",
+      "arrangement": "Küçük değişimlerle uzun groove."
+    },
+    "distinctions": [
+      {
+        "genreId": "minimal-techno",
+        "detail": "House senkopu ve küçük ses ayrıntıları öne çıkar; Minimal/Deep Tech mağaza kategorisinin tamamıyla aynı değil."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "afro-house",
+    "title": "Afro House",
+    "family": "house",
+    "genreId": "afro-house",
+    "aliases": {
+      "tr": [
+        "afro house müziği",
+        "afrika etkili house"
+      ],
+      "en": [
+        "afro house"
+      ]
+    },
+    "tags": [
+      "percussion",
+      "african-electronic"
+    ],
+    "sourceIds": [
+      "kitty-afro",
+      "defected-soulfuric"
+    ],
+    "reviewedAt": "2026-10-11",
+    "status": "sourced",
+    "origin": "Güney Afrika kökleri ve farklı diasporik sahneler; tek Afrika ritmi varsayılmaz.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "House omurgasına katmanlı perküsyon.",
+      "groove": "Birbiriyle konuşan aksanlar.",
+      "bass": "Groove’a alan açan bas.",
+      "timbre": "Perküsyon ve elektronik dokular.",
+      "harmony": "Motif/vokal; bağlama göre armoni.",
+      "arrangement": "Ritmik katmanlarla gelişen akış."
+    },
+    "distinctions": [
+      {
+        "genreId": "tech-house",
+        "detail": "Perküsyon/diaspora bağlamı merkezi; amapiano veya Afrobeats için otomatik eşanlamlı kullanılmaz."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  }
+]

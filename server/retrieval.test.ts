@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, expect, it } from 'vitest';
 import { sql as v1Sql } from './migrations/001.ts';
 import { createStore, restoreBackup } from './store.ts';
-import { createRetrieval } from './retrieval.ts';
+import { createRetrieval, loadCatalog } from './retrieval.ts';
 import type { KnowledgeCorpus, Recipe, RetrievalQuery } from './retrieval.ts';
 
 const cleanups: (() => void)[] = [];
@@ -33,6 +33,49 @@ function open(dataDir: string) {
   const store = createStore({ dataDir }); cleanups.push(() => store.close()); return store;
 }
 const aliasCorpus = JSON.parse(readFileSync(new URL('../tests/fixtures/retrieval/alias.json', import.meta.url), 'utf8')) as KnowledgeCorpus;
+const catalog = loadCatalog(new URL('../knowledge/', import.meta.url).pathname);
+for (const card of catalog.cards) {
+  for (const language of ['tr', 'en'] as const) {
+    it(`catalog ${card.id}: every ${language.toUpperCase()} alias retrieves the expected card and source IDs`, () => {
+      const retrieval = createRetrieval(open(directory())); retrieval.ingest(catalog);
+      for (const query of card.aliases[language]) {
+        const result = retrieval.search({ query });
+        expect(result.cards[0].id).toBe(card.id);
+        expect(result.cards[0].sourceIds).toEqual(card.sourceIds);
+        expect(result.sourceIds).toEqual(result.sources.map(source => source.id));
+        for (const id of card.sourceIds) expect(result.sourceIds).toContain(id);
+      }
+    });
+  }
+}
+it('coverage enumerates all sourced families with distinct pending recipe/listening evidence and real provenance', () => {
+  const coverage = JSON.parse(readFileSync(new URL('../knowledge/coverage.json', import.meta.url), 'utf8'));
+  expect(coverage.version).toBe(catalog.version);
+  expect(coverage.genres.map((entry: { genreId: string }) => entry.genreId).sort()).toEqual(catalog.cards.map(card => card.id).sort());
+  expect(coverage.counts).toMatchObject({ genres: 22, techno: 10, house: 12, sources: catalog.sources.length, sourcedKnowledge: 22, runtimeVerifiedRecipes: 0, listeningReviewed: 0 });
+  for (const card of catalog.cards) {
+    const entry = coverage.genres.find((entry: { genreId: string }) => entry.genreId === card.id);
+    expect(entry).toMatchObject({ knowledge: 'sourced', recipe: 'pending', listening: 'pending', sourceIds: card.sourceIds, recipeIds: [], validationIds: [], listeningEvidence: [] });
+    for (const attribute of Object.values(card.attributes)) expect(attribute.trim().length).toBeGreaterThan(5);
+    expect(catalog.cards.some(other => card.distinctions[0].genreId === other.id)).toBe(true);
+    for (const sourceId of card.sourceIds) {
+      const source = catalog.sources.find(source => source.id === sourceId)!;
+      expect(source.status).toBe('sourced'); expect(source.accessedAt).toBe('2026-10-11');
+      expect(source.license).toContain('No redistribution grant');
+    }
+  }
+  expect(new Set(catalog.cards.map(card => JSON.stringify(card.attributes))).size).toBe(22);
+  const retrieval = createRetrieval(open(directory())); retrieval.ingest(catalog);
+  expect(retrieval.search({ query: 'house', engineVersion: '1.2.6', sampleManifestVersion: 'v1' }).recipes).toEqual([]);
+});
+it('ranks longer specific aliases ahead of family aliases in natural Turkish requests and preserves mixed styles', () => {
+  const retrieval = createRetrieval(open(directory())); retrieval.ingest(catalog);
+  expect(retrieval.search({ query: 'Bana asitli ev müziği yap' }).cards[0].id).toBe('acid-house');
+  const mixed = retrieval.search({ query: 'dub tekno ve derin house' });
+  expect(mixed.cards.map(card => card.id)).toContain('dub-techno');
+  expect(mixed.cards.map(card => card.id)).toContain('deep-house');
+  expect(retrieval.search({ query: 'tekno', family: 'techno', tags: ['echo'] }).cards.map(card => card.id)).toEqual(['dub-techno']);
+});
 it('retrieves the expected source with a Turkish alias through a real temporary SQLite FTS query', () => {
   const retrieval = createRetrieval(open(directory())); retrieval.ingest(aliasCorpus);
   expect(retrieval.search({ query: 'acid house' }).sourceIds).toEqual(['fixture-acid']);

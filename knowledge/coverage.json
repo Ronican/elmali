@@ -1,0 +1,412 @@
+{
+  "version": "2026-10-11.1",
+  "reviewedAt": "2026-10-11",
+  "scope": "Dated initial inventory: overlapping musical families, not exhaustive or universal taxonomy.",
+  "counts": {
+    "genres": 22,
+    "techno": 10,
+    "house": 12,
+    "sources": 17,
+    "sourcedKnowledge": 22,
+    "runtimeVerifiedRecipes": 0,
+    "listeningReviewed": 0
+  },
+  "statuses": {
+    "knowledge": "sourced",
+    "recipe": "pending",
+    "listening": "pending"
+  },
+  "interpretation": "Traits are concise source-informed production suggestions, not mandatory boundaries. TR aliases include original descriptive query aids, not claims of historically official Turkish genre names.",
+  "gaps": [
+    "All catalog recipes await engine/sample-version-specific evidence from audio owner.",
+    "All listening reviews pending; cited reference records were not listened to in this task.",
+    "Raw/deep/hypnotic techno, schranz, ambient techno, electro/bass/future/organic/lo-fi/tribal/jackin house and regional hybrids need separate sourced cards.",
+    "No authorized samples, community code collection or whole copyrighted work ingested.",
+    "Strudel cycles source is a technical reference, not proof any musical recipe ran."
+  ],
+  "genres": [
+    {
+      "genreId": "techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-techno"
+      ],
+      "queries": {
+        "tr": "tekno",
+        "en": "techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "detroit-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-techno"
+      ],
+      "queries": {
+        "tr": "detroit tekno",
+        "en": "detroit techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "minimal-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "ableton-minimal"
+      ],
+      "queries": {
+        "tr": "minimal tekno",
+        "en": "minimal techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "dub-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "ableton-dub",
+        "ableton-dub-bass"
+      ],
+      "queries": {
+        "tr": "dub tekno",
+        "en": "dub techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "acid-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "roland-303",
+        "beatport-peak"
+      ],
+      "queries": {
+        "tr": "asit tekno",
+        "en": "acid techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "industrial-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-techno",
+        "futureproof-hard"
+      ],
+      "queries": {
+        "tr": "endüstriyel tekno",
+        "en": "industrial techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "hard-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "futureproof-hard"
+      ],
+      "queries": {
+        "tr": "sert tekno",
+        "en": "hard techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "melodic-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-techno",
+        "beatport-peak"
+      ],
+      "queries": {
+        "tr": "melodik tekno",
+        "en": "melodic techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "peak-driving-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-peak"
+      ],
+      "queries": {
+        "tr": "zirve saat tekno",
+        "en": "peak time techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "hardgroove-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "sims-hardgroove"
+      ],
+      "queries": {
+        "tr": "funklı tekno",
+        "en": "hardgroove techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-house"
+      ],
+      "queries": {
+        "tr": "house müziği",
+        "en": "house music"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "chicago-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-house"
+      ],
+      "queries": {
+        "tr": "şikago house",
+        "en": "chicago house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "deep-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "ableton-parallel",
+        "beatport-tech-house"
+      ],
+      "queries": {
+        "tr": "derin house",
+        "en": "deep house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "acid-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "roland-303"
+      ],
+      "queries": {
+        "tr": "asit house",
+        "en": "acid house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "garage-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-house"
+      ],
+      "queries": {
+        "tr": "garaj house",
+        "en": "garage house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "soulful-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "defected-soulfuric"
+      ],
+      "queries": {
+        "tr": "soul etkili house",
+        "en": "soulful house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "tech-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-tech-house"
+      ],
+      "queries": {
+        "tr": "teknik house",
+        "en": "tech house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "progressive-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-house"
+      ],
+      "queries": {
+        "tr": "progresif house",
+        "en": "progressive house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "french-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "roland-french",
+        "poldoore-french"
+      ],
+      "queries": {
+        "tr": "fransız house",
+        "en": "french house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "disco-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-house",
+        "roland-french"
+      ],
+      "queries": {
+        "tr": "disko house",
+        "en": "disco house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "microhouse",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-micro",
+        "ableton-minimal"
+      ],
+      "queries": {
+        "tr": "mikro house",
+        "en": "microhouse"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "afro-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "kitty-afro",
+        "defected-soulfuric"
+      ],
+      "queries": {
+        "tr": "afro house müziği",
+        "en": "afro house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    }
+  ]
+}
