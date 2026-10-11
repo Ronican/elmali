@@ -6,13 +6,15 @@ Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; ka
 
 ## Faz 1 — Teknik doğrulama
 
-### [ ] T01 — Localhost uygulama iskeleti
+### [x] T01 — Localhost uygulama iskeleti
 
 Sözleşme: SPEC komut/yapı bölümü, UI-01.
 
-- [ ] T01.1 — Paket/TypeScript/Vite + Fastify localhost kabuğu, boş React ekranı ve ortak sınır tipleri; `npm run dev` ile localhost açılışı. `server/app.ts`/`server/index.ts` ilk sahibi bootstrap, sonrasında yalnız koordinatör.
-- [ ] T01.2 — Lint/tip/build/test araç yapılandırması; kilitli bağımlılıklar. İlk davranış testinden önce boş test paketine başarı kanıtı uydurma.
-- [ ] T01.3 — Production build + yerel start, canonical origin `http://127.0.0.1:4310`, HTTP application factory/route kayıt sınırı ve çalışma talimatı; tek komuttan süreçlerin temiz kapanışı için başlangıç düzeni.
+- [x] T01.1 — Paket/TypeScript/Vite + Fastify localhost kabuğu, boş React ekranı ve ortak sınır tipleri; `npm run dev` ile localhost açılışı. `server/app.ts`/`server/index.ts` ilk sahibi bootstrap, sonrasında yalnız koordinatör.
+- [x] T01.2 — Lint/tip/build/test araç yapılandırması; kilitli bağımlılıklar. İlk davranış testinden önce boş test paketine başarı kanıtı uydurma.
+- [x] T01.3 — Production build + yerel start, canonical origin `http://127.0.0.1:4310`, HTTP application factory/route kayıt sınırı ve çalışma talimatı; tek komuttan süreçlerin temiz kapanışı için başlangıç düzeni.
+
+Kanıt (entegrasyon `cb8332c`, 11 Ekim): `npm ci` → 230 paket/0 advisory; `npm test` → 7/7; `npm run typecheck`, `npm run lint`, `npm run build` → geçti; `npm run test:e2e` → Chromium 1/1; `npm run check:sqlite` → Node22.23.1/SQLite3.51.3/FTS5; `npm run check:lifecycle` → dev SIGINT/start SIGTERM sonrası süreç grubu yok/4310 yeniden kullanılabilir. Worker RED: çalışan runner'da 7 davranış assertion'ı fail; GREEN sonrası ilgili commit'ler 1cf89ad/e275108 (entegrasyonda 6eaac33/cb8332c). Kalan risk: bu yalnız iskelet; G01–G04 ve proje/audio özellikleri kanıtlanmadı, SQLite Node22'de experimental.
 
 Bağımlılık: yok. Boyut: M. Muhtemel yollar: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`.
 
