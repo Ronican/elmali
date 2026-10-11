@@ -139,3 +139,30 @@ test('optimistic restore conflict preserves the flushed candidate and the other 
   expect(reopened.draft.code).toBe('other writer'); expect(reopened.revisions).toHaveLength(1);
   expect(reopened.proposals[0].candidateCode).toBe('local candidate');
 });
+
+test('lost restore response blocks new candidate edits until the original receipt is recovered', async () => {
+  const f = await fixture();
+  const restore = f.api.restore;
+  const commands: Parameters<StudioApi['restore']>[1][] = [];
+  f.api.restore = async (id, command) => {
+    commands.push(command); const snapshot = await restore(id, command);
+    if (commands.length === 1) throw new Error('restore response lost');
+    return snapshot;
+  };
+  f.studio.editCandidate('saved candidate before restore');
+  await expect(f.studio.restore(f.revisionId)).rejects.toThrow('restore response lost');
+  expect(f.studio.getState().pendingRestore).toBe(f.revisionId);
+  const saved = f.studio.getState().candidateSave;
+  expect(saved).toMatchObject({ code: 'saved candidate before restore', status: 'saved', version: 1 });
+  f.studio.editCandidate('new candidate while restore receipt is pending');
+  expect(f.studio.getState().candidateSave).toEqual(saved);
+  await f.studio.restore(f.revisionId);
+  expect(commands).toHaveLength(2); expect(commands[1]).toEqual(commands[0]);
+  expect(f.studio.getState().pendingRestore).toBeNull();
+  const reopened = f.reopen();
+  expect(reopened.proposals[0]).toMatchObject({ candidateCode: 'saved candidate before restore', version: 1 });
+  expect(reopened.revisions).toHaveLength(2); expect(reopened.draft.version).toBe(2);
+  f.studio.editCandidate('candidate edit after restore recovery');
+  await f.studio.flushCandidate();
+  expect(f.store.getProject(f.projectId).proposals[0]).toMatchObject({ candidateCode: 'candidate edit after restore recovery', version: 2 });
+});

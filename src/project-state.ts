@@ -191,7 +191,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       publish({ projects: [...state.projects, snapshot.project] }); install(snapshot);
     }),
     edit(code: string) { if (!state.busy && !state.pendingRestore && !state.pendingDecision) queue?.edit(code); },
-    editCandidate(code: string) { if (!state.busy && !state.pendingDecision) { options.candidateChanged?.(); candidateQueue?.edit(code); } },
+    editCandidate(code: string) { if (!state.busy && !state.pendingRestore && !state.pendingDecision) { options.candidateChanged?.(); candidateQueue?.edit(code); } },
     flushCandidate: () => action(async () => { await candidateQueue?.flush(); }),
     reconnect: () => action(async () => { const result = await api.status(); publish({ provider: result.status }); await refresh(true); await knowledge(); }),
     generate: (message: string) => action(() => generate(message)),

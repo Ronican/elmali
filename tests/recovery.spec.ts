@@ -117,3 +117,40 @@ test('lost restore response remains read-only and retries exactly one revision',
   await expect(editor).toHaveAttribute('aria-readonly', 'false');
   await expect(page.locator('.history li')).toHaveCount(2);
 });
+
+test('lost restore response keeps the candidate editor read-only until receipt retry completes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Yeni proje adı').fill('Aday geri alma kurtarma');
+  await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
+  const editor = page.getByRole('textbox', { name: 'Çalışma kodu', exact: true });
+  await editor.fill('setcps(120/60/4)\nnote("c2").s("sine")');
+  await page.getByLabel('Mesajınız').fill('128 BPM melodi üret');
+  await page.getByRole('button', { name: 'Gönder', exact: true }).click();
+  const candidate = page.getByRole('textbox', { name: 'Önerilen kod', exact: true });
+  const candidateText = async () => (await candidate.locator(':scope > .cm-line').allTextContents()).join('\n');
+  await expect(candidate).toContainText('128');
+  const code = 'setcps(128/60/4)\n// restore öncesi aday\nnote("c3").s("sine")';
+  await candidate.fill(code);
+  let loseResponse = true;
+  await page.route('**/api/projects/*/restore', async route => {
+    if (loseResponse) { loseResponse = false; await route.fetch(); await route.abort('failed'); }
+    else await route.continue();
+  });
+  await page.locator('.history > summary').first().click();
+  await page.getByRole('button', { name: 'Revizyon 1 geri al', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('editör yeniden denemeye kadar salt okunur');
+  await expect(candidate).toHaveAttribute('aria-readonly', 'true');
+  await candidate.focus(); await candidate.press('End'); await candidate.press('x');
+  await expect.poll(candidateText).toBe(code);
+  await page.getByRole('button', { name: 'Geri almayı yeniden dene' }).click();
+  await expect(editor).toHaveText('');
+  await expect(candidate).toHaveAttribute('aria-readonly', 'false');
+  await expect.poll(candidateText).toBe(code);
+  await expect(page.locator('.history li')).toHaveCount(2);
+  const recovered = `${code}\n// kurtarma sonrası aday`;
+  await candidate.fill(recovered);
+  await expect(page.getByRole('status', { name: 'Aday kayıt durumu', exact: true })).toContainText('Aday v2 kaydedildi');
+  await page.reload();
+  await expect.poll(candidateText).toBe(recovered);
+  await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
+});
