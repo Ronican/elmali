@@ -2,7 +2,7 @@
 
 [Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Teknik kontrol noktası 1 geçti; bağımsız review kapalı. Güncel tamamlanma kanıtları aşağıda, aktif Orca sahiplikleri [devam kaydında](../docs/orchestration.md). Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
-Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root04e9849:515/515 unit/HTTP, typecheck/lint/build; önceki audio/UI kodunda56/56 Chromium, son backend sonrası studio18/18 ve restore düzeltmesi sonrası recovery6/6 geçti. T01–T14 uygulama dilimleri entegre; R02 Required bulguları kapandı. T15 canlı kabul sürüyor; ilk iki timeout ve sonraki model-default düzeltmesi ayrı kanıtlanmıştır. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
+Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root021136d:542/542 unit/HTTP/SQLite, typecheck/lint/build; b03bc94 checkpoint'inde harness/recovery/studio Chromium28/28 geçti. Önceki tam audio/UI56/56 sonucu kendi kaynak kapsamıyla docs/validation.md içinde korunur. T01–T14 uygulama dilimleri entegre; R02 Required bulguları kapandı. T15 canlı kabul sürüyor; ilk iki timeout ve sonraki model-default düzeltmesi ayrı kanıtlanmıştır. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
 
 ## Faz 1 — Teknik doğrulama
 
