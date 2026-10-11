@@ -32,3 +32,7 @@ R00 `9a2385c` raporu `00a02fd` ile entegre edildi. Altı bulgunun belge düzeltm
 R00-R `1dd17b2` → integration `b0cd265`; altı bulgu kapalı, dispatch released. T01 `1cf89ad/e275108/f85f5da` → integration `6eaac33/cb8332c/7a4ee7a`; 7 unit/integration +1 Chromium, typecheck/lint/build/FTS5/lifecycle root'ta tekrar geçti; dispatch released. Worktree/branch'ler kanıt için korunuyor, agent kaynakları kapatıldı.
 
 İkinci dalganın üç HEAD'i coordinator Git komutlarıyla 0dcefbc'ye eşlendi. Üç launch da ready/turnStart observed ve effective gpt-6.1-sol/high. Test portları sırasıyla 4311/4312/4313; ELMALI_TEST_PORT kullanılır. Gerçek Codex yalnız T02, gerçek ses yalnız T03. Paket/lock/config/shared ve app/index yazarlığı artık koordinatörde. Sonraki hazır ürün işi bu dalga sonuçları sonrasında T05/T06, T09/T10'dur.
+
+Ortak ekler: `5574e8b` project/draft/message event tipleri ve unavailable kontrol durumu; `7f45d1e` Strudel core/mini/transpiler1.2.6 + webaudio1.3.0 (npm audit0, typecheck geçti). İlgili worker'lara exact cherry-pick SHA'ları iletildi.
+
+T04'e `msg_be6cc35d17ac` ile yalnız mevcut dispatch boyunca app.ts/index.ts/playwright.config.ts ve yeni scripts/test-server.mjs tek yazarlığı devredildi. Amaç store/session/routes'i gerçek uygulamaya bağlamak ve test server'ına geçici dataDir sağlamak. Koordinatör/diğer worker'lar bu dosyalara T04 settlement'ına kadar dokunmaz. Package/lock/shared hâlâ koordinatörde. Host/Origin guard tekrar yazılmadan session/CSRF eklenir.
