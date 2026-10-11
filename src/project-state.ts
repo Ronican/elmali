@@ -40,6 +40,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   function mergeSnapshot(snapshot: ProjectSnapshot) {
     if (!state.snapshot || state.snapshot.project.id !== snapshot.project.id || snapshot.lastSeq < state.snapshot.lastSeq) return;
     const accepted = !state.pendingRestore && !state.pendingDecision && queue?.acceptSnapshot(snapshot.draft);
+    if (snapshot.messages.some(message => message.sourceIds.some(id => !state.knowledge?.sources.some(source => source.id === id)))) void knowledge();
     publish({ snapshot: { ...snapshot, draft: accepted ? snapshot.draft : state.snapshot.draft }, projects: state.projects.map(item => item.id === snapshot.project.id ? snapshot.project : item), tasks: snapshot.tasks ?? state.tasks, validations: snapshot.validations ?? state.validations, validationRequests: snapshot.validationRequests ?? state.validationRequests });
     reconcileInput();
     syncCandidate();

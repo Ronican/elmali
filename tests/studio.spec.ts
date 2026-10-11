@@ -60,7 +60,8 @@ test('Turkish chat produces an independent candidate; acceptance saves and stays
 test('Standard reports actual child review tasks and mounted knowledge coverage', async ({ page }) => {
   await project(page, 'Standard inceleme');
   await page.getByRole('button', { name: 'Standard', exact: true }).click();
-  await send(page, 'house 128 BPM üret');
+  const before = await page.request.get('/__studio/stats').then(response => response.json());
+  await send(page, 'house kaynak 128 BPM üret');
   await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toBeVisible();
   await expect(page.getByLabel('Model görevleri')).toContainText('Bağımsız inceleme · Tamamlandı');
   await expect(page.getByLabel('Model görevleri')).toContainText('studio-thread-');
@@ -70,6 +71,14 @@ test('Standard reports actual child review tasks and mounted knowledge coverage'
   const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
   expect(snapshot.runs.at(-1).providerIds.childThreadIds).toHaveLength(1);
   expect(snapshot.runs.at(-1).metrics.activeMs).toBeGreaterThan(0);
+  const stats = await page.request.get('/__studio/stats').then(response => response.json());
+  expect(stats.researchCalls).toBe(before.researchCalls + 1);
+  const sourceId = snapshot.messages.find((message: { role: string }) => message.role === 'assistant').sourceIds[0];
+  expect(sourceId).toBeTruthy();
+  const knowledge = await page.request.get('/api/knowledge').then(response => response.json());
+  const source = knowledge.sources.find((item: { id: string }) => item.id === sourceId);
+  await page.locator('.sources > summary').click();
+  await expect(page.getByRole('link', { name: source.title, exact: true })).toHaveAttribute('href', source.url);
 });
 
 test('manual edit after partial acceptance makes the remaining hunk stale', async ({ page }) => {

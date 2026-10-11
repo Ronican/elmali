@@ -35,6 +35,19 @@ function fixture() {
 }
 function running(): Run { return { id: 'run', projectId: 'a', mode: 'standard', status: 'running', deadline: '', providerIds: {}, inputSnapshot: { code: '', codeHash: '', draftVersion: 0, message: 'tempo', brief: '', sourceIds: [] } }; }
 
+test('a completed run refreshes newly persisted source metadata while preserving a dirty draft', async () => {
+  const { api, projects } = fixture(); let receive: ((event: AppEvent) => void) | undefined; let reads = 0;
+  projects.a.runs = [running()];
+  api.events = (_id, _seq, handler) => { receive = handler; return () => {}; };
+  api.knowledge = async () => ({ corpusVersion: 'fixture', coverage: [], gaps: [], sources: ++reads > 1 ? [{ id: 'new-source', title: 'New public source', url: 'https://example.org/source', publisher: 'Fixture', license: 'fixture', accessedAt: '', status: 'sourced' }] : [] });
+  const studio = createProjectState(api); await studio.initialize('a'); studio.edit('// local work');
+  projects.a.runs = [{ ...running(), status: 'completed' }]; projects.a.lastSeq = 1;
+  projects.a.messages = [{ id: 'm', projectId: 'a', runId: 'run', role: 'assistant', content: 'Sourced public result', sourceIds: ['new-source'], createdAt: '' }];
+  receive!({ seq: 1, projectId: 'a', runId: 'run', type: 'run.finished', at: '', data: projects.a.runs[0] });
+  try { await expect.poll(() => studio.getState().knowledge?.sources.length).toBe(1); expect(studio.getState().save?.code).toBe('// local work'); }
+  finally { studio.dispose(); }
+});
+
 test('project switch is blocked by failed flush until local text is saved', async () => {
   const { api, projects } = fixture();
   const write = api.write;
