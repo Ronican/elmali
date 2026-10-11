@@ -37,7 +37,7 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `GET /api/status` | — | CLI bağlantısı, auth yöntemi durumu, erişilebilir özellikler; token/hesap sırrı yok. |
 | `GET /api/knowledge` | — | KnowledgeSummary: corpusVersion, kaynakların başlık/URL/yayıncı/lisans/erişim tarihi/durumu, tür bazında kaynak ve sürüm uyumlu doğrulanmış recipe ID'leri, ayrı dinleme kanıtı ID'leri, açık kapsam eksikleri. |
 | `GET/POST /api/projects` | POST: name, commandId | Liste veya yeni proje snapshot'ı. |
-| `GET /api/projects/:id` | — | Draft, revision, pending proposal ve açık iş özeti. |
+| `GET /api/projects/:id` | — | Atomik ProjectSnapshot: project/draft/revisions/messages/proposals/runs/lastSeq, taskId başına son task.updated zarfı, validationId başına son Validation ve aktif run'da sonuçlanmamış validation.requested zarfları. |
 | `PATCH /api/projects/:id` | mode, expectedSettingsVersion, commandId | Mod seçildiği anda kalıcı ayar yazısı; conflict 409. Mevcut run'ın modu değişmez. |
 | `PATCH /api/projects/:id/draft` | code, expectedVersion, commandId | Yeni version; eski yazı 409. |
 | `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId, runtimeId? | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. Runtime varsa bu tarayıcıya doğrulama atanır. |
@@ -66,6 +66,8 @@ Hata biçimi: `{ error: { code, message, retryable, details? } }`. Temel kodlar:
 SSE zarfı: `{ seq, type, projectId, runId?, at, data }`. Türler: `run.started`, `message.delta`, `task.updated`, `input.requested`, `validation.requested`, `validation.updated`, `proposal.ready`, `proposal.updated`, `revision.created`, `run.finished`. Her delta için yeni DB transaction zorunlu değildir; metin parçaları sıralı gruplanabilir ama terminal snapshot kalıcı olmalıdır.
 
 Reconnect'te aynı seq iki kez işlenmez. İstemcinin event boşluğu varsa server snapshot getirir; geçmişi tamamlamak için model tekrar çağrılmaz. Bir işin terminal durumu sonrasında gelen provider/child olayları o işi yeni öneriye çeviremez. Kullanıcı logout/backend restart olayı live socket sahipliği ile karıştırılmaz.
+
+Snapshot'taki tasks/validations/validationRequests kalıcı event geçmişinden aynı transaction'da türetilir. Terminal run'ın task özeti gerekirse terminal duruma indirilir; sonuçlanmış veya terminal run'a ait validation isteği yeniden çalıştırılmaz. Bir snapshot kaydı canlı runtime yetkisi değildir: client yalnız kendi mevcut lease ID/epoch'uyla eşleşen atanmış isteği işler; backend ayrıca hâlâ pending canlı işi denetler. Reload yeni runtime kaydı alır, eski kaydı kullanarak ses/model başlatmaz.
 
 ```mermaid
 stateDiagram-v2

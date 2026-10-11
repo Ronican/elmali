@@ -102,6 +102,14 @@ export interface Proposal {
   status: 'pending' | 'stale' | 'accepted' | 'rejected' | 'closed';
 }
 
+export interface ProjectSnapshot {
+  project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[];
+  lastSeq: number;
+  tasks: Extract<AppEvent, { type: 'task.updated' }>[];
+  validations: Validation[];
+  validationRequests: Extract<AppEvent, { type: 'validation.requested' }>[];
+}
+
 export type CheckStatus = 'not_run' | 'waiting_audio' | 'passed' | 'failed' | 'stale' | 'unavailable';
 export interface ValidationCheck {
   status: CheckStatus;
