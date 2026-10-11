@@ -40,7 +40,7 @@ Same targeted command → exit0, **2 passed /40 skipped**. Tests verify the exac
 
 Final `ELMALI_TEST_PORT=4316 npm test -- --no-file-parallelism` → exit0, **523/523 tests,38 files**,21.84s. `npm run typecheck`, `npm run lint`, `npm run build` → exit0. Build emits existing >500-KiB client chunk advisory; Node emits experimental SQLite warning. No browser or audio execution was performed. Coordinator reported another worker's temporary accidental4316 fixture invocation had ended; this worker observed no EADDRINUSE or connection anomaly, and did not count any environment failure as RED.
 
-Review-stage changed files: `server/runs.ts`, `tests/runs-http.test.ts`, this report. Stage commit SHA recorded after creation in final evidence checkpoint.
+Review-stage changed files: `server/runs.ts`, `tests/runs-http.test.ts`, this report. Stage commit: `ae7ce20` (`fix: distinguish preparation review from pending listening`). A final documentation-only commit records these two source commits and their verification evidence; no source changed after the523-test run.
 
 ## Remaining scope and risks
 
