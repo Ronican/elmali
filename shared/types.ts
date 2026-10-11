@@ -64,6 +64,20 @@ export interface ProviderStatus {
   features: string[];
 }
 
+export interface KnowledgeSummary {
+  corpusVersion: string | null;
+  sources: {
+    id: string; title: string; url: string; publisher: string; license: string; accessedAt: string;
+    status: 'candidate' | 'sourced' | 'stale' | 'rejected';
+  }[];
+  coverage: {
+    genreId: string; title: string; family: 'techno' | 'house';
+    knowledge: 'candidate' | 'sourced' | 'stale' | 'rejected'; sourceIds: string[];
+    verifiedRecipeIds: string[]; listeningReviewedRecipeIds: string[];
+  }[];
+  gaps: string[];
+}
+
 export interface Run {
   id: string;
   projectId: string;

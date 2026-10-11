@@ -35,6 +35,7 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | İşlem | İstek özeti | Sonuç / özel durum |
 |---|---|---|
 | `GET /api/status` | — | CLI bağlantısı, auth yöntemi durumu, erişilebilir özellikler; token/hesap sırrı yok. |
+| `GET /api/knowledge` | — | KnowledgeSummary: corpusVersion, kaynakların başlık/URL/yayıncı/lisans/erişim tarihi/durumu, tür bazında kaynak ve sürüm uyumlu doğrulanmış recipe ID'leri, ayrı dinleme kanıtı ID'leri, açık kapsam eksikleri. |
 | `GET/POST /api/projects` | POST: name, commandId | Liste veya yeni proje snapshot'ı. |
 | `GET /api/projects/:id` | — | Draft, revision, pending proposal ve açık iş özeti. |
 | `PATCH /api/projects/:id` | mode, expectedSettingsVersion, commandId | Mod seçildiği anda kalıcı ayar yazısı; conflict 409. Mevcut run'ın modu değişmez. |
