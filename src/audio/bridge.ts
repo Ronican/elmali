@@ -22,7 +22,7 @@ export class AudioBridge {
   constructor(private readonly port: object) {}
 
   expect(requestId: string, identity: ValidationIdentity, type: AudioReply['type']) {
-    this.pending.set(requestId, { identity, type });
+    this.pending.set(requestId, { identity: { ...identity }, type });
   }
 
   receive(source: object, message: unknown): boolean {

@@ -1,7 +1,7 @@
 import { createClock } from '@strudel/core';
 import {
   getAudioContext, initAudio, registerSynthSounds, registerSound,
-  superdough, getSuperdoughAudioController,
+  superdough, getSuperdoughAudioController, getSound,
 } from '@strudel/webaudio';
 import { validatePattern, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
@@ -13,12 +13,18 @@ let prepareSerial = 0;
 type Prepared = { identity: ValidationIdentity; pattern: PreparedPattern };
 let prepared: Prepared | null = null;
 let active: Prepared | null = null;
-let clock: { start(): void; stop(): void } | null = null;
+let clock: { start(): void; stop(): void; getPhase(): number } | null = null;
 let job: { worker: Worker; cancel(): void } | null = null;
 let meterTimer: ReturnType<typeof setInterval> | null = null;
 let analyser: AnalyserNode | null = null;
 let originTime = 0;
-let queued: { data: Command; prepared: Prepared; targetCycle: number; targetTime: number } | null = null;
+type Queued = { data: Command; prepared: Prepared; targetCycle: number; targetTime: number };
+let queued: Queued | null = null;
+let audibleApply: Queued | null = null;
+let activeCommand: Command | null = null;
+const OWNER = Symbol('trusted-schedule-owner');
+const cancelled = new Set<Command>();
+const handles: { owner: Command; time: number; stop(at: number): void }[] = [];
 const evidence: { cycle: number; time: number; bpm: number; sound: string }[] = [];
 
 function reply(data: Command, type: string, extra: Record<string, unknown> = {}) {
@@ -33,6 +39,10 @@ async function stop(data: Command) {
   clock?.stop();
   clock = null;
   queued = null;
+  audibleApply = null;
+  activeCommand = null;
+  handles.length = 0;
+  cancelled.clear();
   active = null;
   prepared = null;
   if (meterTimer) clearInterval(meterTimer);
@@ -99,11 +109,25 @@ async function prepare(data: Command) {
 function schedule(data: Command) {
   if (!active || !prepared || prepared.identity.codeHash !== data.codeHash) throw new Error('NOT_PREPARED');
   const ctx: AudioContext = getAudioContext();
+  if (audibleApply && ctx.currentTime < audibleApply.targetTime - 0.02) {
+    const replacing = audibleApply;
+    cancelled.add(replacing.data);
+    for (const handle of handles) if (handle.owner === replacing.data) handle.stop(ctx.currentTime);
+    for (let i = evidence.length - 1; i >= 0; i--) if (evidence[i].time >= replacing.targetTime) evidence.splice(i, 1);
+    active = prepared;
+    activeCommand = data;
+    originTime = replacing.targetTime - replacing.targetCycle * 240 / active.pattern.bpm;
+    audibleApply = { ...replacing, data, prepared };
+    emit(active.pattern, replacing.targetTime, clock!.getPhase(), originTime);
+    reply(data, 'transportState', { state: 'queued', targetCycle: replacing.targetCycle, targetTime: replacing.targetTime, supersededRequestId: replacing.data.requestId });
+    return;
+  }
   const secondsPerCycle = 240 / active.pattern.bpm;
   // Keep pending notes before the old bar boundary; never use a wall-clock timer as the music clock.
   const targetCycle = Math.floor((ctx.currentTime + 0.25 - originTime) / secondsPerCycle) + 1;
+  const supersededRequestId = queued?.data.requestId;
   queued = { data, prepared, targetCycle, targetTime: originTime + targetCycle * secondsPerCycle };
-  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime });
+  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime, supersededRequestId });
 }
 
 async function play(data: Command) {
@@ -114,7 +138,21 @@ async function play(data: Command) {
   if (ctx.state !== 'running') throw new Error('AUDIO_UNAVAILABLE');
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
   registerSynthSounds();
+  for (const name of ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick']) {
+    const sound = getSound(name);
+    if (!sound) continue;
+    registerSound(name, async (time: number, value: Record<symbol, Command>, ended: () => void, cps: number) => {
+      const handle = await sound.onTrigger(time, value, ended, cps);
+      const owner = value[OWNER];
+      if (handle?.stop && owner) {
+        if (cancelled.has(owner)) handle.stop(ctx.currentTime);
+        else handles.push({ owner, time, stop: handle.stop });
+      }
+      return handle;
+    }, { type: name === 'elmali_kick' ? 'sample' : 'synth' });
+  }
   active = prepared;
+  activeCommand = data;
   originTime = ctx.currentTime + 0.2;
   evidence.length = 0;
   const output = getSuperdoughAudioController().output.destinationGain as GainNode;
@@ -123,6 +161,11 @@ async function play(data: Command) {
   const samples = new Float32Array(analyser.fftSize);
   meterTimer = setInterval(() => {
     if (!analyser) return;
+    if (audibleApply && ctx.currentTime >= audibleApply.targetTime) {
+      reply({ ...audibleApply.data, requestId: `${audibleApply.data.requestId}:applied` }, 'applied', { targetCycle: audibleApply.targetCycle, targetTime: audibleApply.targetTime });
+      audibleApply = null;
+      cancelled.clear();
+    }
     analyser.getFloatTimeDomainData(samples);
     const peak = Math.max(...samples.map(Math.abs));
     port.postMessage({ type: 'meter', runtimeEpoch: epoch, peak, audioTime: ctx.currentTime, evidence: evidence.slice(-64) });
@@ -139,9 +182,10 @@ async function play(data: Command) {
         const old = active;
         emit(old.pattern, phase, queued.targetTime, originTime);
         active = queued.prepared;
+        activeCommand = queued.data;
         const boundary = queued.targetTime;
         originTime = boundary - queued.targetCycle * 240 / active!.pattern.bpm;
-        reply({ ...queued.data, requestId: `${queued.data.requestId}:applied` }, 'applied', { targetCycle: queued.targetCycle, targetTime: boundary });
+        audibleApply = queued;
         queued = null;
         emit(active!.pattern, boundary, phase + duration, originTime);
         return;
@@ -165,7 +209,11 @@ function emit(pattern: PreparedPattern, begin: number, end: number, anchor: numb
       if (time < begin || time >= end || time < ctx.currentTime + 0.01) continue;
       evidence.push({ cycle, time, bpm: pattern.bpm, sound: event.value.s });
       if (evidence.length > 128) evidence.shift();
-      void superdough({ ...event.value }, time, (event.end - event.begin) * secondsPerCycle, pattern.bpm / 240, cycle).catch(() => reply(active!.identity as Command, 'runtimeError'));
+      const owner = activeCommand;
+      for (let i = handles.length - 1; i >= 0; i--) if (handles[i].time <= ctx.currentTime) handles.splice(i, 1);
+      void superdough({ ...event.value, [OWNER]: owner }, time, (event.end - event.begin) * secondsPerCycle, pattern.bpm / 240, cycle).catch(() => {
+        if (owner && owner === activeCommand) reply({ ...owner, requestId: `${owner.requestId}:runtime` }, 'runtimeError', { error: 'SYNTHESIS_FAILED' });
+      });
     }
   }
 }

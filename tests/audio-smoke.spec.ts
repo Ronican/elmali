@@ -223,6 +223,17 @@ test('first Play owns exclusive lock; losing tab needs a new explicit Play', asy
 test('G03 single audio clock applies 120 to 128 at old bar boundary', async ({ page }) => {
   await open(page);
   await prepare(page, 'setcpm(30); s("elmali_kick*4").gain(0.3).delay(0.2).delaytime(0.15).delayfeedback(0.3)');
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  await runtime.evaluate(() => {
+    const contexts: AudioContext[] = [];
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () { contexts.push(this); return resume.call(this); };
+    const send = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (data: unknown) {
+      if ((data as { type?: string }).type === 'applied') Object.assign(window, { ackTime: contexts[0].currentTime });
+      send.call(this, data);
+    };
+  });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.locator('#status')).toHaveText('playing');
   await expect.poll(async () => (await readEvidence(page)).evidence.evidence.length).toBeGreaterThan(2);
@@ -233,13 +244,15 @@ test('G03 single audio clock applies 120 to 128 at old bar boundary', async ({ p
   await expect.poll(async () => (await readEvidence(page)).evidence.evidence.filter((event) => event.bpm === 128).length).toBeGreaterThan(3);
   const observed = await readEvidence(page);
   const transition = observed.applied[0];
+  const ackTime = await runtime.evaluate(() => (window as unknown as { ackTime: number }).ackTime);
+  expect(ackTime).toBeGreaterThanOrEqual(transition.targetTime);
   const old = observed.evidence.evidence.filter((event) => event.bpm === 120);
   const next = observed.evidence.evidence.filter((event) => event.bpm === 128);
   expect(old.every((event) => event.time < transition.targetTime)).toBe(true);
   expect(next.every((event) => event.time >= transition.targetTime)).toBe(true);
   expect(next[0].time).toBeCloseTo(transition.targetTime, 3);
   expect(next[1].time - next[0].time).toBeCloseTo(60 / 128, 3);
-  console.log('G03 clock transition', JSON.stringify({ transition, old, next }));
+  console.log('G03 clock transition', JSON.stringify({ transition, ackTime, old, next }));
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.locator('#status')).toHaveText('stopped');
 });
@@ -319,4 +332,104 @@ test('pinned runtime CSP and sample integrity manifest are present', async () =>
   expect(html).toContain("default-src 'none'");
   const manifest = JSON.parse(await readFile('public/audio/manifest.json', 'utf8'));
   expect(manifest.samples[0].license).toBe('CC0-1.0');
+});
+
+test('latest Apply replaces queue; mutable validation and failed prepare cannot change selected audio', async ({ page }) => {
+  await open(page);
+  await prepare(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(32); note("c3*4").s("sine").gain(0.25)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await prepare(page, 'setcpm(36); note("c4*4").s("triangle").gain(0.25)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('ok');
+  const selected = await page.evaluate(() => {
+    const controller = (window as unknown as { audioTest: { controller: { validation: { codeHash: string }; queued: { codeHash: string } } } }).audioTest.controller;
+    const selected = controller.queued.codeHash;
+    controller.validation.codeHash = 'mutated';
+    controller.queued.codeHash = 'mutated';
+    return { selected, queued: controller.queued.codeHash };
+  });
+  expect(selected.queued).toBe(selected.selected);
+  await prepare(page, 's("missing_sample")');
+  await expect(page.locator('#result')).toHaveText('MISSING_SAMPLE');
+  await expect.poll(async () => (await readEvidence(page)).applied.length).toBe(1);
+  expect((await readEvidence(page)).applied[0]).toMatchObject({ codeHash: selected.selected });
+  await expect.poll(async () => (await readEvidence(page)).evidence.evidence.some(event => event.bpm === 144)).toBe(true);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});
+
+test('Stop cancels pending Apply and late prepare; failed mount Stop and dispose remain bounded', async ({ page }) => {
+  await open(page);
+  await prepare(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(32); s("sine*4").gain(0.2)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Code' }).fill('while(true){}; s("sine")');
+  await page.getByRole('button', { name: 'Prepare', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+  const ticks = Number(await page.locator('#ticks').textContent());
+  await expect.poll(async () => Number(await page.locator('#ticks').textContent())).toBeGreaterThan(ticks + 45);
+  expect((await readEvidence(page)).applied).toEqual([]);
+  await page.route('**/audio/runtime.html', route => route.fulfill({ contentType: 'text/html', body: '<title>Unavailable runtime</title>' }));
+  await open(page);
+  const elapsed = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { stop(): Promise<void>; dispose(): Promise<void> } } }).audioTest.controller;
+    const start = performance.now();
+    await Promise.all([controller.stop(), controller.dispose()]);
+    return { ms: performance.now() - start, frames: document.querySelectorAll('iframe').length };
+  });
+  expect(elapsed.ms).toBeLessThan(1000);
+  expect(elapsed.frames).toBe(0);
+});
+
+test('active synthesis failure is correlated after prepare reply was consumed', async ({ page }) => {
+  await open(page);
+  await prepare(page, 'note("c3*4").s("sine").gain(0.25)');
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  await runtime.evaluate(() => {
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (this: AudioNode, ...args: Parameters<AudioNode['connect']>) {
+      if (this instanceof OscillatorNode) throw new Error('controlled hardware failure');
+      return Reflect.apply(connect, this, args);
+    } as AudioNode['connect'];
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('SYNTHESIS_FAILED');
+  await expect(page.locator('#status')).toHaveText('error');
+});
+
+test('Apply replacement during scheduler pre-roll cancels already-enqueued candidate onsets', async ({ page }) => {
+  await open(page);
+  await prepare(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(32); s("sine*4").gain(0.25)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('ok');
+  await prepare(page, 'setcpm(36); s("triangle*4").gain(0.25)');
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  // A trusted control-channel hook simulates a second Apply in the same scheduling wake.
+  await runtime.evaluate(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (time?: number) {
+      parent.postMessage('preroll-ready', '*');
+      OscillatorNode.prototype.start = start;
+      return start.call(this, time);
+    };
+  });
+  await page.evaluate(() => new Promise<void>(resolve => {
+    window.addEventListener('message', function listener(event) {
+      if (event.data !== 'preroll-ready') return;
+      window.removeEventListener('message', listener);
+      const controller = (window as unknown as { audioTest: { controller: { scheduleApply(): Promise<void> } } }).audioTest.controller;
+      void controller.scheduleApply().then(resolve);
+    });
+  }));
+  await expect.poll(async () => (await readEvidence(page)).applied.length).toBe(1);
+  await expect.poll(async () => (await readEvidence(page)).evidence.evidence.some(event => event.bpm === 144)).toBe(true);
+  const observed = await readEvidence(page);
+  expect(observed.applied[0].targetTime).toBe(observed.queued[0].targetTime);
+  expect(observed.evidence.evidence.filter(event => event.time >= observed.applied[0].targetTime).every(event => event.bpm === 144)).toBe(true);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });

@@ -26,10 +26,12 @@ export function createAudioController(options: {
   let bridge: AudioBridge;
   let validation: AudioValidation | null = null;
   let disposed = false;
+  let disposing = false;
   let releaseLock: (() => void) | null = null;
   let serial = 0;
   let prepareSerial = 0;
   let stopping: Promise<void> | null = null;
+  let queuedRequestId: string | null = null;
   const waiting = new Map<string, { resolve(data: Record<string, unknown>): void; reject(error: Error): void; timeout: ReturnType<typeof setTimeout> }>();
   function mountRuntime(epoch: number) {
     frame = document.createElement('iframe');
@@ -83,16 +85,27 @@ export function createAudioController(options: {
       bridge.pending.delete(requestId);
       const wait = waiting.get(requestId);
       if (wait) { clearTimeout(wait.timeout); waiting.delete(requestId); wait.reject(new Error(typeof data.error === 'string' ? data.error.slice(0, 100) : 'AUDIO_UNAVAILABLE')); }
+      else if (requestId.endsWith(':runtime')) {
+        void stop().then(() => state('error', typeof data.error === 'string' ? data.error.slice(0, 100) : 'SYNTHESIS_FAILED'));
+      }
       return;
     }
     if (!bridge.receive(port, envelope)) return;
     if (type === 'applied' && typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') {
       bridge.active = assigned.identity;
-      bridge.queued = null;
-      state('playing');
+      if (requestId === `${queuedRequestId}:applied`) { bridge.queued = null; queuedRequestId = null; }
+      state(bridge.queued ? 'queued' : 'playing');
       options.onApplied?.({ codeHash: String(codeHash), targetCycle: data.targetCycle, targetTime: data.targetTime });
     }
     if (type === 'transportState') {
+      if (data.state === 'queued') {
+        queuedRequestId = requestId;
+        bridge.queued = assigned.identity;
+        if (typeof data.supersededRequestId === 'string') {
+          bridge.pending.delete(`${data.supersededRequestId}:applied`);
+          bridge.pending.delete(`${data.supersededRequestId}:runtime`);
+        }
+      }
       options.onState?.(bridge.state);
       if (data.state === 'queued' && typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') options.onQueued?.({ targetCycle: data.targetCycle, targetTime: data.targetTime });
     }
@@ -100,20 +113,23 @@ export function createAudioController(options: {
     if (wait) { clearTimeout(wait.timeout); waiting.delete(requestId); wait.resolve(data); }
   }
   async function command(type: string, identity: ValidationIdentity, replyType: AudioReply['type'], extra: Record<string, unknown> = {}) {
+    const channel = port;
     await ready;
-    if (disposed || identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('STALE_EPOCH');
+    if (channel !== port || disposed || (disposing && type !== 'stop') || identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('STALE_EPOCH');
     const requestId = `audio-${++serial}`;
     bridge.expect(requestId, identity, replyType);
+    if (type === 'play' || type === 'scheduleApply') bridge.expect(`${requestId}:runtime`, identity, 'runtimeError');
     if (type === 'scheduleApply') {
-      for (const [key, assignment] of bridge.pending) if (assignment.type === 'applied') bridge.pending.delete(key);
       bridge.expect(`${requestId}:applied`, identity, 'applied');
     }
     return new Promise<Record<string, unknown>>((resolve, reject) => {
       const timeout = setTimeout(() => {
         bridge.pending.delete(requestId);
+        bridge.pending.delete(`${requestId}:applied`);
+        bridge.pending.delete(`${requestId}:runtime`);
         waiting.delete(requestId);
         reject(new Error('AUDIO_TIMEOUT'));
-      }, 4000);
+      }, type === 'stop' ? 500 : 4000);
       waiting.set(requestId, { resolve, reject, timeout });
       port.postMessage({ ...identity, requestId, type, ...extra });
     });
@@ -125,17 +141,22 @@ export function createAudioController(options: {
   async function stopRuntime(recreate: boolean) {
     prepareSerial++;
     bridge.stop();
+    queuedRequestId = null;
     validation = null;
     for (const wait of waiting.values()) { clearTimeout(wait.timeout); wait.reject(new Error('CANCELLED')); }
     waiting.clear();
     const identity = { codeHash: '', engineVersion: ENGINE_VERSION, sampleManifestVersion: SAMPLE_MANIFEST_VERSION, runtimeEpoch: bridge.runtimeEpoch };
-    try { await command('stop', identity, 'transportState'); }
+    try {
+      // Realm removal is the recovery path when mount or the control channel has failed.
+      await Promise.race([command('stop', identity, 'transportState').catch(() => {}), new Promise<void>(resolve => setTimeout(resolve, 550))]);
+    }
     finally {
       const epoch = bridge.runtimeEpoch;
       port.close();
       frame.remove();
       // Strudel node pools retain nodes from closed contexts; a fresh realm prevents cross-context reuse.
-      if (recreate) ready = mountRuntime(epoch);
+      bridge.pending.clear();
+      if (recreate && !disposing) ready = mountRuntime(epoch);
       unlock(); state('stopped');
     }
   }
@@ -147,12 +168,15 @@ export function createAudioController(options: {
 
   return {
     get state() { return bridge.state; },
-    get validation() { return validation; },
+    get validation() { return validation ? structuredClone(validation) : null; },
+    get active() { return bridge.active ? { ...bridge.active } : null; },
+    get queued() { return bridge.queued ? { ...bridge.queued } : null; },
     get runtimeEpoch() { return bridge.runtimeEpoch; },
     async prepare(snapshot: AudioSnapshot | string): Promise<AudioValidation> {
-      if (disposed) throw new Error('AUDIO_UNAVAILABLE');
+      if (disposed || disposing || stopping) throw new Error('AUDIO_UNAVAILABLE');
       const epoch = bridge.runtimeEpoch;
       const ticket = ++prepareSerial;
+      validation = null;
       const input = typeof snapshot === 'string' ? { code: snapshot } : { ...snapshot };
       if (typeof input.code !== 'string') throw new Error('INVALID_CODE');
       const durationSeconds = input.durationSeconds ?? 60;
@@ -163,7 +187,7 @@ export function createAudioController(options: {
       if ((input.codeHash && input.codeHash !== codeHash) || (input.engineVersion && input.engineVersion !== ENGINE_VERSION) || (input.sampleManifestVersion && input.sampleManifestVersion !== SAMPLE_MANIFEST_VERSION)) throw new Error('STALE_VALIDATION');
       const identity: ValidationIdentity = { codeHash, engineVersion: ENGINE_VERSION, sampleManifestVersion: SAMPLE_MANIFEST_VERSION, runtimeEpoch: epoch };
       const oldState = bridge.state;
-      state('preparing');
+      if (oldState !== 'playing' && oldState !== 'queued') state('preparing');
       try {
         const sampleResponse = await fetch(manifest.samples[0].path, { credentials: 'omit', redirect: 'error' });
         if (!sampleResponse.ok) throw new Error('MISSING_SAMPLE');
@@ -174,10 +198,10 @@ export function createAudioController(options: {
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
         if (typeof result.bpm !== 'number' || typeof result.loopCycles !== 'number' || typeof result.durationSeconds !== 'number' || result.durationSeconds < 30 || result.durationSeconds > 90) throw new Error('INVALID_TRANSPORT');
         validation = { ...identity, bpm: result.bpm, loopCycles: result.loopCycles, durationSeconds: result.durationSeconds, checks: { syntax: 'passed', runtime: 'passed', sample: 'passed', audioHealth: 'not_run' } };
-        state(oldState === 'playing' || oldState === 'queued' ? oldState : 'stopped');
-        return validation;
+        if (bridge.state !== 'playing' && bridge.state !== 'queued') state('stopped');
+        return structuredClone(validation);
       } catch (cause) {
-        if (ticket === prepareSerial && identity.runtimeEpoch === bridge.runtimeEpoch) state(oldState === 'playing' || oldState === 'queued' ? oldState : 'error', cause instanceof Error ? cause.message : 'PREPARE_FAILED');
+        if (ticket === prepareSerial && identity.runtimeEpoch === bridge.runtimeEpoch) state(bridge.state === 'playing' || bridge.state === 'queued' ? bridge.state : 'error', cause instanceof Error ? cause.message : 'PREPARE_FAILED');
         throw cause;
       }
     },
@@ -199,11 +223,13 @@ export function createAudioController(options: {
       const identity = requireValidation();
       if (!releaseLock || !bridge.active) throw new Error('NOT_PLAYING');
       await command('scheduleApply', identity, 'transportState');
+      if (identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('CANCELLED');
       bridge.queued = identity;
     },
     stop: () => stop(),
     async dispose() {
       if (disposed) return;
+      disposing = true;
       try { await stop(false); } finally { disposed = true; port.close(); frame.remove(); }
     },
   };
