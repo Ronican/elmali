@@ -32,6 +32,39 @@ async function readEvidence(page: Page) {
   } }).audioTest);
 }
 
+test('Stop and dispose after synth prepare create no unused AudioContext', async ({ page }) => {
+  let contexts = 0;
+  page.on('console', message => { if (message.text() === 'T15 native AudioContext created') contexts++; });
+  await page.addInitScript(() => {
+    const NativeAudioContext = window.AudioContext;
+    window.AudioContext = new Proxy(NativeAudioContext, {
+      construct(target, args) {
+        console.log('T15 native AudioContext created');
+        return Reflect.construct(target, args);
+      },
+    });
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+  await expect(page.locator('#result')).toHaveText('ok');
+  expect(contexts).toBe(0);
+  await prepare(page, 'note("c3").s("sine").gain(0.25)');
+  await expect(page.locator('#result')).toHaveText('ok');
+  expect(contexts).toBe(0);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+  await expect(page.locator('#result')).toHaveText('ok');
+  expect(contexts).toBe(0);
+  await prepare(page, 'note("e3").s("sine").gain(0.25)');
+  await expect(page.locator('#result')).toHaveText('ok');
+  await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { dispose(): Promise<void> } } }).audioTest.controller;
+    await controller.dispose();
+  });
+  expect(contexts).toBe(0);
+});
+
 test('known sample and synth produce real nonzero output after gesture; Stop clears audio', async ({ page }) => {
   await open(page);
   await prepare(page);

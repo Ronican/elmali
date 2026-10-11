@@ -15,6 +15,7 @@ type Prepared = { identity: ValidationIdentity; pattern: PreparedPattern };
 let prepared: Prepared | null = null;
 let active: Prepared | null = null;
 let clock: { start(): void; stop(): void; getPhase(): number } | null = null;
+let audioContext: AudioContext | null = null;
 let job: { worker: Worker; cancel(): void } | null = null;
 let meterTimer: ReturnType<typeof setInterval> | null = null;
 let analyser: AnalyserNode | null = null;
@@ -58,8 +59,9 @@ async function stop(data: Command) {
   outputAnalyser = null;
   healthIdentity = null;
   healthWindow = null;
-  const context: AudioContext = getAudioContext();
-  if (context.state !== 'closed') await context.close();
+  const context = audioContext;
+  audioContext = null;
+  if (context && context.state !== 'closed') await context.close();
   reply(data, 'transportState', { state: 'stopped' });
 }
 
@@ -100,8 +102,8 @@ async function prepare(data: Command) {
   });
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
   if (pattern.events.some((event) => event.value.s === 'elmali_kick') && !(data.sample instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
-  if (data.sample) {
-    const ctx: AudioContext = getAudioContext();
+  if (data.sample && pattern.events.some(event => event.value.s === 'elmali_kick')) {
+    const ctx: AudioContext = audioContext = getAudioContext();
     const buffer = await ctx.decodeAudioData(data.sample);
     registerSound('elmali_kick', (time: number, _value: unknown, onended: () => void) => {
       const source = ctx.createBufferSource();
@@ -147,7 +149,7 @@ async function play(data: Command) {
   if (!prepared || prepared.identity.codeHash !== data.codeHash) throw new Error('NOT_PREPARED');
   const selected = prepared;
   if (clock) throw new Error('ALREADY_PLAYING');
-  const ctx: AudioContext = getAudioContext();
+  const ctx: AudioContext = audioContext = getAudioContext();
   await ctx.resume();
   if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   if (ctx.state !== 'running') throw new Error('AUDIO_UNAVAILABLE');
