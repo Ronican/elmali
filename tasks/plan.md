@@ -60,6 +60,8 @@ Kritik sıra: T01 temel/sözleşme → paralel T02 (G01), T03 (G02) ve T04 → T
 
 Gerekçe: gerçek SQLite kalıcılığı Codex hesabına, recovery ise ölçü scheduler'ına bağlı değildir. T04'ün T02 bağımlılığı T01 HTTP/test temeline indirildi; T08'in T07 bağımlılığı yalnız sesli kabul senaryosuna ayrıldı. G04 belirsizliği son faza bırakılmaz. Ürün gereksinimleri ve görev ID'leri korunur.
 
+Bağımsız R00 incelemesiyle ek düzeltmeler: T14.1'in zorunlu validation kimliği/invalidation çekirdeği T03'e ve T06 öncesine alındı; audio-health ölçümü T14.2'de kalır. Tek sekme ses kilidi ilk Play'de T03.2'de kurulur. T06.2 kendi kısmi kabulünde kalan önerinin bazını atomik ilerletir; manuel edit stale kalır. Proje modunun üretimden bağımsız kalıcı yazma endpoint'i ve G02 sahte kontrol sonucu saldırısı contracts'a eklendi. Bunlar kapsam artışı değil mevcut PRJ/AUD güvence boşluklarının kapatılmasıdır.
+
 İlk üç görevde mimari varsayım başarısızsa ilgili sınır düzeltilir; teknik engelin üstüne özellik eklenmez. Çalışan her faz sonunda sonuç ve doğrulama kanıtı kullanıcıya gösterilir. Olağan yerel geliştirme için her görevde yeniden izin istenmez; kapsamı değiştiren karar ayrıca konuşulur.
 
 ## Doğrulama stratejisi

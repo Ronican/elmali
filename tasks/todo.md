@@ -12,7 +12,7 @@ Sözleşme: SPEC komut/yapı bölümü, UI-01.
 
 - [ ] T01.1 — Paket/TypeScript/Vite + Fastify localhost kabuğu, boş React ekranı ve ortak sınır tipleri; `npm run dev` ile localhost açılışı. `server/app.ts`/`server/index.ts` ilk sahibi bootstrap, sonrasında yalnız koordinatör.
 - [ ] T01.2 — Lint/tip/build/test araç yapılandırması; kilitli bağımlılıklar. İlk davranış testinden önce boş test paketine başarı kanıtı uydurma.
-- [ ] T01.3 — Production build + yerel start ve çalışma talimatı; tek komuttan süreçlerin temiz kapanışı için başlangıç düzeni.
+- [ ] T01.3 — Production build + yerel start, canonical origin `http://127.0.0.1:4310`, HTTP application factory/route kayıt sınırı ve çalışma talimatı; tek komuttan süreçlerin temiz kapanışı için başlangıç düzeni.
 
 Bağımlılık: yok. Boyut: M. Muhtemel yollar: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`.
 
@@ -37,11 +37,11 @@ Doğrulama: sahte protokol akışıyla test; sınırlı gerçek Codex turu, ipta
 
 ### [ ] T03 — İzole Strudel ses deneyi
 
-Sözleşme: AUD-01/07/08; G02; E02.
+Sözleşme: AUD-01/07/08/09; G02; E02.
 
 - [ ] T03.1 — Sürümü sabitlenmiş motor, synth ve lisansı kayıtlı küçük sample envanteriyle bilinen pattern.
-- [ ] T03.2 — Runtime–UI dar mesaj köprüsü, kullanıcı hareketiyle Play/Stop, sample hata raporu.
-- [ ] T03.3 — G02 ağ/veri izolasyonu ve sonsuz döngü kurtarma deneyi; sonuçla worker/süreç sınırını seç ve belgeye yaz.
+- [ ] T03.2 — Runtime–UI dar mesaj köprüsü, kullanıcı hareketiyle Play/Stop, ilk Play'den itibaren exclusive Web Lock ses sahipliği, sample hata raporu. T14.1'in hash/sürüm validation temeli bu aşamada kurulur.
+- [ ] T03.3 — G02 ağ/veri izolasyonu, sonsuz döngü kurtarma ve eval içinden sahte validation/applied mesajı deneyi; sonuçla worker/süreç ve güvenilir controller sınırını seç ve belgeye yaz.
 
 Bağımlılık: T01. Boyut: M. Muhtemel yollar: `src/audio/runtime.ts`, `src/audio/frame.html`, `src/audio/bridge.ts`, `tests/audio-smoke.spec.ts`.
 
@@ -58,7 +58,7 @@ Doğrulama: gerçek Chromium'da ses çıkışı, Stop, bozuk pattern, engellenmi
 Sözleşme: PRJ-01/02/04; contracts HTTP/veri bölümü.
 
 - [ ] T04.1 — SQLite sürücüsü kararı, veri dizini, schema sürümü; proje/draft/revision için ilk migration.
-- [ ] T04.2 — Proje oluştur/aç ve draft version kontrolü; transaction/idempotency yardımcıları gereken endpoint'lerde.
+- [ ] T04.2 — Proje oluştur/aç, draft version ve mod ayarı settingsVersion kontrolü; transaction/idempotency yardımcıları gereken endpoint'lerde. Mod üretim yapılmadan kalıcıdır.
 - [ ] T04.3 — Same-origin oturum/CSRF sınırı, yetkisiz Origin/Host testleri; tutarlı yedek/ayrı dizine geri yükleme deneyi.
 
 Bağımlılık: T01 HTTP/test ve ortak tip temeli; Codex hesabı/gerçek tur gerektirmez. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `server/local-session.ts`, `server/projects.test.ts`.
@@ -86,10 +86,10 @@ Doğrulama: geçerli/bozuk cevap, izin sorusu, bağlantı kopması ve iptal sena
 Sözleşme: PRJ-03/04/05; UI-03/04; E03/E04.
 
 - [ ] T06.1 — CodeMirror manuel çalışma ve ayrı aday editörü; görünür kaydetme durumu.
-- [ ] T06.2 — Kabul/ret/all/kapat işlemleri; resolved kod/kalan aday/kararın transaction ile kaydı. A'yı reddet → B'yi kabul et → reload testinde A geri gelmez.
+- [ ] T06.2 — Kabul/ret/all/kapat işlemleri; resolved kod/kalan aday/baz üçlüsü/kararın transaction ile kaydı. A ret → B kabul → reload ve A kabul → reload → B kabul testleri; arada manuel edit varsa kalan kabul stale olur.
 - [ ] T06.3 — Baz taslak değişiminde stale engeli; hatalı kısmi kabulü koruma ve Uygula'yı kapatma; diff/klavye testleri.
 
-Bağımlılık: T03, T05. Boyut: M. Muhtemel yollar: `src/editor.tsx`, `src/proposals.ts`, `src/proposals.test.ts`, `tests/editor.spec.ts`.
+Bağımlılık: T03/G02, erken T14.1 validation kimliği, T05. Boyut: M. Muhtemel yollar: `src/editor.tsx`, `src/proposals.ts`, `src/proposals.test.ts`, `tests/editor.spec.ts`.
 
 Kabul: manuel edit, değişiklik bazında kabul/ret ve Accept all çalışır; eski baza gelen öneri manuel düzenlemeyi ezmez; kısmi kabul sonucu yeniden kontrol edilir. Hatalı sonuç kaydedilebilir fakat çalmaya uygulanamaz. Kabul ses başlatmaz.
 
@@ -101,7 +101,7 @@ Doğrulama: üretim sırasında manuel edit, karışık kabul/ret, hatalı birle
 
 ### [ ] T07 — Uygula ile sonraki ölçüde geçiş
 
-Sözleşme: AUD-02/03/04; UI-05; G03; E05.
+Sözleşme: AUD-02/03/04/09; UI-05; G03; E05.
 
 - [ ] T07.1 — Hazırlanmış kod hash'i, queued snapshot ve runtime epoch durumları; UI çalan/bekleyen sürüm göstergesi.
 - [ ] T07.2 — G03 gerçek Strudel clock'uyla ölçü geçişi ve tek tempo otoritesi; 120→128 BPM/efekt kuyruğu deneyi.
@@ -196,7 +196,7 @@ Doğrulama: tekrarlı/çelişen kaynak, bozuk örnek, sürümü eskimiş tarif v
 Sözleşme: AGT-05/06/07/08; G04; E09.
 
 - [ ] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç.
-- [ ] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları.
+- [ ] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
 - [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
 
 Bağımlılık: T13.1/G04 keşfi T02'den sonra; T13.2–3 üretim entegrasyonu T11/T12'den sonra. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
@@ -209,11 +209,11 @@ Doğrulama: süre/onarım sınırı, alt görev hatası, abonelik limit hatası,
 
 Sözleşme: AUD-05/06; UI-06; E10.
 
-- [ ] T14.1 — Validation sonuçlarını kod/engine/sample hash bağlamıyla tut; not_run/stale/unavailable durumları.
+- [ ] T14.1 — T03 ile erken başlar: validation kimliği kod/engine/sample hash + runtime epoch; not_run/stale/unavailable ve eski sonuç reddi. T06'nın çalma önkoşuludur. T14 fazında yalnız bütünleşik görünüm tamamlanır; gerçek audio-health T14.2'de kalır.
 - [ ] T14.2 — Gerçek ses çıkışından sessizlik/peak/clipping ölçümü; test örnekleriyle eşiği kalibre et ve kaydet.
 - [ ] T14.3 — Preview ana sesi/ana kuyruğu durdurur; aday değişikliği ve çıkışta otomatik devam etmeme; gerçek browser testi.
 
-Bağımlılık: T03, T07, T11. Boyut: M. Muhtemel yollar: `src/audio/analysis.ts`, `src/audio/preview.ts`, `src/validation.tsx`, `tests/audio-analysis.spec.ts`.
+Bağımlılık: T14.1 çekirdeği T03 ile paralel; görünüm/health/preview T07/T11 sonrası. Boyut: M. Muhtemel yollar: `src/audio/analysis.ts`, `src/audio/preview.ts`, `src/validation.tsx`, `tests/audio-analysis.spec.ts`.
 
 Kabul: motorun gerçek çıkışında sessizlik/peak/clipping ölçülür; önizleme kabul edilmiş kodu değiştirmez; ölçümler ile metin temelli müzikal eleştiri ayrı etiketlenir. Önizleme ana sesle istemsiz üst üste çalmaz.
 
@@ -221,7 +221,7 @@ Doğrulama: sessiz, taşan ve sağlıklı örnekler; önizlemeyi kapatma ve ana 
 
 ### [ ] T15 — İlk sürüm kabul kontrolü
 
-Sözleşme: E01–E11 ve bütün modül kabul kriterleri.
+Sözleşme: E01–E11, UI-07 ve bütün modül kabul kriterleri.
 
 - [ ] T15.1 — UI boş/yükleniyor/hata durumları, resize, focus/klavye ve kaydetme/transport göstergelerini tamamla.
 - [ ] T15.2 — E01–E11 otomasyon ve gerçek entegrasyon kanıtları; typecheck/lint/unit/build/e2e; production start ve yeniden açılış.
@@ -250,16 +250,16 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 | T02.3 | Cancel sonrası geç completion öneri oluşturmaz; süreç sahibi kapanır | U/I | T02.2 |
 | T02.4 | Gerçek abonelik/config/hook izolasyonu/cancel/resume; API fallback yok | X G01 | T02.1–3 |
 | T03.1 | Kurulu motor bilinen pattern üretir; sample kökeni kayıtlı | X | T01 |
-| T03.2 | Yetkisiz mesaj reddedilir; Play kullanıcı eylemiyle, Stop idempotent | U/B | T03.1 |
-| T03.3 | Sonsuz kod sırasında UI/Stop çalışır; ağ/proje verisi erişilemez | X G02 | T03.2 |
+| T03.2 | Yetkisiz mesaj reddedilir; Play açık eylem ve tek sekme kilidiyle, Stop idempotent | U/B | T03.1; erken T14.1 |
+| T03.3 | Sonsuz kodda UI/Stop çalışır; ağ/veri erişimi ve sahte sonuç reddedilir | X G02 | T03.2 |
 | T04.1 | Gerçek geçici DB migrate/reopen; veri ve schema sürümü korunur | I | T01 |
-| T04.2 | Eski draft 409; aynı komut tek kayıt; rollback yarım revision bırakmaz | I | T04.1 |
+| T04.2 | Eski draft/ayar 409; aynı komut tek kayıt; rollback yarım revision bırakmaz | I | T04.1 |
 | T04.3 | Origin null/yanlış Host/CSRF reddi; backup ayrı dizinde açılır | I | T04.2 |
 | T05.1 | İkinci foreground reddedilir; SSE reconnect seq tekrar üretim başlatmaz | I | T02/T04 |
 | T05.2 | Flush başarısızsa üretim yok; son manuel metin gerçek bazdır | U/I | T05.1 |
 | T05.3 | Bozuk aday proje kodunu değiştirmez; soru/cancel kalıcı görünür | I/B/X | T05.2/G01 |
-| T06.1 | Aday editi taslağı değiştirmez; manuel edit kaydetme durumunu gösterir | B | T05; ses için T03 |
-| T06.2 | A ret/B kabul/reload A'yı geri getirmez; komut tekrarı çoğalmaz | I/B | T06.1 |
+| T06.1 | Aday editi taslağı değiştirmez; manuel edit kaydetme durumunu gösterir | B | T05; ses için T03/G02 + erken T14.1 |
+| T06.2 | A ret/B kabul/reload ve A kabul/reload/B kabul; ara manuel edit stale; tekrar tek kayıt | I/B | T06.1 |
 | T06.3 | AI sırasında manuel edit stale kabulü engeller; hatalı birleşim kaydolur | U/I/B | T06.2 |
 | T07.1 | Queued snapshot editten etkilenmez; eski epoch olayı reddedilir | U | T06/G02 |
 | T07.2 | 120→128 BPM gerçek eski ölçü sınırında tek scheduler ile değişir | X G03 | T07.1 |
@@ -280,9 +280,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 | T12.2 | Bozuk/çelişkili recipe terfi etmez; kanıtlı örnek eder | I | T12.1 |
 | T12.3 | Ret tercihi yalnız kendi projesi; kaynak talimatı araç yetkisi vermez | I | T12.2 |
 | T13.1 | Gerçek child/thread olay kimliği ve toplu iptal; rol etiketi sayılmaz | X G04 | G01/T02 |
-| T13.2 | Fast 0 child/1 repair; Standard ≤2/2; deadline yeni işi engeller | U/I | G04/T11/T12 |
+| T13.2 | Fast 0 child/1 repair; Standard ≤2/2; deadline; mod üretmeden reload'da korunur | U/I/B | G04/T11/T12 |
 | T13.3 | Waiting-input bütçeyi duraklatır; rate-limit/late result güvenli biter | U/I/X | T13.2 |
-| T14.1 | Hash/engine/sample değişince önceki validation geçersizdir | U/I | T03/T07/T11 |
+| T14.1 | Hash/engine/sample/epoch değişince eski başarı yetki vermez; browser yoksa not_run | U/I | T03 ile erken; görünüm T07/T11 |
 | T14.2 | Gerçek pre-limiter çıkış sessiz/taşan/sağlıklı fixture'ı ayırır | X/B | T14.1 |
 | T14.3 | Preview ana ses/kuyruğu durdurur; çıkış otomatik devam etmez | U/B | T14.2 |
 | T15.1 | Klavye/IME/focus/resize ve boş/hata durumları akışı korur | B | T06–T14 |

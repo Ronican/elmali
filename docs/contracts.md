@@ -14,7 +14,7 @@ Başlangıç giriş sınırları: chat 32 KiB, kod 256 KiB, açılan araştırma
 
 | Kayıt | Temel alanlar | Değişmez/atomik kural |
 |---|---|---|
-| Project | id, name, createdAt, updatedAt, mode, activeRevisionId, brief | Proje ID'si provider ID'sinden bağımsız. |
+| Project | id, name, createdAt, updatedAt, mode, settingsVersion, activeRevisionId, brief | Proje ID'si provider ID'sinden bağımsız; ayar yazısı ayrı optimistic version kullanır. |
 | Draft | projectId, code, version, codeHash, updatedAt | Proje başına bir tane; beklenen version ile yazılır. |
 | Revision | id, projectId, parentId, code, codeHash, origin, createdAt | Değişmez; geri dönüş yeni revision/draft oluşturur. |
 | Message | id, projectId, runId?, role, content, sourceIds, createdAt | Kabul/ret olayları model anlatısından ayrı saklanır. |
@@ -37,6 +37,7 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `GET /api/status` | — | CLI bağlantısı, auth yöntemi durumu, erişilebilir özellikler; token/hesap sırrı yok. |
 | `GET/POST /api/projects` | POST: name, commandId | Liste veya yeni proje snapshot'ı. |
 | `GET /api/projects/:id` | — | Draft, revision, pending proposal ve açık iş özeti. |
+| `PATCH /api/projects/:id` | mode, expectedSettingsVersion, commandId | Mod seçildiği anda kalıcı ayar yazısı; conflict 409. Mevcut run'ın modu değişmez. |
 | `PATCH /api/projects/:id/draft` | code, expectedVersion, commandId | Yeni version; eski yazı 409. |
 | `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. |
 | `POST /api/runs/:id/cancel` | commandId | İdempotent iptal talebi; terminal sonuç korunur. |
@@ -45,11 +46,15 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `POST /api/proposals/:id/decisions` | action, resolvedCode?, nextCandidateCode?, expectedDraftVersion, expectedProposalVersion, commandId | Kabul/ret/all/kapat; çalışma metni, kalan aday ve karar aynı transaction'da güncellenir. |
 | `POST /api/projects/:id/restore` | revisionId, expectedDraftVersion, commandId | Geçmişi silmeden yeni çalışma sürümü. |
 | `GET /api/projects/:id/events` | Last-Event-ID veya after | SSE replay; yoksa proje snapshot'ıyla senkronizasyon. |
-| `POST /api/validations/:id/result` | assignedRuntimeId, codeHash, checks | Yalnız beklenen aktif runtime oturumu ve bekleyen validation işi kabul edilir. |
+| `POST /api/validations/:id/result` | commandId, assignedRuntimeId, runtimeEpoch, codeHash, engineVersion, sampleManifestVersion, checks | Yalnız beklenen aktif runtime ve atanmış validation işi için doğrulanmış parent köprüsünden kabul edilir; standart idempotency kuralı geçerli. |
 
 Tüm endpoint'ler proje aidiyetini ve şemayı kontrol eder. Bir kullanıcılı olması rastgele path/ID'yi kabul etme nedeni değildir. Diff hunks UI'da hesaplanabilir; sunucu istemciden gelen eski sürüm veya modeli otorite saymaz. `resolvedCode` kullanıcı tarafından düzenlenebilir olduğu için son kaydedilecek belgedir; kabul eylemi bağlamı ayrıca event'e yazılır. Kodun güvenli çalması bundan ayrı doğrulanır.
 
 Kısmi ret için `nextCandidateCode` zorunludur: reddedilen farkı baz metne döndürür, kalan adayı korur. Kısmi kabulde `resolvedCode` yeni çalışma kodudur, `nextCandidateCode` kalan adaydır. Sunucu beklenen sürümleri, şemayı ve eylemin belge değişimini kontrol eder. Karar event'i önceki/sonraki aday metni ile kabul edilen kod hash'ini saklar; öneri version'ı artar. Ret tek başına çalışma kodunu veya aktif revision'ı değiştirmez. Böylece A farkı reddedilip B kabul edildikten sonra reload, A'yı yeniden bekleyen fark olarak göstermez.
+
+Kısmi kabul aynı transaction içinde draft/revision, kalan aday, Proposal `baseCode/baseDraftVersion/baseCodeHash`, proposal version ve karar event'ini birlikte ilerletir. Böylece kendi kabulü kalan farkları stale yapmaz. Özgün üretim bazı Run.inputSnapshot/karar geçmişinde korunur. A kabul → reload → B kabul çalışır; aradaki harici manuel edit B'yi stale yapar. Ret-only yeni draft/revision oluşturmaz.
+
+Proje modu üretim yapılmasını beklemeden ayar komutuyla kaydedilir; varsayılan Standard, ilk settingsVersion 0. Başarılı mutasyon settingsVersion artırır; aynı commandId retry artırmaz. İki projedeki seçimler bağımsızdır. UI kayıt hatasını gösterir; eski ayarın kaydedildiğini iddia etmez.
 
 Hata biçimi: `{ error: { code, message, retryable, details? } }`. Temel kodlar: `VERSION_CONFLICT`, `PROPOSAL_STALE`, `RUN_ACTIVE`, `AUTH_REQUIRED`, `RATE_LIMITED`, `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `AUDIO_UNAVAILABLE`, `BUDGET_EXCEEDED`. Ham stack/secret son kullanıcı yanıtına eklenmez.
 
@@ -93,6 +98,8 @@ Ana UI ile runtime arasında dar MessageChannel: `prepare`, `validate`, `play`, 
 
 Her mesaj `requestId`, `runtimeEpoch` ve gerekiyorsa `codeHash` taşır. Eski/dispose edilmiş runtime'ın sonucu reddedilir. Runtime cookie/token almaz. Parent yalnız doğru porttan beklenen şemayı kabul eder; genel `window.message` trafiği güvenilir sayılmaz. Payload içinde HTML, shell komutu veya keyfi dosya yolu yürütülmez.
 
+Üretilen JavaScript güvenilir controller/validation otoritesiyle aynı yetki alanına konmaz. Eval tarafının sahte `validationResult`/`applied` mesajı doğru runtime ID'si taşısa da başarı sayılmaz; atanmış iş/hash/engine/sample/epoch ve güvenilir kontrol kanalı doğrulanır. G02 bu sınırı sahte sonuç saldırısıyla dener. Opaque audio tarafı uygulama API'sine doğrudan erişmez; gerekiyorsa parent doğrulanmış sonucu mevcut yerel oturum/CSRF ile iletir.
+
 Temel transport durumları: stopped, preparing, playing, queued, previewing, error. `scheduleApply` ancak hazır kod için; Stop herhangi bir durumdan stopped'a gider ve epoch/queue kontrolü eski applied olayını etkisiz kılar. Actual audio clock/cycle index esas alınır, browser `setTimeout` müzik clock'u yerine geçmez.
 
 Tek aktif ses sahibi sekme kuralı: uygulama tek canonical origin'den açılır. Ana UI, Play/Preview sırasında `elmali-audio` adlı exclusive Web Lock'u `ifAvailable` ile almayı dener; kuyrukta bekleyip kendiliğinden ses başlatmaz. Kilit yoksa başka sekmede ses olduğunu gösterir. Stop/proje değişimi/dispose sesi durdurup kilidi bırakır. Sekme kapanışından sonra başka sekme ancak yeni açık Play/Preview ile sahip olur; `steal` kullanılmaz. İlk Chromium ortamında bu yetenek T07'de doğrulanır. [Web Locks API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
@@ -102,7 +109,7 @@ Tek aktif ses sahibi sekme kuralı: uygulama tek canonical origin'den açılır.
 | Kapı | Deney ve çıktı | Geçiş koşulu / başarısızlıkta yol |
 |---|---|---|
 | G01 — Codex | Kurulu şema, abonelik turu, izin/config denetimi, cancel/resume. Çıktı: sürüm ve temizlenmiş olay örneği. | İlgisiz global hook/araç ve proje dışı yazı engellenir; başarısızsa kısıtsız çalıştırma yerine başlatma yöntemi yeniden tasarlanır. |
-| G02 — İzolasyon | Strudel paket uyumu, frame/worker ayrımı, sample yükleme ve sonsuz döngü sırasında UI kurtarma. | Veri/ağ izolasyonu ve sonlandırılabilir eval kanıtlanır. Worker yaklaşımı yetersizse ayrı denetlenen runtime süreci incelenir; aynı kilitlenebilir iframe yeterli sayılmaz. |
+| G02 — İzolasyon | Strudel paket uyumu, frame/worker ayrımı, sample yükleme, sonsuz döngü sırasında UI kurtarma ve eval kodundan sahte validation/transport mesajı. | Veri/ağ izolasyonu, kontrol otoritesi ayrımı ve sonlandırılabilir eval kanıtlanır. Worker yaklaşımı yetersizse ayrı denetlenen runtime süreci incelenir; aynı kilitlenebilir iframe yeterli sayılmaz. |
 | G03 — Transport | Sabit tempo okuma, 120→128 BPM sınır geçişi, hazırlık gecikmesi ve Stop. | Çalan sürümün sınırında tek scheduler geçişi, doğru tempo ve kontrol edilebilir ses; geçemezse özellik tamamlanmış işaretlenmez. |
 | G04 — Alt görev | Kurulu native çocuk görev veya ayrı app-server thread'leriyle araştırma/inceleme ve toplu cancel. | En çok 2 alt işin durumu/sonucu/iptali gözlenir; bir yöntem kanıtla seçilir, metin içindeki rol etiketleri gerçek alt görev gibi sunulmaz. |
 
