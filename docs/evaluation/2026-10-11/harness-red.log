@@ -1,0 +1,119 @@
+
+> elmali@0.1.0 test
+> vitest run tests/music-evaluation.test.ts
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+(node:3779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/music-evaluation.test.ts (41 tests | 14 failed) 65166ms
+   × product policy stops at first failed run, preserves evidence and never retries it 1202ms
+   × product policy stops at first cancelled run, preserves evidence and never retries it 1174ms
+   × product policy stops at adverse technical.syntax=failed with accepted code and checks preserved 5152ms
+   × product policy stops at adverse technical.syntax=unavailable with accepted code and checks preserved 5168ms
+   × product policy stops at adverse technical.runtime=failed with accepted code and checks preserved 5137ms
+   × product policy stops at adverse technical.runtime=unavailable with accepted code and checks preserved 5137ms
+   × product policy stops at adverse technical.sample=failed with accepted code and checks preserved 5155ms
+   × product policy stops at adverse technical.sample=unavailable with accepted code and checks preserved 5155ms
+   × product policy stops at adverse technical.audioHealth=failed with accepted code and checks preserved 5153ms
+   × product policy stops at adverse technical.audioHealth=unavailable with accepted code and checks preserved 5134ms
+   × product policy stops at adverse requestConstraints.tempo=failed with accepted code and checks preserved 5158ms
+   × product policy stops at adverse requestConstraints.tempo=unavailable with accepted code and checks preserved 5152ms
+   × product policy stops at adverse requestConstraints.duration=failed with accepted code and checks preserved 5154ms
+   × product policy stops at adverse requestConstraints.duration=unavailable with accepted code and checks preserved 5132ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/music-evaluation.test.ts > product policy stops at first failed run, preserves evidence and never retries it
+ FAIL  tests/music-evaluation.test.ts > product policy stops at first cancelled run, preserves evidence and never retries it
+AssertionError: expected 20 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 20
+
+ ❯ tests/music-evaluation.test.ts:154:27
+    152|   let closed = 0; driver.close = async () => { closed++; };
+    153|   const state = await runEvaluation({ ...options, fixture, modes: ['fa…
+    154|   expect(provider.starts).toBe(1);
+       |                           ^
+    155|   expect(closed).toBe(1);
+    156|   expect(state.stop).toBe('BUDGET_EXCEEDED');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.syntax=failed with accepted code and checks preserved
+AssertionError: expected 97 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 97
+
+ ❯ tests/music-evaluation.test.ts:186:29
+    184|     let closed = 0; driver.close = async () => { closed++; };
+    185|     const state = await runEvaluation({ ...options, fixture, modes: ['…
+    186|     expect(provider.starts).toBe(1); expect(closed).toBe(1);
+       |                             ^
+    187|     expect(state.stop).toBe('EVALUATION_CHECK_FAILED');
+    188|     const record = state.records['detroit-techno:fast:initial'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.syntax=unavailable with accepted code and checks preserved
+AssertionError: expected 99 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 99
+
+ ❯ tests/music-evaluation.test.ts:186:29
+    184|     let closed = 0; driver.close = async () => { closed++; };
+    185|     const state = await runEvaluation({ ...options, fixture, modes: ['…
+    186|     expect(provider.starts).toBe(1); expect(closed).toBe(1);
+       |                             ^
+    187|     expect(state.stop).toBe('EVALUATION_CHECK_FAILED');
+    188|     const record = state.records['detroit-techno:fast:initial'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.runtime=failed with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.runtime=unavailable with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.sample=failed with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.sample=unavailable with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.audioHealth=failed with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse technical.audioHealth=unavailable with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse requestConstraints.tempo=failed with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse requestConstraints.tempo=unavailable with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse requestConstraints.duration=failed with accepted code and checks preserved
+ FAIL  tests/music-evaluation.test.ts > product policy stops at adverse requestConstraints.duration=unavailable with accepted code and checks preserved
+AssertionError: expected 95 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 95
+
+ ❯ tests/music-evaluation.test.ts:186:29
+    184|     let closed = 0; driver.close = async () => { closed++; };
+    185|     const state = await runEvaluation({ ...options, fixture, modes: ['…
+    186|     expect(provider.starts).toBe(1); expect(closed).toBe(1);
+       |                             ^
+    187|     expect(state.stop).toBe('EVALUATION_CHECK_FAILED');
+    188|     const record = state.records['detroit-techno:fast:initial'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 27 passed (41)
+   Start at  16:36:04
+   Duration  65.39s (tests 100%)
+
