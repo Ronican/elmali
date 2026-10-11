@@ -129,7 +129,9 @@ Kabul: kabul yalnız kaydeder; Uygula tıklama anındaki doğrulanmış snapshot
 
 Doğrulama: sınırdan önce/sonra tıklama, tempo değişimi, iki uygulama, Stop ve bozuk yeni kod. Gerçek seste geçiş/efekt kuyruğu davranışı kaydedilir.
 
-### [x] T08 — Yeniden açılış ve konuşma devamlılığı
+### [ ] T08 — Yeniden açılış ve konuşma devamlılığı
+
+Yeniden açıldı (R02): revision restore öncesi400ms içinde düzenlenen aday kodu candidate kuyruğu flush edilmeden kaybolabiliyor. `task_05e1ab53a176` anlamlı RED ile düzeltip entegrasyonda doğrulayacak; eski geçen test sayısı bu yeni bulguyu kapatmaz.
 
 Kanıt: root447 test/56 Chromium ve son studio18/18; gerçek SQLite reopen/crash, SSE replay, belirsiz autosave/restore receipt, iki sekme conflict ve sessiz reload. Kayıt hatasında RAM metni korunur; OS çökmesinde henüz kaydedilmemiş RAM kurtarılamaz.
 
@@ -199,7 +201,9 @@ Kabul: istek ilgili tarif ve tür kaynaklarını kullanır; sonraki edit korunma
 
 Doğrulama: tür karışımı, belirsiz istek, yalnız bass/tempo değişikliği ve kaynak bulunamaması. Geçersiz kod veya uydurma kaynak gerçek sonuç gibi gösterilmez.
 
-### [x] T12 — Kalıcı bilgi ve tercih hafızası
+### [ ] T12 — Kalıcı bilgi ve tercih hafızası
+
+Yeniden açıldı (R02): ilk açılışı başarısız discovery kaynağının sonraki başarılı açılış kanıtı mevcut source ID filtresi nedeniyle kalıcılaşmıyor. Aynı düzeltme dispatch'inde ayrı regression/commit; stale/quarantine koruması sürer.
 
 Kanıt: [T12](../docs/reports/T12-knowledge.md), root447/447; gerçek SQLite köken/terfi/karantina/version, proje kapsamlı karar tercihleri, kaynak injection ve startup’ta öğrenilen kaydı koruma. UI yeni kaynak metadata’sını manuel metni ezmeden yeniler. Model eğitimi yapılmaz.
 
