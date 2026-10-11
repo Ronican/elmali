@@ -41,3 +41,20 @@ it('binds CSRF to the HttpOnly Strict session, reuses bootstrap, and permits sam
     expect((await app.inject({ method: 'POST', url: '/api/projects', headers: { ...headers, cookie: `${cookie}; ${cookie}` } })).statusCode).toBe(401);
   } finally { await app.close(); }
 });
+
+it('exposes stable opaque owners only for requests authenticated by the existing guard', async () => {
+  const app = Fastify(); const { getSessionOwner } = registerLocalSession(app, { origin });
+  app.get('/api/owner', async request => ({ owner: getSessionOwner(request) }));
+  try {
+    const login = await app.inject({ url: '/api/session', headers: { host } });
+    const cookie = String(login.headers['set-cookie']).split(';')[0];
+    const first = await app.inject({ url: '/api/owner', headers: { host, cookie } });
+    const second = await app.inject({ url: '/api/owner', headers: { host, cookie } });
+    expect(first.statusCode).toBe(200); expect(second.json()).toEqual(first.json());
+    expect(first.json().owner).not.toBe(cookie.split('=')[1]);
+    expect(first.json().owner).not.toBe(login.json().csrfToken);
+    const other = await app.inject({ url: '/api/session', headers: { host } });
+    expect((await app.inject({ url: '/api/owner', headers: { host, cookie: String(other.headers['set-cookie']).split(';')[0] } })).json().owner).not.toBe(first.json().owner);
+    expect(() => getSessionOwner({} as Parameters<typeof getSessionOwner>[0])).toThrow('Yerel oturum gerekli.');
+  } finally { await app.close(); }
+});

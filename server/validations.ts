@@ -34,7 +34,7 @@ function parseChecks(value: unknown): ValidationChecks {
 interface Lease { owner: string; runtime: ValidationRuntime }
 interface Pending {
   owner: string; projectId: string; runId: string; validation: Validation; deadline: number;
-  signal?: AbortSignal; abort: () => void; timer?: ReturnType<typeof setTimeout>; resolve: (value: Validation) => void;
+  signal?: AbortSignal; abort: () => void; timer?: ReturnType<typeof setTimeout>; resolve: (value: Validation) => void; reject: (error: unknown) => void;
 }
 export function createValidationService({ store, engineVersion, sampleManifestVersion, now = () => Date.now() }: {
   store: Store; engineVersion: string; sampleManifestVersion: string; now?: () => number;
@@ -45,13 +45,16 @@ export function createValidationService({ store, engineVersion, sampleManifestVe
   const pending = new Map<string, Pending>();
   let closed = false;
   function open() { if (closed) throw new StoreError(503, 'AUDIO_UNAVAILABLE', 'BACKEND_CLOSED'); }
-  function release(job: Pending, result: Validation) {
-    pending.delete(job.validation.id); clearTimeout(job.timer); job.signal?.removeEventListener('abort', job.abort); job.resolve(structuredClone(result));
+  function detach(job: Pending) {
+    pending.delete(job.validation.id); clearTimeout(job.timer); job.signal?.removeEventListener('abort', job.abort);
   }
+  function release(job: Pending, result: Validation) { detach(job); job.resolve(structuredClone(result)); }
   function finish(job: Pending, status: CheckStatus, reason: string) {
     const result = { ...job.validation, checks: checks(status, reason) };
-    store.transaction(() => store.appendEvent({ type: 'validation.updated', projectId: job.projectId, runId: job.runId, data: result }));
-    release(job, result);
+    try {
+      store.transaction(() => store.appendEvent({ type: 'validation.updated', projectId: job.projectId, runId: job.runId, data: result }));
+      release(job, result);
+    } catch (error) { detach(job); job.reject(error); }
   }
   function prune() {
     for (const [id, lease] of leases) if (Date.parse(lease.runtime.expiresAt) <= now()) leases.delete(id);
@@ -126,15 +129,19 @@ export function createValidationService({ store, engineVersion, sampleManifestVe
     const assignment: ValidationRequest = { validationId: validation.id, assignedRuntimeId: lease!.runtime.runtimeId, runtimeEpoch: lease!.runtime.runtimeEpoch,
       code: input.code, codeHash: validation.codeHash, engineVersion, sampleManifestVersion, durationSeconds: input.durationSeconds };
     store.transaction(() => store.appendEvent({ type: 'validation.requested', projectId: input.projectId, runId: input.runId, data: assignment }));
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
       const job: Pending = { owner: lease!.owner, projectId: input.projectId, runId: input.runId, validation, deadline, signal: input.signal,
-        abort: () => finish(job, 'stale', 'REQUEST_ABORTED'), resolve };
+        abort: () => finish(job, 'stale', 'REQUEST_ABORTED'), resolve, reject };
       pending.set(validation.id, job); input.signal?.addEventListener('abort', job.abort, { once: true });
       const tick = () => {
-        prune(); if (!pending.has(validation.id)) return;
-        if (!activeRun(state.get(job.runId))) { finish(job, 'stale', 'RUN_TERMINAL'); return; }
-        if (now() >= deadline) { finish(job, 'unavailable', 'RESULT_TIMEOUT'); return; }
-        job.timer = setTimeout(tick, Math.min(100, deadline - now()));
+        try {
+          const current = leases.get(validation.assignedRuntimeId!);
+          if (!current || Date.parse(current.runtime.expiresAt) <= now()) { finish(job, 'unavailable', 'RUNTIME_EXPIRED'); return; }
+          if (current.runtime.runtimeEpoch !== validation.runtimeEpoch) { finish(job, 'stale', 'RUNTIME_EPOCH_CHANGED'); return; }
+          if (!activeRun(state.get(job.runId))) { finish(job, 'stale', 'RUN_TERMINAL'); return; }
+          if (now() >= deadline) { finish(job, 'unavailable', 'RESULT_TIMEOUT'); return; }
+          job.timer = setTimeout(tick, Math.min(100, deadline - now()));
+        } catch (error) { detach(job); job.reject(error); }
       };
       job.timer = setTimeout(tick, Math.min(100, deadline - now()));
     });

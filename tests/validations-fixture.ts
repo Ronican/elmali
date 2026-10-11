@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStore } from '../server/store.ts';
+import { registerEventRoutes } from '../server/events.ts';
 import { createRunState } from '../server/run-state.ts';
 import { registerLocalSession } from '../server/local-session.ts';
 import { createValidationService, registerValidationRoutes } from '../server/validations.ts';
@@ -31,6 +32,7 @@ export async function validationHttpFixture() {
   const fixture = validationFixture(); const app = Fastify();
   const session = registerLocalSession(app, { origin });
   registerValidationRoutes(app, { service: fixture.service, getSessionOwner: session.getSessionOwner });
+  registerEventRoutes(app, { store: fixture.store });
   const login = async () => {
     const bootstrap = await app.inject({ url: '/api/session', headers: { host } });
     return { host, origin, cookie: String(bootstrap.headers['set-cookie']).split(';')[0], 'x-csrf-token': bootstrap.json().csrfToken as string };
