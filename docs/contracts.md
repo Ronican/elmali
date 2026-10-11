@@ -39,7 +39,7 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `GET /api/projects/:id` | — | Draft, revision, pending proposal ve açık iş özeti. |
 | `PATCH /api/projects/:id` | mode, expectedSettingsVersion, commandId | Mod seçildiği anda kalıcı ayar yazısı; conflict 409. Mevcut run'ın modu değişmez. |
 | `PATCH /api/projects/:id/draft` | code, expectedVersion, commandId | Yeni version; eski yazı 409. |
-| `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. |
+| `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId, runtimeId? | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. Runtime varsa bu tarayıcıya doğrulama atanır. |
 | `POST /api/runs/:id/cancel` | commandId | İdempotent iptal talebi; terminal sonuç korunur. |
 | `POST /api/runs/:id/input` | requestId, response, commandId | Yalnız o run'ın hâlâ açık sorusu için geçerli. |
 | `PATCH /api/proposals/:id` | candidateCode, expectedProposalVersion, commandId | Aday version artar; kod kontrolü stale olur. |
@@ -47,6 +47,8 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `POST /api/projects/:id/restore` | revisionId, expectedDraftVersion, commandId | Geçmişi silmeden yeni çalışma sürümü. |
 | `GET /api/projects/:id/events` | Last-Event-ID veya after | SSE replay; yoksa proje snapshot'ıyla senkronizasyon. |
 | `POST /api/validations/:id/result` | commandId, assignedRuntimeId, runtimeEpoch, codeHash, engineVersion, sampleManifestVersion, checks | Yalnız beklenen aktif runtime ve atanmış validation işi için doğrulanmış parent köprüsünden kabul edilir; standart idempotency kuralı geçerli. |
+| `POST /api/runtimes` | commandId, runtimeEpoch, engineVersion, sampleManifestVersion | Yerel oturuma bağlı server UUID ve 45 saniyelik validation lease'i. Ses başlatmaz. |
+| `PATCH /api/runtimes/:id` | commandId, runtimeEpoch | Aynı oturum lease'i yeniler; epoch yalnız ilerler. Eski epoch işleri stale olur. |
 
 Tüm endpoint'ler proje aidiyetini ve şemayı kontrol eder. Bir kullanıcılı olması rastgele path/ID'yi kabul etme nedeni değildir. Diff hunks UI'da hesaplanabilir; sunucu istemciden gelen eski sürüm veya modeli otorite saymaz. `resolvedCode` kullanıcı tarafından düzenlenebilir olduğu için son kaydedilecek belgedir; kabul eylemi bağlamı ayrıca event'e yazılır. Kodun güvenli çalması bundan ayrı doğrulanır.
 
@@ -99,6 +101,8 @@ Ana UI ile runtime arasında dar MessageChannel: `prepare`, `validate`, `play`, 
 Her mesaj `requestId`, `runtimeEpoch` ve gerekiyorsa `codeHash` taşır. Eski/dispose edilmiş runtime'ın sonucu reddedilir. Runtime cookie/token almaz. Parent yalnız doğru porttan beklenen şemayı kabul eder; genel `window.message` trafiği güvenilir sayılmaz. Payload içinde HTML, shell komutu veya keyfi dosya yolu yürütülmez.
 
 Üretilen JavaScript güvenilir controller/validation otoritesiyle aynı yetki alanına konmaz. Eval tarafının sahte `validationResult`/`applied` mesajı doğru runtime ID'si taşısa da başarı sayılmaz; atanmış iş/hash/engine/sample/epoch ve güvenilir kontrol kanalı doğrulanır. G02 bu sınırı sahte sonuç saldırısıyla dener. Opaque audio tarafı uygulama API'sine doğrudan erişmez; gerekiyorsa parent doğrulanmış sonucu mevcut yerel oturum/CSRF ile iletir.
+
+Parent controller lease'i 15 saniyede bir yeniler; Stop/realm yenilenmesi sonrası güncel epoch'u bildirir. Generate bu lease'in runtimeId'sini taşır. `validation.requested` tam kod/hash, sürümler, epoch ve 30–90 saniyelik süreyi içerir; yalnız atanmış parent işi işler. Sonuç, controller.prepare çıktısından gelir; otomatik Play yapılmaz. Backend en fazla 5 saniye ve kalan run bütçesi kadar bekler. Tarayıcı yoksa `not_run`, yanıt yoksa `unavailable`; başarı uydurulmaz, aday metin korunabilir. Kimlik/sürüm/epoch uyuşmazlığı, başka oturum ve terminal run sonrası yeni sonuç reddedilir. Aynı commandId retry'si önceki sonucu döndürür. Lease'ler restart'ta geçersizdir; istek/sonuç event'leri SQLite'da kalır. Yeniden kayıt yeni UUID alır, geçmiş sonuç güncel çalma yetkisi vermez.
 
 Temel transport durumları: stopped, preparing, playing, queued, previewing, error. `scheduleApply` ancak hazır kod için; Stop herhangi bir durumdan stopped'a gider ve epoch/queue kontrolü eski applied olayını etkisiz kılar. Actual audio clock/cycle index esas alınır, browser `setTimeout` müzik clock'u yerine geçmez.
 

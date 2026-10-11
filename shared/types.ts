@@ -101,11 +101,32 @@ export interface ValidationChecks {
 }
 export interface Validation {
   id: string;
+  assignedRuntimeId?: string;
+  runtimeEpoch?: number;
   codeHash: string;
   engineVersion: string;
   sampleManifestVersion: string;
   checks: ValidationChecks;
   createdAt: string;
+}
+
+export interface ValidationRuntime {
+  runtimeId: string;
+  runtimeEpoch: number;
+  engineVersion: string;
+  sampleManifestVersion: string;
+  expiresAt: string;
+}
+
+export interface ValidationRequest {
+  validationId: string;
+  assignedRuntimeId: string;
+  runtimeEpoch: number;
+  codeHash: string;
+  code: string;
+  engineVersion: string;
+  sampleManifestVersion: string;
+  durationSeconds: number;
 }
 
 export interface ValidationResultCommand {
@@ -164,7 +185,7 @@ export interface EventData {
   'message.delta': { messageId: string; delta: string };
   'task.updated': { taskId: string; name: string; status: RunStatus; result?: string };
   'input.requested': InputRequest;
-  'validation.requested': { validationId: string; assignedRuntimeId: string; codeHash: string; code: string };
+  'validation.requested': ValidationRequest;
   'validation.updated': Validation;
   'proposal.ready': Proposal;
   'proposal.updated': Proposal;
