@@ -7,7 +7,8 @@ import { createStore } from './store.ts';
 import { registerProjectRoutes } from './projects.ts';
 import { registerLocalSession } from './local-session.ts';
 
-const host = '127.0.0.1:4313'; const origin = `http://${host}`;
+const port = Number(process.env.ELMALI_TEST_PORT ?? 4313);
+const host = `127.0.0.1:${port}`; const origin = `http://${host}`;
 const cleanups: (() => unknown | Promise<unknown>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 async function fixture() {
@@ -75,8 +76,8 @@ it('rejects malformed path/version, UTF8 oversize code, foreign origins, and mis
   expect((await app.inject({ url: '/api/projects/missing', headers })).statusCode).toBe(404);
   expect(store.getProject(project.id).draft.version).toBe(0);
 });
-it('serves a real isolated loopback HTTP listener on port 4313', async () => {
-  const { app } = await fixture(); await app.listen({ host: '127.0.0.1', port: 4313 });
+it('serves a real isolated loopback HTTP listener on the assigned test port', async () => {
+  const { app } = await fixture(); await app.listen({ host: '127.0.0.1', port });
   const response = await fetch(`${origin}/api/session`); const cookie = response.headers.get('set-cookie')!.split(';')[0]; const { csrfToken } = await response.json() as { csrfToken: string };
   const created = await fetch(`${origin}/api/projects`, { method: 'POST', headers: { origin, cookie, 'x-csrf-token': csrfToken, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'network', commandId: 'network' }) });
   expect(created.status).toBe(201); expect((await created.json() as { project: { name: string } }).project.name).toBe('network');
@@ -85,7 +86,7 @@ it('serves a real isolated loopback HTTP listener on port 4313', async () => {
 it('composes persistent project API in createApp and reopens its temp data after close', async () => {
   const { createApp } = await import('./app.ts');
   const dataDir = mkdtempSync(join(tmpdir(), 'elmali-integrated-')); cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }));
-  const options = { port: 4313, dataDir }; const app = await createApp(options); cleanups.push(() => app.close());
+  const options = { port, dataDir }; const app = await createApp(options); cleanups.push(() => app.close());
   const bootstrap = await app.inject({ url: '/api/session', headers: { host } });
   expect(bootstrap.statusCode).toBe(200);
   const headers = { host, origin, cookie: String(bootstrap.headers['set-cookie']).split(';')[0], 'x-csrf-token': bootstrap.json().csrfToken };

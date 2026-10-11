@@ -10,7 +10,7 @@ it('registers an authenticated runtime via the existing local-session guard', as
 });
 
 import type { AppEvent } from '../shared/types.ts';
-import { host, origin, result } from './validations-fixture.ts';
+import { host, origin, port, result } from './validations-fixture.ts';
 
 it('rejects cross-session renewal/results and requires existing Host/Origin/CSRF guards', async () => {
   const f = await validationHttpFixture();
@@ -71,10 +71,10 @@ it('rejects forged result schema, identity, project/run substitution and fake pr
   } finally { await f.close(); }
 });
 
-it('real port 4316 HTTP/SSE reconnect replays one assignment/result and command receipt', async () => {
+it('real HTTP/SSE reconnect on assigned test port replays one assignment/result and command receipt', async () => {
   const f = await validationHttpFixture();
   try {
-    await f.app.listen({ host: '127.0.0.1', port: 4316 });
+    await f.app.listen({ host: '127.0.0.1', port });
     const bootstrap = await fetch(`${origin}/api/session`);
     const cookie = bootstrap.headers.get('set-cookie')!.split(';')[0]; const csrf = (await bootstrap.json()).csrfToken;
     const headers = { cookie, origin, 'x-csrf-token': csrf, 'content-type': 'application/json' };
