@@ -119,7 +119,7 @@ async function prepare(data: Command) {
 function schedule(data: Command) {
   if (!active || !prepared || prepared.identity.codeHash !== data.codeHash) throw new Error('NOT_PREPARED');
   const ctx: AudioContext = getAudioContext();
-  if (audibleApply && ctx.currentTime < audibleApply.targetTime - 0.02) {
+  if (audibleApply && ctx.currentTime < audibleApply.targetTime) {
     const replacing = audibleApply;
     cancelled.add(replacing.data);
     for (const handle of handles) if (handle.owner === replacing.data) handle.stop(ctx.currentTime);
@@ -128,7 +128,7 @@ function schedule(data: Command) {
     activeCommand = data;
     originTime = replacing.targetTime - replacing.targetCycle * 240 / active.pattern.bpm;
     audibleApply = { ...replacing, data, prepared };
-    emit(active.pattern, replacing.targetTime, clock!.getPhase(), originTime);
+    emit(active.pattern, replacing.targetTime, clock!.getPhase(), originTime, 0);
     reply(data, 'transportState', { state: 'queued', targetCycle: replacing.targetCycle, targetTime: replacing.targetTime, supersededRequestId: replacing.data.requestId });
     return;
   }
@@ -246,7 +246,7 @@ async function play(data: Command) {
   reply(data, 'transportState', { state: data.type === 'preview' ? 'previewing' : 'playing' });
 }
 
-function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number) {
+function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number, minimumLead = 0.01) {
   const ctx: AudioContext = getAudioContext();
   const secondsPerCycle = 240 / pattern.bpm;
   const first = Math.max(0, Math.floor((begin - anchor) / (secondsPerCycle * pattern.loopCycles)));
@@ -255,7 +255,7 @@ function emit(pattern: PreparedPattern, begin: number, end: number, anchor: numb
     for (const event of pattern.events) {
       const cycle = event.begin + loop * pattern.loopCycles;
       const time = anchor + cycle * secondsPerCycle;
-      if (time < begin || time >= end || time < ctx.currentTime + 0.01) continue;
+      if (time < begin || time >= end || time < ctx.currentTime + minimumLead) continue;
       evidence.push({ cycle, time, bpm: pattern.bpm, sound: event.value.s });
       if (evidence.length > 128) evidence.shift();
       const owner = activeCommand;

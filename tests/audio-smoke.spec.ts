@@ -522,13 +522,26 @@ test('T14 preview in second tab cannot take ownership; Stop cancels pending prev
   await second.getByRole('button', { name: 'Stop', exact: true }).click();
 });
 
-test('T07 inside final20ms guard reports committed transition and defers latest Apply visibly', async ({ page }) => {
+for (const crossed of [false, true]) {
+test(`T07 ${crossed ? 'crossed audio boundary defers visibly' : 'inside final20ms replaces still-future candidate'}`, async ({ page }) => {
   await open(page);
   await prepare(page);
   const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
   await runtime.evaluate(() => {
     const resume = AudioContext.prototype.resume;
     AudioContext.prototype.resume = function () { Object.assign(window, { guardContext: this }); return resume.call(this); };
+    const starts = new WeakMap<OscillatorNode, number>();
+    const startedNodes: { startTime: number; type: string; audioTime: number }[] = [];
+    const cancelledNodes: { startTime: number; stopTime: number; audioTime: number }[] = [];
+    Object.assign(window, { cancelledNodes, startedNodes });
+    const start = OscillatorNode.prototype.start;
+    const stop = OscillatorNode.prototype.stop;
+    OscillatorNode.prototype.start = function (time = 0) { starts.set(this, time); startedNodes.push({ startTime: time, type: this.type, audioTime: this.context.currentTime }); return start.call(this, time); };
+    OscillatorNode.prototype.stop = function (time = 0) {
+      const startTime = starts.get(this) ?? 0;
+      if (time <= this.context.currentTime && this.context.currentTime < startTime) cancelledNodes.push({ startTime, stopTime: time, audioTime: this.context.currentTime });
+      return stop.call(this, time);
+    };
   });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await prepare(page, 'setcpm(32); s("sine*4").gain(0.25)');
@@ -544,24 +557,36 @@ test('T07 inside final20ms guard reports committed transition and defers latest 
       void controller.scheduleApply();
     });
   });
-  await runtime.evaluate(target => new Promise<void>(resolve => {
+  await runtime.evaluate(({ target, crossed }) => new Promise<void>(resolve => {
     const ctx = (window as unknown as { guardContext: AudioContext }).guardContext;
     const timer = setInterval(() => {
-      if (ctx.currentTime < target - 0.019) return;
+      if (ctx.currentTime < target + (crossed ? 0.001 : -0.019)) return;
       clearInterval(timer);
+      Object.assign(window, { guardRequestedAt: ctx.currentTime });
       parent.postMessage('apply-inside-guard', '*');
       resolve();
     }, 1);
-  }), original.targetTime);
-  await expect.poll(async () => (await readEvidence(page)).missed.length).toBe(1);
-  await expect.poll(async () => (await readEvidence(page)).applied.length, { timeout: 7000 }).toBe(2);
+  }), { target: original.targetTime, crossed });
+  await expect.poll(async () => (await readEvidence(page)).applied.length, { timeout: 7000 }).toBe(crossed ? 2 : 1);
+  await expect.poll(async () => (await readEvidence(page)).evidence.evidence.some(event => event.bpm === 144)).toBe(true);
   const observed = await readEvidence(page);
   expect(observed.applied[0].targetTime).toBe(original.targetTime);
-  expect(observed.applied[1].targetTime).toBeGreaterThan(original.targetTime);
-  const missed = observed.missed[0];
-  expect(missed.priorCommitted?.targetTime).toBe(original.targetTime);
-  expect(missed.requestedAt).toBeGreaterThanOrEqual(original.targetTime - 0.02);
-  expect(missed.requestedAt).toBeLessThan(original.targetTime);
-  console.log('T07 guard deferral', JSON.stringify({ original, missed, applied: observed.applied }));
+  const requestedAt = await runtime.evaluate(() => (window as unknown as { guardRequestedAt: number }).guardRequestedAt);
+  const cancelledNodes = await runtime.evaluate(() => (window as unknown as { cancelledNodes: { startTime: number; stopTime: number; audioTime: number }[] }).cancelledNodes);
+  const startedNodes = await runtime.evaluate(() => (window as unknown as { startedNodes: { startTime: number; type: string; audioTime: number }[] }).startedNodes);
+  if (crossed) {
+    expect(requestedAt).toBeGreaterThan(original.targetTime);
+    expect(observed.applied[1].targetTime).toBeGreaterThan(requestedAt);
+    expect(observed.queued[1].targetTime).toBe(observed.applied[1].targetTime);
+  } else {
+    expect(observed.missed).toEqual([]);
+    expect(observed.evidence.evidence.filter(event => event.time >= original.targetTime).every(event => event.bpm === 144)).toBe(true);
+    expect(requestedAt).toBeGreaterThanOrEqual(original.targetTime - 0.02);
+    expect(cancelledNodes.some(node => node.startTime === original.targetTime && node.stopTime < node.startTime)).toBe(true);
+    expect(startedNodes.some(node => node.type === 'triangle' && node.startTime === original.targetTime && node.audioTime < node.startTime)).toBe(true);
+  }
+  console.log('T07 clock-qualified replacement', JSON.stringify({ crossed, original, requestedAt, cancelledNodes, startedNodes, applied: observed.applied }));
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });
+}
+
