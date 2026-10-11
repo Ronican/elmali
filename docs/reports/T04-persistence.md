@@ -106,3 +106,7 @@ Built-in SQLite is experimental in pinned Node 22.23.1; tests emit that runtime 
 `npm run check:lifecycle` was not run here because existing coordinator-owned script hardcodes port 4310; assigned worker port is 4313. Equivalent wrapper SIGTERM/failure cleanup and full network/E2E on 4313 passed; coordinator can run lifecycle in its reserved integration port.
 
 References checked before unfamiliar API use: [Node 22.23.1 SQLite API](https://nodejs.org/download/release/v22.23.1/docs/api/sqlite.html) and [Fastify hooks](https://fastify.dev/docs/latest/Reference/Hooks/). Public API facts were additionally checked against installed @types/node and executing real SQLite/HTTP fixtures.
+
+## Coordinator integration confirmation
+
+Orca message `msg_c42a4244b966` independently confirmed source integration as `cf0eda8` / `403b654` / `626b778` / `136079a`. Coordinator default parallel `npm test` passed 45/45, typecheck/lint/build passed, isolated Chromium passed 1/1. Coordinator reviewed transaction/session/route boundaries and requested no additional fix. Report source commit is `8fb1640`; this final documentation update records that confirmation. Integration-file ownership returns to coordinator on settlement.
