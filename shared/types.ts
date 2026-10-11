@@ -73,6 +73,7 @@ export interface Run {
   finishReason?: string;
   providerIds: ProviderIds;
   deadline: string;
+  inputRequest?: InputRequest;
   usage?: { inputTokens: number; outputTokens: number };
 }
 
@@ -151,6 +152,7 @@ export interface InputRequest {
   kind: 'permission' | 'question';
   prompt: string;
   options?: string[];
+  questions?: { id: string; question: string; options: string[] }[];
 }
 
 export interface EventData {
