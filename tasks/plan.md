@@ -1,6 +1,6 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: TDD plan review bulguları kapandı, T01 entegre/doğrulandı; T02/T03/T04 paralel Orca dalgası çalışıyor. Tarih: 11 Ekim 2026.
+Durum: TDD plan review bulguları kapandı, T01/T04 entegre/doğrulandı; T02/T03 deneyleri, T10 katalog ve T06.1/T08.1 UI temeli ayrı Orca child'larda çalışıyor. Tarih: 11 Ekim 2026.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 
@@ -60,6 +60,8 @@ Kritik sıra: T01 temel/sözleşme → paralel T02 (G01), T03 (G02) ve T04 → T
 
 Gerekçe: gerçek SQLite kalıcılığı Codex hesabına, recovery ise ölçü scheduler'ına bağlı değildir. T04'ün T02 bağımlılığı T01 HTTP/test temeline indirildi; T08'in T07 bağımlılığı yalnız sesli kabul senaryosuna ayrıldı. G04 belirsizliği son faza bırakılmaz. Ürün gereksinimleri ve görev ID'leri korunur.
 
+Uygulama sırasındaki ayrım: T06.1 editör/proje ve T08.1 autosave temeli T04'ten sonra başlar; chat/diff/transport bağlantısı T05/G02 hazır olana kadar tamamlanmış sayılmaz. Bu bağımsız, Codex/audio çağrısı yapmayan UI lane'i geçici dördüncü worker'ı gerekçelendirir. T05/T06 kararlarının ve T08 run recovery'nin backend dilimi birlikte aynı worker'dadır; transaction sınırı iki worktree'ye bölünmez.
+
 Bağımsız R00 incelemesiyle ek düzeltmeler: T14.1'in zorunlu validation kimliği/invalidation çekirdeği T03'e ve T06 öncesine alındı; audio-health ölçümü T14.2'de kalır. Tek sekme ses kilidi ilk Play'de T03.2'de kurulur. T06.2 kendi kısmi kabulünde kalan önerinin bazını atomik ilerletir; manuel edit stale kalır. Proje modunun üretimden bağımsız kalıcı yazma endpoint'i ve G02 sahte kontrol sonucu saldırısı contracts'a eklendi. Bunlar kapsam artışı değil mevcut PRJ/AUD güvence boşluklarının kapatılmasıdır.
 
 İlk üç görevde mimari varsayım başarısızsa ilgili sınır düzeltilir; teknik engelin üstüne özellik eklenmez. Çalışan her faz sonunda sonuç ve doğrulama kanıtı kullanıcıya gösterilir. Olağan yerel geliştirme için her görevde yeniden izin istenmez; kapsamı değiştiren karar ayrıca konuşulur.
@@ -74,7 +76,7 @@ Uygulanacak kısa sözleşme: [testing-strategy.md](../docs/testing-strategy.md)
 4. Müzikal değerlendirme: kaynaklı brief'e uygunluk ve kullanıcı dinlemesi; salt kod yorumunu işitsel değerlendirme diye sunmama.
 5. Mod ölçümleri: aynı isteklerde ilk geçerli öneriye kadar süre, hata/onarım, kullanılan kaynaklar ve kabul tercihleri; soğuk/sıcak başlangıç ayrımı.
 
-T01 sırasında test komutları tanımlanır: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`; tarayıcı paketi eklendiğinde `npm run test:e2e`. Bunlar şu an mevcut veya çalıştırılmış komutlar değildir. Her görevin anlamlı hedef testi çalıştırılır; tip/lint/build ilgili kontrol noktalarında topluca doğrulanır. Deterministik testler sürekli gerçek model çağrısı yapmaz; abonelik entegrasyonu ayrıca sınırlı gerçek smoke deneyiyle ölçülür.
+T01 ile gerçek test komutları tanımlandı ve çalıştırıldı: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e`. Güncel sayılar ve sonuçlar todo/raporlardadır. Her görevin anlamlı hedef testi çalıştırılır; tip/lint/build ilgili kontrol noktalarında topluca doğrulanır. Deterministik testler sürekli gerçek model çağrısı yapmaz; abonelik entegrasyonu ayrıca sınırlı gerçek smoke deneyiyle ölçülür.
 
 ## Başlıca belirsizlikler
 
@@ -112,4 +114,4 @@ T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturum
 
 Kullanıcı davranışları ve durum/API sözleşmeleri şimdi yazılıdır. Strudel izolasyon tekniği, kurulu Codex'in etkin araç ayarları, ölçü geçişi ve alt görev yönetiminin gerçek mekanizması deney kapılarıdır. Bu dört teknik ayrıntıya kanıt olmadan kesin paket/API adı atamak planı daha güvenilir yapmaz; deneyin çıktısı ve kabul şartı şimdiden tanımlanmıştır.
 
-Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Aktif hazır dalga T02/T03/T04; ilk tamamlanmış ürün kontrol noktası T06.
+Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Güncel task/dispatch ve sahiplik docs/orchestration.md'dedir; ilk tam ürün akışı T06 entegrasyonunda doğrulanır.
