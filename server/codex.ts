@@ -16,6 +16,7 @@ export function createCodexProvider(options: CodexOptions) {
   let connected = false;
   let connecting: Promise<{ status: ProviderStatus; models: CodexModel[] }> | undefined;
   let models: CodexModel[] = [];
+  let configuredModel: string | undefined;
   const ownedThreads = new Set<string>();
   const threadModels = new Map<string, string>();
   const listeners = new Set<(event: CodexEvent) => void>();
@@ -102,6 +103,8 @@ export function createCodexProvider(options: CodexOptions) {
         cursor = result.nextCursor;
       }
       if (!models.length) throw new Error('No Codex models available');
+      if (config.model != null && typeof config.model !== 'string') throw new Error('Invalid configured model');
+      configuredModel = typeof config.model === 'string' ? config.model : undefined;
       connected = true;
       return { status: { connected: true, authMethod, features: ['stream', 'resume', 'isolated-threads'] }, models };
     } catch (error) { await retire(); throw error; }
@@ -111,8 +114,9 @@ export function createCodexProvider(options: CodexOptions) {
     return connecting;
   }
   function threadConfig(model?: string) {
-    const selected = model ? models.find((entry) => entry.model === model) : models.find((entry) => entry.isDefault) ?? models[0];
-    if (!selected) throw new Error('Model unavailable in catalog');
+    const requested = model ?? configuredModel;
+    const selected = requested === undefined ? models.find((entry) => entry.isDefault) ?? models[0] : models.find((entry) => entry.model === requested);
+    if (!selected) throw new Error(model === undefined && configuredModel !== undefined ? 'Configured model unavailable in catalog' : 'Model unavailable in catalog');
     return { model: selected.model, modelProvider: 'openai', cwd: options.workspaceDir,
       runtimeWorkspaceRoots: [options.workspaceDir], approvalPolicy: 'on-request', approvalsReviewer: 'user', sandbox: 'read-only',
       baseInstructions: 'Return music suggestions as text. Application owns all project changes.',

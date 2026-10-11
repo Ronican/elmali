@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline';
-import { appendFileSync, existsSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 
@@ -21,16 +21,19 @@ const config = {model_provider:overrides.model_provider,sandbox_mode:overrides.s
   features:Object.fromEntries(Object.entries(overrides).filter(([key])=>key.startsWith('features.')).map(([key,value])=>[key.slice(9),value])),
   mcp_servers:{fixture:{enabled:overrides['mcp_servers.fixture.enabled']??true,command:'never-executed'}}};
 if(existsSync(join(process.cwd(),'unsafe'))) config.features.hooks=true;
+if(existsSync(join(process.cwd(),'model-settings.json'))) Object.assign(config,JSON.parse(readFileSync(join(process.cwd(),'model-settings.json'),'utf8')));
 let threadNumber=0;
 const send=message=>process.stdout.write(JSON.stringify(message)+'\n');
 createInterface({input:process.stdin}).on('line',line=>{
   const {id,method,params}=JSON.parse(line);
   if(!method || id===undefined)return;
   appendFileSync(join(process.cwd(),'rpc-methods'),method+'\n');
+  appendFileSync(join(process.cwd(),'rpc-requests'),JSON.stringify({method,params})+'\n');
   if(method==='initialize')send({id,result:{userAgent:'codex/0.162.1',codexHome:'<fixture>',platformFamily:'unix',platformOs:'macos'}});
   else if(method==='config/read')send({id,result:{config,origins:{},layers:null}});
   else if(method==='account/read')send({id,result:{account:existsSync(join(process.cwd(),'api-key'))?{type:'apiKey'}:{type:'chatgpt',email:'private@example.invalid',planType:'plus'},requiresOpenaiAuth:true}});
-  else if(method==='model/list')send({id,result:{data:[{id:'fixture-model',model:'fixture-model',displayName:'Fixture model',isDefault:true,hidden:false,supportedReasoningEfforts:[{reasoningEffort:'low'}]}],nextCursor:null}});
+  else if(method==='model/list')send({id,result:{data:[{id:'fixture-model',model:'fixture-model',displayName:'Fixture model',isDefault:true,hidden:false,supportedReasoningEfforts:[{reasoningEffort:'low'}]},
+    {id:'configured-model',model:'configured-model',displayName:'Configured model',isDefault:false,hidden:false,supportedReasoningEfforts:[{reasoningEffort:'low'},{reasoningEffort:'xhigh'}]}],nextCursor:null}});
   else if(method==='thread/start'||method==='thread/resume'){
     const threadId=method==='thread/start'?'thread-'+(++threadNumber):params.threadId;
     send({id,result:{thread:{id:threadId}}});

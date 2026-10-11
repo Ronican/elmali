@@ -6,9 +6,10 @@ import { createCodexProvider } from '../server/codex.ts';
 
 const providers: ReturnType<typeof createCodexProvider>[] = [];
 afterEach(async () => { for (const provider of providers.splice(0)) await provider.close(); });
-async function fixture(marker?: string) {
+async function fixture(marker?: string, configuredModel?: unknown) {
   const workspaceDir = await mkdtemp(join(tmpdir(), 'elmali-codex-test-'));
   if (marker) await writeFile(join(workspaceDir, marker), '');
+  if (configuredModel !== undefined) await writeFile(join(workspaceDir,'model-settings.json'),JSON.stringify({model:configuredModel,model_reasoning_effort:'xhigh'}));
   const codexCommand = resolve('tests/fixtures/codex/fake-codex.mjs');
   await chmod(codexCommand,0o755);
   const provider = createCodexProvider({ workspaceDir,codexCommand,requestTimeoutMs:1000 });
@@ -67,4 +68,51 @@ it('concurrent connect consumers share one initialization/account discovery', as
   expect(results.every((result)=>result.status==='fulfilled')).toBe(true);
   const methods=await readFile(join(workspaceDir,'rpc-methods'),'utf8');
   expect(methods.split('\n').filter((method)=>method==='account/read')).toHaveLength(1);
+});
+
+it('start, resume and implicit turns honor configured model instead of catalog default without overriding effort', async () => {
+  const {provider,workspaceDir}=await fixture(undefined,'configured-model');
+  await provider.connect();
+  const threadId=await provider.startThread();
+  await provider.startTurn({threadId,input:'hold'});
+  await provider.close(); await provider.connect();
+  await provider.resumeThread(threadId);
+  await provider.startTurn({threadId,input:'hold'});
+  const requests=(await readFile(join(workspaceDir,'rpc-requests'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
+  const work=requests.filter(request=>['thread/start','thread/resume','turn/start'].includes(request.method));
+  expect(work.map(request=>request.params.model)).toEqual(Array(4).fill('configured-model'));
+  for(const request of work){expect(request.params).not.toHaveProperty('effort');expect(request.params).not.toHaveProperty('reasoningEffort');}
+});
+
+it('absent configured model uses catalog default for threads and implicit turns', async () => {
+  const {provider,workspaceDir}=await fixture();
+  await provider.connect();const threadId=await provider.startThread();await provider.startTurn({threadId,input:'hold'});
+  const requests=(await readFile(join(workspaceDir,'rpc-requests'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
+  expect(requests.filter(request=>['thread/start','turn/start'].includes(request.method)).map(request=>request.params.model)).toEqual(['fixture-model','fixture-model']);
+});
+
+it('unavailable configured model rejects default start and resume instead of silently falling back', async () => {
+  const {provider,workspaceDir}=await fixture(undefined,'unavailable-configured-model');await provider.connect();
+  await expect(provider.startThread()).rejects.toThrow('Configured model unavailable');
+  await expect(provider.resumeThread('persisted-owned-thread')).rejects.toThrow('Configured model unavailable');
+  const methods=await readFile(join(workspaceDir,'rpc-methods'),'utf8');
+  expect(methods).not.toContain('thread/start');expect(methods).not.toContain('thread/resume');expect(methods).not.toContain('turn/start');
+});
+
+it.each([123, {}, []])('rejects malformed configured model %j before any thread or turn', async configuredModel => {
+  const {provider,workspaceDir}=await fixture(undefined,configuredModel);
+  await expect(provider.connect()).rejects.toThrow('Invalid configured model');
+  const methods=await readFile(join(workspaceDir,'rpc-methods'),'utf8');
+  expect(methods).not.toContain('thread/start');expect(methods).not.toContain('thread/resume');expect(methods).not.toContain('turn/start');
+});
+
+it('explicit caller choices remain validated when a different configured model exists', async () => {
+  const {provider,workspaceDir}=await fixture(undefined,'configured-model');await provider.connect();
+  await expect(provider.startThread('not-in-catalog')).rejects.toThrow('Model unavailable');
+  const threadId=await provider.startThread('fixture-model');
+  expect(()=>provider.startTurn({threadId,input:'hold',model:'not-in-catalog'})).toThrow('Model unavailable');
+  expect(()=>provider.startTurn({threadId,input:'hold',effort:'xhigh'})).toThrow('Reasoning effort unavailable');
+  await provider.startTurn({threadId,input:'hold'});
+  const requests=(await readFile(join(workspaceDir,'rpc-requests'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
+  expect(requests.filter(request=>['thread/start','turn/start'].includes(request.method)).map(request=>request.params.model)).toEqual(['fixture-model','fixture-model']);
 });
