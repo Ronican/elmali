@@ -20,7 +20,8 @@ export function readArtifacts(databasePath, projectId, runId) {
 
 // Local disposable session only; never reads user auth files or an existing browser profile.
 export async function createHttpDriver({ origin, databasePath, kind, request, inspect, close }) {
-  if (origin !== 'http://127.0.0.1:4318' || !['fixture', 'product'].includes(kind)) throw new Error('ISOLATED_DRIVER_REQUIRED');
+  const port = kind === 'fixture' ? Number(process.env.ELMALI_TEST_PORT ?? 4318) : 4318;
+  if ((origin !== 'http://127.0.0.1:4318' && origin !== `http://127.0.0.1:${port}`) || !['fixture', 'product'].includes(kind)) throw new Error('ISOLATED_DRIVER_REQUIRED');
   if (kind === 'product' && (process.env.ELMALI_CODEX_EVAL !== '1' || process.env.ELMALI_AUDIO_EVAL !== '1')) throw new Error('EXCLUSIVE_CODEX_AUDIO_GATE_REQUIRED');
   let cookie;
   const send = request ?? (async (path, options) => {
@@ -221,7 +222,7 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
         record.timing = timing(record);
         if (record.run.status !== 'completed') {
           record.status = record.run.status; record.reason = record.run.finishReason;
-          if (blockers.has(record.reason)) state.stop = record.reason;
+          if (driver.kind === 'product' || blockers.has(record.reason)) state.stop = record.reason ?? 'EVALUATION_RUN_FAILED';
           await save(path, state); continue;
         }
         record.proposal ??= snapshot.proposals.find(proposal => proposal.runId === record.runId);
@@ -245,7 +246,10 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
           if (record.validation.codeHash !== record.codeHash || record.validation.engineVersion !== fixture.inventory.engineVersion || record.validation.sampleManifestVersion !== fixture.inventory.sampleManifestVersion) throw new Error('VALIDATION_IDENTITY_MISMATCH');
           record.engineVersion = record.validation.engineVersion; record.sampleManifestVersion = record.validation.sampleManifestVersion;
         }
-        record.status = 'completed'; await save(path, state);
+        record.status = 'completed';
+        if (driver.kind === 'product' && (Object.keys(notRun()).some(key => record.validation?.checks?.[key]?.status !== 'passed') ||
+          ['tempo', 'duration'].some(key => record.validation?.requestChecks?.[key]?.status !== 'passed'))) state.stop = 'EVALUATION_CHECK_FAILED';
+        await save(path, state);
       } catch (error) {
         record.status = 'failed';
         record.reason = requestSignal.aborted ? signal?.aborted ? 'USER_STOP' : bounded.aborted ? 'EVALUATION_WALL_LIMIT' : 'REQUEST_WALL_LIMIT' : reasonFor(error);
@@ -262,7 +266,7 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
           } catch (cleanupError) { record.cleanup = { status: 'unconfirmed', reason: reasonFor(cleanupError) }; state.stop = 'CLEANUP_UNCONFIRMED'; }
         }
         if (record.startedAt) record.timing = timing(record);
-        if (blockers.has(record.reason)) state.stop = record.reason;
+        if (driver.kind === 'product' || blockers.has(record.reason)) state.stop ??= record.reason;
         await save(path, state);
       }
     }

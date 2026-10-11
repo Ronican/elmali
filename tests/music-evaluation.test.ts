@@ -9,8 +9,9 @@ import { FixtureProvider } from './runs-fixture.ts';
 import { runEvaluation, createHttpDriver, createProductDriver, createFixtureBrowserDriver, summarize, summaryExitCode, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/music-requests.json', import.meta.url), 'utf8'));
+const port = Number(process.env.ELMALI_TEST_PORT ?? 4318);
 const cleanups: (() => Promise<void>)[] = [];
-afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
+afterEach(async () => { try { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); } finally { vi.unstubAllEnvs(); } });
 
 test('browser production driver requires both exclusive grants and fixture preflight requires a provider', async () => {
   try {
@@ -43,10 +44,10 @@ async function setup(behavior: 'success' | 'failed' | 'pending' = 'success') {
     }, 5);
     return ids;
   };
-  const app = await createApp({ port: 4318, dataDir: join(directory, 'data'), provider });
-  await app.listen({ host: '127.0.0.1', port: 4318 });
+  const app = await createApp({ port, dataDir: join(directory, 'data'), provider });
+  await app.listen({ host: '127.0.0.1', port });
   cleanups.push(() => app.close());
-  const driver = await createHttpDriver({ origin: 'http://127.0.0.1:4318', databasePath: join(directory, 'data/elmali.sqlite'), kind: 'fixture' });
+  const driver = await createHttpDriver({ origin: `http://127.0.0.1:${port}`, databasePath: join(directory, 'data/elmali.sqlite'), kind: 'fixture' });
   const options = { fixture: { ...fixture, cases: fixture.cases.slice(0, 1) }, directory, driver, modes: ['fast'], pollMs: 5, wallMs: 5000, requestMs: 1000 };
   return { options, driver, provider, directory };
 }
@@ -128,6 +129,95 @@ const requiredChecks = [
   ['technical', 'syntax'], ['technical', 'runtime'], ['technical', 'sample'], ['technical', 'audioHealth'],
   ['requestConstraints', 'tempo'], ['requestConstraints', 'duration'],
 ];
+
+// Synthetic product-policy inputs over FixtureProvider; never real browser/audio evidence.
+function productPolicy(driver: { kind: string; inspect: (input: { record: { accepted: { codeHash: string } } }) => Promise<unknown> }) {
+  vi.stubEnv('ELMALI_CODEX_EVAL', '1'); vi.stubEnv('ELMALI_AUDIO_EVAL', '1');
+  driver.kind = 'product';
+  driver.inspect = async ({ record }) => ({ source: 'chromium_ui', codeHash: record.accepted.codeHash,
+    ...fixture.inventory,
+    checks: Object.fromEntries(['syntax', 'runtime', 'sample', 'audioHealth'].map(key => [key, { status: 'passed' }])),
+    requestChecks: { tempo: { status: 'passed' }, duration: { status: 'passed' }, preserveLayers: { status: 'not_run' } },
+  });
+}
+
+test.each(['failed', 'cancelled'] as const)('product policy stops at first %s run, preserves evidence and never retries it', async status => {
+  const { options, driver, provider, directory } = await setup('pending');
+  productPolicy(driver);
+  const start = provider.startTurn.bind(provider);
+  provider.startTurn = async input => {
+    const ids = await start(input);
+    setTimeout(() => provider.emit({ type: 'finished', status, text: '', reason: 'BUDGET_EXCEEDED' }, ids.threadId, ids.turnId), 5);
+    return ids;
+  };
+  let closed = 0; driver.close = async () => { closed++; };
+  const state = await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'] });
+  expect(provider.starts).toBe(1);
+  expect(closed).toBe(1);
+  expect(state.stop).toBe('BUDGET_EXCEEDED');
+  const failed = state.records['detroit-techno:fast:initial'];
+  expect(failed.status).toBe(status);
+  expect(failed.attempts).toHaveLength(1);
+  expect(failed.artifacts.events.some((event: { type: string }) => event.type === 'run.finished')).toBe(true);
+  const persisted = JSON.parse(await readFile(join(directory, 'checkpoint.json'), 'utf8'));
+  expect(persisted.records['detroit-techno:fast:initial']).toEqual(failed);
+  const summary = JSON.parse(await readFile(join(directory, 'summary.json'), 'utf8'));
+  expect(summary.requestedPhases).toBe(40); expect(summary.remaining).toHaveLength(39);
+  await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'] });
+  expect(provider.starts).toBe(1);
+  await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'], resumeAfterStop: true });
+  expect(provider.starts).toBe(2);
+  const resumed = JSON.parse(await readFile(join(directory, 'checkpoint.json'), 'utf8'));
+  expect(resumed.records['detroit-techno:fast:initial']).toEqual(failed);
+  expect(resumed.stopHistory).toMatchObject([{ reason: 'BUDGET_EXCEEDED' }]);
+});
+
+test.each(requiredChecks.flatMap(([group, key]) => ['failed', 'unavailable', 'not_run', 'waiting_audio', 'stale', 'missing'].map(status => [group, key, status])))(
+  'product policy stops at adverse %s.%s=%s with accepted code and checks preserved', async (group, key, status) => {
+    const { options, driver, provider, directory } = await setup();
+    productPolicy(driver);
+    const inspect = driver.inspect;
+    driver.inspect = async (input: unknown) => {
+      const validation = await inspect(input);
+      if (status === 'missing') delete validation[group === 'technical' ? 'checks' : 'requestChecks'][key];
+      else validation[group === 'technical' ? 'checks' : 'requestChecks'][key].status = status;
+      return validation;
+    };
+    let closed = 0; driver.close = async () => { closed++; };
+    const state = await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'] });
+    expect(provider.starts).toBe(1); expect(closed).toBe(1);
+    expect(state.stop).toBe('EVALUATION_CHECK_FAILED');
+    const record = state.records['detroit-techno:fast:initial'];
+    expect(record.status).toBe('completed'); expect(record.accepted.code).toBe(record.proposal.candidateCode);
+    expect(record.validation[group === 'technical' ? 'checks' : 'requestChecks'][key]?.status).toBe(status === 'missing' ? undefined : status);
+    const persisted = JSON.parse(await readFile(join(directory, 'checkpoint.json'), 'utf8'));
+    expect(persisted.records['detroit-techno:fast:initial']).toEqual(record);
+    expect(JSON.parse(await readFile(join(directory, 'summary.json'), 'utf8')).remaining).toHaveLength(39);
+    await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'] });
+    expect(provider.starts).toBe(1);
+  });
+
+test('product inspection error stops with accepted code and closes resources before later generation', async () => {
+  const { options, driver, provider } = await setup();
+  productPolicy(driver);
+  driver.inspect = async () => { throw new Error('HARNESS_ERROR'); };
+  let closed = 0; driver.close = async () => { closed++; };
+  const state = await runEvaluation(options);
+  expect(state.stop).toBe('HARNESS_ERROR'); expect(provider.starts).toBe(1); expect(closed).toBe(1);
+  const record = state.records['detroit-techno:fast:initial'];
+  expect(record.status).toBe('failed'); expect(record.accepted.code).toBe(record.proposal.candidateCode);
+  expect(record.attempts).toHaveLength(1);
+});
+
+test('product policy allows pending preservation/listening and completed resume without duplicate calls', async () => {
+  const { options, driver, provider } = await setup();
+  productPolicy(driver);
+  const state = await runEvaluation(options);
+  expect(provider.starts).toBe(2); expect(state.stop).toBeUndefined();
+  expect(summarize(state, options.fixture).listening).toBe('pending_human_listening');
+  await runEvaluation(options);
+  expect(provider.starts).toBe(2);
+});
 
 test.each(requiredChecks)('completion gate requires every phase of %s.%s to pass', (group, key) => {
   for (const status of ['not_run', 'waiting_audio', 'failed', 'stale', 'unavailable']) {
