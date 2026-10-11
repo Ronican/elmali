@@ -3,7 +3,8 @@ import { lstatSync, mkdirSync, realpathSync, existsSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run } from '../shared/types.ts';
-import { sql, version as schemaVersion } from './migrations/001.ts';
+import { sql as initialSql, version as initialVersion } from './migrations/001.ts';
+import { sql as knowledgeSql, version as schemaVersion } from './migrations/002.ts';
 
 export class StoreError extends Error {
   readonly code: ApiError['error']['code'];
@@ -50,7 +51,7 @@ export async function restoreBackup({ backupPath, dataDir }: { backupPath: strin
   const source = new DatabaseSync(sourcePath, { readOnly: true });
   try {
     if (source.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
-        source.prepare('PRAGMA user_version').get()?.user_version !== schemaVersion) {
+        ![initialVersion, schemaVersion].includes(Number(source.prepare('PRAGMA user_version').get()?.user_version))) {
       throw new StoreError(400, 'VALIDATION_FAILED', 'Yedek şeması veya bütünlüğü geçersiz.');
     }
     const target = freshDirectory(dataDir, dirname(sourcePath));
@@ -83,12 +84,21 @@ export function createStore({ dataDir }: { dataDir: string }) {
     } finally { depth--; }
   }
   try {
+    const originalVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version);
+    if (originalVersion === initialVersion) {
+      // VACUUM INTO includes committed WAL pages in a consistent SQLite snapshot.
+      db.prepare('VACUUM INTO ?').run(join(root, `pre-migration-v1-${randomUUID()}.sqlite`));
+    }
     transaction(() => {
       const current = Number(db.prepare('PRAGMA user_version').get()?.user_version);
       if (current > schemaVersion) throw new StoreError(400, 'VALIDATION_FAILED', 'DB şeması uygulamadan yeni.');
       if (current === 0) {
         if (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get()) throw new StoreError(400, 'VALIDATION_FAILED', 'Sürümsüz mevcut DB değiştirilmedi.');
-        db.exec(sql);
+        db.exec(initialSql);
+        db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(initialVersion, new Date().toISOString());
+      }
+      if (current < schemaVersion) {
+        db.exec(knowledgeSql);
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(schemaVersion, new Date().toISOString());
         db.exec(`PRAGMA user_version = ${schemaVersion}`);
       }

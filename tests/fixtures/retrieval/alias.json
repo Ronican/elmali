@@ -1,0 +1,6 @@
+{
+  "version": "fixture-v1",
+  "sources": [{"id":"fixture-acid","title":"Synthetic isolated source","url":"https://example.invalid/acid","publisher":"test fixture","author":"fixture","origin":"editorial","publishedAt":null,"accessedAt":"2026-10-11","license":"test-only-original","evidence":"Synthetic alias fixture, no musical provenance claim.","status":"sourced"}],
+  "cards": [{"id":"acid-house","title":"Acid House","family":"house","genreId":"acid-house","aliases":{"tr":["asit house","asitli ev müziği"],"en":["acid house"]},"tags":["303","resonance"],"sourceIds":["fixture-acid"],"reviewedAt":"2026-10-11","status":"sourced","origin":"synthetic-test-fixture","license":"test-only-original","attributes":{"rhythm":"four kicks","groove":"loop","bass":"303","timbre":"resonance","harmony":"short motif","arrangement":"filter variation"},"distinctions":[{"genreId":"deep-house","detail":"Filter movement rather than chord progression."}],"coverage":{"knowledge":"sourced","recipe":"pending","listening":"pending"}}],
+  "recipes": []
+}
