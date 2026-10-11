@@ -18,3 +18,7 @@ Coordinator approved `/` and labels from UI commit `457ebd59e639bc53b2c9aad5f09a
 Fixture commit `7f5fdc9`. `npm ci --ignore-scripts` installed missing local tools; no package/lock diff. Missing Vitest was environment setup, not RED.
 
 `npm test -- tests/music-evaluation.test.ts` at 15:39:35: RED 1/1, callable runner stub returned zero completed checkpoints rather than initial/edit pair. Explicit `FixtureProvider`, real product routes on 4318 and actual temporary SQLite were already running. At 15:40:47: GREEN 1/1. Completed resume performs no second generation; edit Run.inputSnapshot exactly matches initial accepted code/hash/version; decisions advance draft; persisted run.finished event is read from SQLite. No runtime/audio pass claimed from fixture responses.
+
+## Failure/cancellation/summary slice
+
+Checkpoint implementation commit `a9fdbb9`. `npm test -- tests/music-evaluation.test.ts` at 15:41:53: RED 3/4; pending deadline left provider cancellation empty, RATE_LIMITED started a second mode, summary lacked completion/check separation. At 15:42:59: GREEN 4/4. Runner now persists failures, reads only its own committed command receipt after an ambiguous response, cancels the owned active run before cleanup, stops on connection/auth/rate blockers, and writes remaining request keys. Partial assistant output and SQLite events survive failure. Resume never retries terminal failures. Summary separates generation completion, technical statuses, observed latency, genre coverage and pending human listening.

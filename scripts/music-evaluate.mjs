@@ -20,7 +20,8 @@ export async function createHttpDriver({ origin, databasePath, kind, request, in
   if (origin !== 'http://127.0.0.1:4318' || !['fixture', 'product'].includes(kind)) throw new Error('ISOLATED_DRIVER_REQUIRED');
   let cookie;
   const send = request ?? (async (path, options) => {
-    const response = await fetch(origin + path, { ...options, headers: { ...options.headers, ...(cookie ? { cookie } : {}) } });
+    const response = await fetch(origin + path, { ...options, headers: { ...options.headers, ...(cookie ? { cookie } : {}) } })
+      .catch(() => { throw Object.assign(new Error('CONNECTION_FAILED'), { code: 'CONNECTION_FAILED' }); });
     if (path === '/api/session') cookie = response.headers.get('set-cookie')?.split(';')[0];
     return { ok: response.ok, status: response.status, body: await response.json() };
   });
@@ -36,6 +37,11 @@ export async function createHttpDriver({ origin, databasePath, kind, request, in
       return response.body;
     },
     artifacts: (projectId, runId) => readArtifacts(databasePath, projectId, runId),
+    receipt(commandId) {
+      const db = new DatabaseSync(databasePath, { readOnly: true });
+      try { const row = db.prepare('SELECT result FROM commands WHERE id = ?').get(commandId); return row ? JSON.parse(row.result) : null; }
+      finally { db.close(); }
+    },
     inspect: inspect ?? (async () => ({ source: 'fixture', checks: Object.fromEntries(['syntax', 'runtime', 'sample', 'audioHealth'].map(key => [key, { status: 'not_run' }])), health: null })),
     close: close ?? (async () => {}),
   };
@@ -44,6 +50,57 @@ export async function createHttpDriver({ origin, databasePath, kind, request, in
 const terminal = new Set(['completed', 'failed', 'cancelled', 'interrupted']);
 const notRun = () => Object.fromEntries(['syntax', 'runtime', 'sample', 'audioHealth'].map(key => [key, { status: 'not_run' }]));
 const keyFor = (item, mode, phase) => `${item.id}:${mode}:${phase}`;
+
+const jobsFor = (fixture, modes) => modes.flatMap(mode => fixture.cases.flatMap(item => ['initial', 'edit'].map(phase => ({ item, mode, phase, key: keyFor(item, mode, phase) }))));
+const blockers = new Set(['AUTH_REQUIRED', 'RATE_LIMITED', 'PROVIDER_UNAVAILABLE', 'CONNECTION_FAILED', 'EVALUATION_WALL_LIMIT', 'USER_STOP', 'CLEANUP_UNCONFIRMED']);
+const reasonFor = error => /^[A-Z][A-Z_]+$/.test(error.code ?? error.message) ? (error.code ?? error.message) : 'HARNESS_ERROR';
+
+export function summarize(state, fixture, modes = state.modes) {
+  const records = Object.values(state.records);
+  const statuses = ['not_run', 'waiting_audio', 'passed', 'failed', 'stale', 'unavailable'];
+  const technical = Object.fromEntries(Object.keys(notRun()).map(check => [check, Object.fromEntries(statuses.map(status => [status, 0]))]));
+  for (const record of records) for (const check of Object.keys(technical)) {
+    let status = record.validation?.checks?.[check]?.status ?? 'not_run';
+    if (status === 'passed' && (state.kind !== 'product' || record.validation?.source !== 'chromium_ui')) status = 'not_run';
+    technical[check][statuses.includes(status) ? status : 'unavailable']++;
+  }
+  return {
+    kind: state.kind, requestedPhases: jobsFor(fixture, modes).length,
+    generation: Object.fromEntries(['completed', 'failed', 'cancelled', 'interrupted', 'blocked'].map(status => [status, records.filter(record => record.status === status).length])),
+    technical, stop: state.stop ?? null,
+    remaining: jobsFor(fixture, modes).filter(job => !terminal.has(state.records[job.key]?.status)).map(job => job.key),
+    latency: { targetsGuaranteed: false, targetsSeconds: { fast: [30, 60], standard: [60, 180] },
+      observations: records.filter(record => record.timing).map(record => ({ caseId: record.caseId, mode: record.mode, phase: record.phase, status: record.status, ...record.timing })) },
+    genreCoverage: fixture.cases.map(item => ({ genre: item.genre, family: item.family, musicalJudgment: 'pending',
+      requests: records.filter(record => record.caseId === item.id).map(record => ({ mode: record.mode, phase: record.phase, status: record.status })) })),
+    listening: 'pending_human_listening', qualityClaim: null,
+  };
+}
+
+function timing(record) {
+  const totalMs = Date.now() - record.startedAt;
+  let waitingMs = 0; let since;
+  for (const event of record.artifacts?.events ?? []) {
+    const at = Date.parse(event.at);
+    const status = event.type === 'input.requested' ? 'waiting_input' : event.type === 'run.finished' ? event.data.status : event.type === 'task.updated' ? event.data.status : null;
+    if (status && status !== 'waiting_input' && since !== undefined) { waitingMs += at - since; since = undefined; }
+    if (status === 'waiting_input' && since === undefined) since = at;
+  }
+  if (since !== undefined) waitingMs += Date.now() - since;
+  return { totalMs, waitingMs, activeMs: Math.max(0, totalMs - waitingMs), basis: 'runner wall elapsed; waiting intervals from persisted server events' };
+}
+
+async function writePackage(directory, state, fixture) {
+  await save(join(directory, 'summary.json'), summarize(state, fixture));
+  await save(join(directory, 'listening-package.json'), { fixtureVersion: fixture.version, inventory: state.inventory,
+    listening: 'pending_human_listening', musicalJudgment: 'pending', kind: state.kind,
+    requests: Object.entries(state.records).map(([key, record]) => ({ key, request: record.request, genre: record.genre, status: record.status,
+      code: record.proposal?.candidateCode ?? null, codeHash: record.codeHash ?? null, sourceIds: record.sourceIds ?? [],
+      engineVersion: record.engineVersion ?? null, sampleManifestVersion: record.sampleManifestVersion ?? null,
+      input: record.input, accepted: record.accepted, outputs: record.outputs, artifacts: record.artifacts, validation: record.validation,
+      preserve: fixture.cases.find(item => item.id === record.caseId).preserve,
+      listeningQuestions: fixture.cases.find(item => item.id === record.caseId).listeningQuestions })) });
+}
 
 export function validateFixture(fixture) {
   if (!fixture?.version || !fixture.inventory?.engineVersion || !fixture.inventory?.sampleManifestVersion || !Array.isArray(fixture.cases) || !fixture.cases.length) throw new Error('INVALID_FIXTURE');
@@ -78,8 +135,9 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
   if (state.identity !== identity) throw new Error('CHECKPOINT_IDENTITY_MISMATCH');
   const bounded = AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(wallMs)]);
   try {
-    for (const mode of modes) for (const item of fixture.cases) for (const phase of ['initial', 'edit']) {
-      const key = keyFor(item, mode, phase);
+    for (const { item, mode, phase, key } of jobsFor(fixture, modes)) {
+      if (state.stop) break;
+      if (bounded.aborted) { state.stop = signal?.aborted ? 'USER_STOP' : 'EVALUATION_WALL_LIMIT'; await save(path, state); break; }
       if (terminal.has(state.records[key]?.status) || state.records[key]?.status === 'blocked') continue;
       const initial = state.records[keyFor(item, mode, 'initial')];
       if (phase === 'edit' && initial?.status !== 'completed') {
@@ -99,7 +157,8 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
           await save(path, state);
         }
         let snapshot = await driver.call(`/api/projects/${record.projectId}`, undefined, requestSignal);
-        if (phase === 'edit' && (snapshot.draft.code !== initial.accepted.code || snapshot.draft.codeHash !== initial.accepted.codeHash || snapshot.draft.version !== initial.accepted.version)) throw new Error('PAIR_SNAPSHOT_MISMATCH');
+        record.runId ??= driver.receipt(record.commands.generate)?.runId;
+        if (phase === 'edit' && !record.runId && (snapshot.draft.code !== initial.accepted.code || snapshot.draft.codeHash !== initial.accepted.codeHash || snapshot.draft.version !== initial.accepted.version)) throw new Error('PAIR_SNAPSHOT_MISMATCH');
         record.input ??= structuredClone(snapshot.draft);
         record.startedAt ??= Date.now();
         if (!record.runId) {
@@ -112,6 +171,7 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
           snapshot = await driver.call(`/api/projects/${record.projectId}`, undefined, requestSignal);
           record.run = snapshot.runs.find(run => run.id === record.runId);
           if (!record.run) throw new Error('RUN_MISSING');
+          if (phase === 'edit' && (record.run.inputSnapshot.code !== initial.accepted.code || record.run.inputSnapshot.codeHash !== initial.accepted.codeHash || record.run.inputSnapshot.draftVersion !== initial.accepted.version)) throw new Error('PAIR_SNAPSHOT_MISMATCH');
           const output = { run: record.run, proposals: snapshot.proposals.filter(proposal => proposal.runId === record.runId), messages: snapshot.messages.filter(message => message.runId === record.runId) };
           if (hashCode(JSON.stringify(record.outputs.at(-1) ?? null)) !== hashCode(JSON.stringify(output))) record.outputs.push(output);
           record.artifacts = driver.artifacts(record.projectId, record.runId);
@@ -119,8 +179,12 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
           if (terminal.has(record.run.status)) break;
           await delay(pollMs, undefined, { signal: requestSignal });
         }
-        record.timing = { totalMs: Date.now() - record.startedAt, waitingMs: null, activeMs: null, basis: 'runner wall time; waiting/active unavailable' };
-        if (record.run.status !== 'completed') { record.status = record.run.status; record.reason = record.run.finishReason; await save(path, state); continue; }
+        record.timing = timing(record);
+        if (record.run.status !== 'completed') {
+          record.status = record.run.status; record.reason = record.run.finishReason;
+          if (blockers.has(record.reason)) state.stop = record.reason;
+          await save(path, state); continue;
+        }
         record.proposal = snapshot.proposals.find(proposal => proposal.runId === record.runId);
         if (!record.proposal) throw new Error('PROPOSAL_MISSING');
         record.codeHash = hashCode(record.proposal.candidateCode);
@@ -137,10 +201,28 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
         record.validation = await driver.inspect({ record, item, signal: requestSignal });
         record.status = 'completed'; await save(path, state);
       } catch (error) {
-        record.status = 'failed'; record.reason = error.code ?? error.message;
+        record.status = 'failed';
+        record.reason = requestSignal.aborted ? signal?.aborted ? 'USER_STOP' : bounded.aborted ? 'EVALUATION_WALL_LIMIT' : 'REQUEST_WALL_LIMIT' : reasonFor(error);
+        // A lost HTTP response can still have a committed command receipt. Recover only this run, never regenerate.
+        record.runId ??= driver.receipt(record.commands.generate)?.runId;
+        if (record.runId) {
+          try {
+            if (!terminal.has(record.run?.status)) record.cleanup = await driver.call(`/api/runs/${record.runId}/cancel`, { commandId: record.commands.cancel });
+            const snapshot = await driver.call(`/api/projects/${record.projectId}`);
+            record.run = snapshot.runs.find(run => run.id === record.runId);
+            record.outputs.push({ run: record.run, proposals: snapshot.proposals.filter(proposal => proposal.runId === record.runId), messages: snapshot.messages.filter(message => message.runId === record.runId) });
+            record.artifacts = driver.artifacts(record.projectId, record.runId);
+          } catch (cleanupError) { record.cleanup = { status: 'unconfirmed', reason: reasonFor(cleanupError) }; state.stop = 'CLEANUP_UNCONFIRMED'; }
+        }
+        if (record.startedAt) record.timing = timing(record);
+        if (blockers.has(record.reason)) state.stop = record.reason;
         await save(path, state);
       }
     }
-  } finally { await driver.close(); }
+  } finally {
+    try { await driver.close(); }
+    catch (error) { state.teardown = { status: 'unconfirmed', reason: reasonFor(error) }; state.stop = 'CLEANUP_UNCONFIRMED'; }
+    await save(path, state); await writePackage(directory, state, fixture);
+  }
   return state;
 }
