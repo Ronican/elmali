@@ -268,7 +268,9 @@ Sözleşme: E01–E11, UI-07 ve bütün modül kabul kriterleri.
 - [x] T15.1 — UI boş/yükleniyor/hata durumları, resize, focus/klavye ve kaydetme/transport göstergelerini tamamla.
 - [ ] T15.2 — E01–E11 otomasyon ve gerçek entegrasyon kanıtları; typecheck/lint/unit/build/e2e; production start ve yeniden açılış.
 - [ ] T15.3 — 10–15 ilk müzik/düzenleme çiftini iki modda değerlendir; kullanıcı dinleme paketini hazırla, ölçülmemiş alanları ve tür kapsamını raporla.
-- [ ] T15.4 — Yerel kurulum/çalıştırma/yedek/kurtarma talimatı; modül gereksinimlerinin test/kanıt eşlemesini kapat.
+- [x] T15.4 — Yerel kurulum/çalıştırma/yedek/kurtarma talimatı; modül gereksinimlerinin test/kanıt eşlemesini kapat.
+
+T15.4 kanıtı: README kurulum/dev/production start, canonical origin, veri dizini, tutarlı backup ve ayrı boş dizine restore komutlarını içerir. docs/validation.md41 gereksinimin tamamını kanıt yollarına bağlar; başlangıç9ebdee1 ile ID karşılaştırmasında kayıp/ekleme yok. Birleşmiş b03bc94 sonrası `check:lifecycle`: dev/SIGINT ve production/SIGTERM, health/UI, kalan süreç yok ve4310 yeniden kullanılabilir; `check:sqlite`: Node22.23.1/SQLite3.51.3/FTS5 geçti. Bu dokümantasyon kapanışı T15.2–3 gerçek kabulünü kapatmaz.
 
 Bağımlılık: T06–T14. Boyut: M. Muhtemel yollar: `tests/studio.spec.ts`, `tests/fixtures/music-requests.json`, `docs/validation.md`.
 

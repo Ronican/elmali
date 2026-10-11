@@ -29,6 +29,16 @@ R02 kaynak kalıcılığı bulgusu318e11a → root3fbf77f ile kapandı: önce a�
 
 ## Kabul senaryoları ve kanıt yolları
 
+Başlangıç commit'i9ebdee1 ile güncel SPEC dosyalarının statik ID karşılaştırması:41 modül gereksinimi korunuyor, eklenen/silinen ID yok; T01–T15 üst görevleri korunuyor. Aşağıdaki gruplar bütün modül ID'lerini açık yazar. Bu eşleme test sonucu veya henüz açık gerçek kabulün yerine geçmez.
+
+| Gereksinimler | Görev ve temel kanıt |
+|---|---|
+| PRJ-01, PRJ-02, PRJ-03, PRJ-04, PRJ-05, PRJ-06, PRJ-07 | T04–T08; store/proposals/project-state testleri, recovery/studio Chromium, R02-R veri kaybı regression'ları |
+| AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-06, AUD-07, AUD-08, AUD-09 | T03/T07/T09/T14; G02/G03, audio-smoke ve studio gerçek Web Audio testleri |
+| KNW-01, KNW-02, KNW-03, KNW-04, KNW-05, KNW-06, KNW-07, KNW-08 | T09–T12; retrieval/knowledge/preferences/research/Strudel örnek testleri; T15 tür ve dinleme değerlendirmesi açık |
+| AGT-01, AGT-02, AGT-03, AGT-04, AGT-05, AGT-06, AGT-07, AGT-08, AGT-09 | T02/T05/T11/T13; G01/G04, Codex transport/provider fixture'ları, gerçek HTTP/SSE/SQLite, T13 gerçek run ve T15 ölçümleri |
+| UI-01, UI-02, UI-03, UI-04, UI-05, UI-06, UI-07, UI-08 | T06–T08/T13–T15; editor/recovery/studio Chromium ve project-state testleri; T15 kabul açık |
+
 Bu tablo testlerin yerini gösterir; canlı değerlendirme sonucunun yerine geçmez. Unit/sınır testleri yukarıdaki447 testlik root koşusuna dahildir. Gerçek model, gerçek ses ve fixture kanıtları ayrı tutulur.
 
 | Senaryo | Otomatik davranış kontrolü | Gerçek deney / kalan kabul |

@@ -1,6 +1,6 @@
 # Elmali — ilk sürüm ürün sözleşmesi
 
-Durum: ürün sözleşmesi; T01 localhost/test temeli uygulanıp entegrasyonda doğrulandı. Ürün akışı ve deney kapıları henüz tamamlanmadı. Tarih: 11 Ekim 2026.
+Durum: ürün sözleşmesi; T01–T14 uygulaması entegrasyonda doğrulandı, T15 gerçek üretim değerlendirmesi açık. Güncel sonuçlar [doğrulama kaydında](docs/validation.md). Tarih: 11 Ekim 2026.
 
 ## Belge düzeni
 
@@ -42,7 +42,7 @@ Bağımlılıklar yetenek/sözleşme yönünü gösterir; her modülün tamamın
 
 ## Teknoloji ve kaynak yapısı
 
-React + TypeScript + Vite; CodeMirror 6/merge; Strudel; Node.js/TypeScript + Fastify; SQLite/FTS5. Bir repository ve bir paket yöneticisi. Microservice, monorepo yöneticisi veya genel provider framework'ü yok. Test için Vitest ve Playwright planlanıyor; paket sürümleri ve SQLite sürücüsü ilk teknik dilimde doğrulanıp kilitlenecek.
+React + TypeScript + Vite; CodeMirror 6/merge; Strudel; Node.js/TypeScript + Fastify; SQLite/FTS5. Bir repository ve bir paket yöneticisi. Microservice, monorepo yöneticisi veya genel provider framework'ü yok. Vitest ve Playwright çalışır; paket sürümleri lockfile'da kilitli, Node22.23.1 yerleşik SQLite/FTS5 sürücüsü gerçek transaction ve yeniden açılış testleriyle doğrulandı.
 
 ```text
 src/                 tarayıcı UI ve runtime köprüsü
@@ -58,7 +58,7 @@ tasks/               plan ve tek ilerleme listesi
 
 SQLite ve indirilmiş sample'lar kaynak koddan ayrı, uygulamanın kullanıcı veri dizininde tutulur; tam OS yolu bootstrap sırasında belirlenir. Kullanıcının kaynak deposuna veya kimlik dosyalarına yazılmaz.
 
-Mevcut komutlar: `npm run dev`, `npm run build`, `npm run start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`. Dev geliştirme; build + start Vite dev server gerektirmeyen yerel kullanım içindir. T01'de tanımlandı ve iskelet üzerinde doğrulandı; bu henüz bütün ürünün test edildiği anlamına gelmez. Çalıştırma: [README.md](README.md).
+Mevcut komutlar: `npm run dev`, `npm run build`, `npm run start`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`. Dev geliştirme; build + start Vite dev server gerektirmeyen yerel kullanım içindir. Entegrasyon test sonuçları ile gerçek Codex/audio ölçümleri ayrı raporlanır; yeşil fixture testleri gerçek üretim veya dinleme kabulü sayılmaz. Çalıştırma: [README.md](README.md).
 
 Kod stili: sade fonksiyon/modüller, açık durum tipleri, sınırda şema doğrulaması. Örnek sözleşme biçimi:
 
