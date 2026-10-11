@@ -38,8 +38,8 @@ export function createKnowledge(store: Store) {
       for (const source of corpus.sources) {
         const previous = result.sources.find(item => item.id === source.id);
         const next: KnowledgeSource = previous && identity(previous) === identity(source) ? previous :
-          { ...source, status: previous ? 'stale' : curated && source.status === 'sourced' ? 'sourced' : 'candidate',
-            ...(previous ? { reason: 'Source content changed; provenance review required.' } : {}) };
+          { ...source, status: previous ? previous.status === 'rejected' ? 'rejected' : 'stale' : curated && source.status === 'sourced' ? 'sourced' : 'candidate',
+            ...(previous ? { reason: previous.reason ?? 'Source content changed; provenance review required.' } : {}) };
         result.sources = [...result.sources.filter(item => item.id !== source.id), next];
       }
       for (const kind of ['cards', 'recipes'] as const) {

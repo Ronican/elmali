@@ -74,6 +74,11 @@ it('content changes invalidate source and its dependent recipes while retaining 
   expect(knowledge.snapshot().sources[0]).toMatchObject({ status: 'stale', reason: expect.stringContaining('content changed') });
   expect(knowledge.snapshot().recipes[0].status).toBe('stale');
 });
+it('changed duplicate cannot discard withdrawal reason or restore a rejected source', () => {
+  const { knowledge } = open(); sourced(knowledge); knowledge.markSource('fixture-source', 'rejected', 'Owner withdrew this source.');
+  const changed = structuredClone(corpus); changed.sources[0].evidence = 'A changed candidate claim'; knowledge.upsert(changed);
+  expect(knowledge.snapshot().sources[0]).toMatchObject({ status: 'rejected', reason: 'Owner withdrew this source.' });
+});
 it('rejects missing provenance and rolls back lifecycle changes on real SQLite failure', () => {
   const { store, knowledge } = open(); const broken = structuredClone(corpus); broken.sources[0].license = '';
   expect(() => knowledge.upsert(broken)).toThrow(); expect(knowledge.snapshot().sources).toEqual([]);
