@@ -79,6 +79,8 @@ Doğrulama: oluştur/aç/restart, yarım kayıt ve yetkisiz origin testleri. SQL
 
 Sözleşme: AGT-03/04/05/09; PRJ-03; UI-01/02; E03.
 
+Backend dilimi entegre: [T05 raporu](../docs/reports/T05-backend.md), root31/31 hedef test; gerçek ürün HTTP → ChatGPT → SQLite önerisi, draft değişmedi; resume/iptal kanıtı mevcut. Chat UI, retrieval ve mod orkestrasyonu açık olduğundan üst görev tamamlanmadı.
+
 - [ ] T05.1 — Message/run/event kayıtları ve SSE replay; chat akışı ve tek aktif iş kuralı.
 - [ ] T05.2 — Generate öncesi draft flush; baz kod/sürüm/hash snapshot'ı; tam aday belge çıktısını şema ile doğrula.
 - [ ] T05.3 — Proposal kaydı ve ayrı aday görünümü; bağlantı/soru/hata/cancel durumları, gerçek tek üretim deneyi.
@@ -124,6 +126,8 @@ Doğrulama: sınırdan önce/sonra tıklama, tempo değişimi, iki uygulama, Sto
 ### [ ] T08 — Yeniden açılış ve konuşma devamlılığı
 
 Sözleşme: PRJ-02/06/07; AGT-09; UI-08; E06.
+
+Temel UI dilimi: root18/18 unit ve önceki browser9/9; autosave, kayıp HTTP yanıtı/idempotency, restore ve iki sekme conflict geçti. Tam proposal/SSE/sesli reload akışı T06 tam UI dispatch'inde doğrulanacak; erken kapanış yok.
 
 - [ ] T08.1 — 400 ms autosave kuyruğu, flush ve kayıt hatasında metni koruma; iki sekme version conflict testi.
 - [ ] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
