@@ -102,7 +102,7 @@ Her mesaj `requestId`, `runtimeEpoch` ve gerekiyorsa `codeHash` taşır. Eski/di
 
 Temel transport durumları: stopped, preparing, playing, queued, previewing, error. `scheduleApply` ancak hazır kod için; Stop herhangi bir durumdan stopped'a gider ve epoch/queue kontrolü eski applied olayını etkisiz kılar. Actual audio clock/cycle index esas alınır, browser `setTimeout` müzik clock'u yerine geçmez.
 
-Tek aktif ses sahibi sekme kuralı: uygulama tek canonical origin'den açılır. Ana UI, Play/Preview sırasında `elmali-audio` adlı exclusive Web Lock'u `ifAvailable` ile almayı dener; kuyrukta bekleyip kendiliğinden ses başlatmaz. Kilit yoksa başka sekmede ses olduğunu gösterir. Stop/proje değişimi/dispose sesi durdurup kilidi bırakır. Sekme kapanışından sonra başka sekme ancak yeni açık Play/Preview ile sahip olur; `steal` kullanılmaz. İlk Chromium ortamında bu yetenek T07'de doğrulanır. [Web Locks API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
+Tek aktif ses sahibi sekme kuralı: uygulama tek canonical origin'den açılır. Ana UI, Play/Preview sırasında `elmali-audio` adlı exclusive Web Lock'u `ifAvailable` ile almayı dener; kuyrukta bekleyip kendiliğinden ses başlatmaz. Kilit yoksa başka sekmede ses olduğunu gösterir. Stop/proje değişimi/dispose sesi durdurup kilidi bırakır. Sekme kapanışından sonra başka sekme ancak yeni açık Play/Preview ile sahip olur; `steal` kullanılmaz. İlk Chromium ortamında iki sekmede ilk Play kilidi T03.2'de doğrulanır; Apply/Stop genişletmesi T07, Preview genişletmesi T14'te tamamlanır. [Web Locks API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API).
 
 ## Kanıt gerektiren deneyler
 
