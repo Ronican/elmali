@@ -30,6 +30,7 @@ export interface Revision {
   readonly code: string;
   readonly codeHash: string;
   readonly origin: 'manual' | 'proposal' | 'restore';
+  readonly durationSeconds?: number;
   readonly createdAt: string;
 }
 

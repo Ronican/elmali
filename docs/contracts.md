@@ -16,7 +16,7 @@ Başlangıç giriş sınırları: chat 32 KiB, kod 256 KiB, açılan araştırma
 |---|---|---|
 | Project | id, name, createdAt, updatedAt, mode, settingsVersion, activeRevisionId, brief | Proje ID'si provider ID'sinden bağımsız; ayar yazısı ayrı optimistic version kullanır. |
 | Draft | projectId, code, version, codeHash, updatedAt | Proje başına bir tane; beklenen version ile yazılır. |
-| Revision | id, projectId, parentId, code, codeHash, origin, createdAt | Değişmez; geri dönüş yeni revision/draft oluşturur. |
+| Revision | id, projectId, parentId, code, codeHash, origin, durationSeconds?, createdAt | Değişmez; geri dönüş yeni revision/draft oluşturur. Kabul run süresini kaydeder; manuel edit aktif revision süresini, geri yükleme seçilen revision süresini korur. Eski kaydın varsayılanı60s. |
 | Message | id, projectId, runId?, role, content, sourceIds, createdAt | Kabul/ret olayları model anlatısından ayrı saklanır. |
 | Run | id, projectId, mode, inputSnapshot, status, finishReason?, providerIds, deadline, durationSeconds?, metrics?, usage? | Bir aktif foreground run; terminal iş yeniden açılmaz. Eski kayıtlarda olmayan metrik ölçülmüş sayılmaz. |
 | Proposal | id, runId, baseCode, baseDraftVersion, baseCodeHash, candidateCode, version, status | Aday editi version artırır ve kontrolleri eskir. |
