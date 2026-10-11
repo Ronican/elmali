@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { GenerationMode, InputRequest, Run } from '../shared/types.ts';
 import { assertId, assertText, assertVersion, StoreError, type Store } from './store.ts';
+import type { buildCompositionContext } from './compose.ts';
 import type { BriefInput } from './brief.ts';
 import { loadProjectPreferences, type PreferenceProjection } from './preferences.ts';
 
 export type RunRecord = Run & { inputRequests?: InputRequest[]; foregroundHeld?: boolean; assistantMessageId?: string;
-  runtimeId?: string; compositionInput?: { briefInput: BriefInput; projectPreferences: PreferenceProjection; decisions: unknown[] }; durationSeconds?: number };
+  runtimeId?: string; composition?: ReturnType<typeof buildCompositionContext>; compositionInput?: { briefInput: BriefInput; projectPreferences: PreferenceProjection; decisions: unknown[]; durationSeconds: number }; durationSeconds?: number };
 export const activeRun = (run: Run) => ['queued', 'running', 'waiting_input'].includes(run.status);
 export interface StartRunCommand { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string }
 export function requestBody<T>(input: unknown, fields: string[]): T {
@@ -51,11 +52,12 @@ export function createRunState(store: Store) {
   }
   return {
     get, save, recover,
-    start(projectId: string, input: StartRunCommand) {
+    start(projectId: string, input: StartRunCommand, validateRuntime?: () => void) {
       assertId(projectId); assertId(input.commandId); assertText(input.message, 32 * 1024); assertVersion(input.expectedDraftVersion);
       if (!input.message.trim() || !['fast', 'standard'].includes(input.mode)) throw new StoreError(400, 'VALIDATION_FAILED', 'Geçersiz üretim isteği.');
       if (input.runtimeId !== undefined && (typeof input.runtimeId !== 'string' || !/^[a-f0-9-]{36}$/.test(input.runtimeId))) throw new StoreError(400, 'VALIDATION_FAILED', 'Runtime kimliği geçersiz.');
       return store.command(input.commandId, { operation: 'startRun', projectId, ...input }, db => {
+        validateRuntime?.();
         const snapshot = store.getProject(projectId);
         if (db.prepare("SELECT id FROM runs WHERE json_extract(data,'$.status') IN ('queued','running','waiting_input') OR json_extract(data,'$.foregroundHeld') = 1").get()) throw new StoreError(409, 'RUN_ACTIVE', 'Aktif üretim tamamlanmalı.');
         if (snapshot.draft.version !== input.expectedDraftVersion) throw new StoreError(409, 'VERSION_CONFLICT', 'Taslak sürümü değişti.', { draft: snapshot.draft });
@@ -64,6 +66,7 @@ export function createRunState(store: Store) {
           ...(input.runtimeId ? { runtimeId: input.runtimeId } : {}),
           compositionInput: { briefInput: { projectId, request: input.message, draft: snapshot.draft, messages: snapshot.messages, proposals: snapshot.proposals },
             projectPreferences: loadProjectPreferences(store, projectId),
+            durationSeconds: snapshot.revisions.find(revision => revision.id === snapshot.project.activeRevisionId)?.durationSeconds ?? 60,
             decisions: db.prepare('SELECT data FROM decisions WHERE projectId=? ORDER BY rowid').all(projectId).map(row => JSON.parse(row.data as string)) },
           deadline: new Date(Date.now() + (input.mode === 'fast' ? 60_000 : 180_000)).toISOString(),
           inputSnapshot: { code: snapshot.draft.code, codeHash: snapshot.draft.codeHash, draftVersion: snapshot.draft.version,

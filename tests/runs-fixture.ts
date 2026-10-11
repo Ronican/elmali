@@ -9,8 +9,10 @@ import { registerProposalRoutes } from '../server/proposals.ts';
 import { registerEventRoutes } from '../server/events.ts';
 import { registerLocalSession } from '../server/local-session.ts';
 import { registerProjectRoutes } from '../server/projects.ts';
+import { loadProductContext } from '../server/product-context.ts';
+import { createValidationService, registerValidationRoutes } from '../server/validations.ts';
 
-export const host = '127.0.0.1:4311'; export const origin = `http://${host}`;
+export const port = Number(process.env.ELMALI_TEST_PORT ?? 4311); export const host = `127.0.0.1:${port}`; export const origin = `http://${host}`;
 export const candidate = readFileSync(new URL('./fixtures/provider-output-valid.json', import.meta.url), 'utf8');
 type FixtureEvent = CodexEvent extends infer E ? E extends CodexEvent ? Omit<E, 'threadId' | 'turnId'> : never : never;
 export class FixtureProvider implements RunProvider {
@@ -38,12 +40,15 @@ export class FixtureProvider implements RunProvider {
   pauseDeadline(threadId: string) { this.paused.push(threadId); }
   resumeDeadline(threadId: string) { this.resumed.push(threadId); }
 }
-export async function runsFixture(inputTimeoutMs?: number) {
+export async function runsFixture(inputTimeoutMs?: number, options: Pick<Parameters<typeof createRunService>[0], 'researchService'> = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), 'elmali-run-http-'));
   const store = createStore({ dataDir }); const provider = new FixtureProvider();
-  const service = createRunService({ store, provider, inputTimeoutMs });
-  const app = Fastify(); registerLocalSession(app, { origin }); registerProjectRoutes(app, { store });
-  registerRunRoutes(app, { service }); registerProposalRoutes(app, { store }); registerEventRoutes(app, { store });
+  const product = loadProductContext(store);
+  const validation = createValidationService({ store, engineVersion: product.engineVersion, sampleManifestVersion: product.sampleManifest.version });
+  const service = createRunService({ store, provider, inputTimeoutMs, product, validation, ...options });
+  const app = Fastify(); const { getSessionOwner } = registerLocalSession(app, { origin }); registerProjectRoutes(app, { store });
+  registerValidationRoutes(app, { service: validation, getSessionOwner });
+  registerRunRoutes(app, { service, validation, getSessionOwner }); registerProposalRoutes(app, { store }); registerEventRoutes(app, { store });
   const bootstrap = await app.inject({ url: '/api/session', headers: { host } });
   const headers = { host, origin, cookie: String(bootstrap.headers['set-cookie']).split(';')[0], 'x-csrf-token': bootstrap.json().csrfToken };
   const { project } = store.createProject({ commandId: 'project', name: 'runs' });
@@ -52,6 +57,6 @@ export async function runsFixture(inputTimeoutMs?: number) {
       payload: { commandId: 'start', message: 'techno', mode: 'fast', expectedDraftVersion: 0, ...extra } });
     await new Promise(resolve => setImmediate(resolve)); return response;
   };
-  return { app, store, provider, service, headers, projectId: project.id, start, dataDir,
+  return { app, store, provider, service, validation, product, headers, projectId: project.id, start, dataDir,
     async close() { await app.close(); await service.close(); store.close(); rmSync(dataDir, { recursive: true, force: true }); } };
 }

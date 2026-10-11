@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createApp } from './app.ts';
-import { candidate, FixtureProvider, host, origin } from '../tests/runs-fixture.ts';
+import { candidate, FixtureProvider, host, origin, port } from '../tests/runs-fixture.ts';
 import { createStore } from './store.ts';
 
 const cleanups: (() => unknown | Promise<unknown>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 it('product mounts official provider seam, proposals/recovery routes and preserves pending decisions across real SQLite reopen without generation', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'elmali-app-runs-')); cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }));
-  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port: 4311, provider }); cleanups.push(() => app.close());
+  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port, provider }); cleanups.push(() => app.close());
   const session = await app.inject({ url: '/api/session', headers: { host } });
   const headers = { host, origin, cookie: String(session.headers['set-cookie']).split(';')[0], 'x-csrf-token': session.json().csrfToken };
   const created = await app.inject({ method: 'POST', url: '/api/projects', headers, payload: { commandId: 'p', name: 'product' } });
@@ -25,7 +25,7 @@ it('product mounts official provider seam, proposals/recovery routes and preserv
   const rejected = await app.inject({ method: 'POST', url: `/api/proposals/${proposalId}/decisions`, headers, payload: { commandId: 'reject', action: 'reject', nextCandidateCode: 'candidate-left', expectedDraftVersion: 0, expectedProposalVersion: 1 } });
   expect(rejected.statusCode).toBe(200);
   await app.close();
-  const nextProvider = new FixtureProvider(); const next = await createApp({ dataDir, port: 4311, provider: nextProvider }); cleanups.push(() => next.close());
+  const nextProvider = new FixtureProvider(); const next = await createApp({ dataDir, port, provider: nextProvider }); cleanups.push(() => next.close());
   const nextSession = await next.inject({ url: '/api/session', headers: { host } });
   const fresh = { host, origin, cookie: String(nextSession.headers['set-cookie']).split(';')[0], 'x-csrf-token': nextSession.json().csrfToken };
   const reopened = (await next.inject({ url, headers: fresh })).json();
@@ -44,7 +44,7 @@ it.each(['queued','running','waiting_input'] as const)('opening product interrup
   const { project } = store.createProject({ commandId: 'p', name: 'crashed' });
   const run = state.start(project.id, { commandId: 'r', message: 'before crash', mode: 'fast', expectedDraftVersion: 0 });
   state.save({ ...run, status, inputRequest: { requestId: 'q', kind: 'permission', prompt: 'tool?' } }); store.close();
-  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port: 4311, provider }); cleanups.push(() => app.close());
+  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port, provider }); cleanups.push(() => app.close());
   const session = await app.inject({ url: '/api/session', headers: { host } });
   const result = await app.inject({ url: `/api/projects/${project.id}`, headers: { host, cookie: String(session.headers['set-cookie']).split(';')[0] } });
   expect(result.json().runs[0]).toMatchObject({ status: 'interrupted', finishReason: 'BACKEND_RESTART', foregroundHeld: false });
@@ -53,7 +53,7 @@ it.each(['queued','running','waiting_input'] as const)('opening product interrup
 });
 it('mounted production Fast prompt carries reviewed context and safe knowledge coverage', async () => {
   const dataDir = mkdtempSync(join(tmpdir(), 'elmali-context-http-')); cleanups.push(() => rmSync(dataDir, { recursive: true, force: true }));
-  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port: 4311, provider }); cleanups.push(() => app.close());
+  const provider = new FixtureProvider(); const app = await createApp({ dataDir, port, provider }); cleanups.push(() => app.close());
   const session = await app.inject({ url: '/api/session', headers: { host } });
   const headers = { host, origin, cookie: String(session.headers['set-cookie']).split(';')[0], 'x-csrf-token': session.json().csrfToken };
   const knowledge = await app.inject({ url: '/api/knowledge', headers });

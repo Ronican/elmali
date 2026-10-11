@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import type { AppEvent } from '../shared/types.ts';
-import { candidate, host, origin, runsFixture } from './runs-fixture.ts';
+import { candidate, host, origin, port, runsFixture } from './runs-fixture.ts';
 import { CodexError } from '../server/codex-transport.ts';
 import { StoreError } from '../server/store.ts';
 
@@ -93,20 +93,28 @@ it('cancel during start retains foreground until native cleanup and rejects late
   expect((await f.start({ commandId: 'next' })).statusCode).toBe(202);
 });
 it('real localhost SSE disconnect/resume replays increasing seq once with no model restart', async () => {
-  const f = await fixture(); await f.app.listen({ host: '127.0.0.1', port: 4311 });
+  const f = await fixture(); await f.app.listen({ host: '127.0.0.1', port });
   const response = await f.start();
   async function read(after: number) {
     const controller = new AbortController();
     const stream = await fetch(`${origin}/api/projects/${f.projectId}/events`, { headers: { host, cookie: f.headers.cookie, 'Last-Event-ID': String(after) }, signal: controller.signal });
     expect(stream.status).toBe(200);
-    const reader = stream.body!.getReader(); const decoder = new TextDecoder(); let text = '';
-    while (!text.includes('\ndata:')) text += decoder.decode((await reader.read()).value);
-    const events = text.split('\n').filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)) as AppEvent);
+    const target = f.store.getProject(f.projectId).lastSeq;
+    const reader = stream.body!.getReader(); const decoder = new TextDecoder(); let text = ''; const events: AppEvent[] = [];
+    while ((events.at(-1)?.seq ?? after) < target) {
+      text += decoder.decode((await reader.read()).value, { stream: true });
+      let end: number;
+      while ((end = text.indexOf('\n\n')) >= 0) {
+        const frame = text.slice(0, end); text = text.slice(end + 2);
+        for (const line of frame.split('\n')) if (line.startsWith('data: ')) events.push(JSON.parse(line.slice(6)) as AppEvent);
+      }
+    }
     controller.abort(); await reader.cancel().catch(() => {}); return events;
   }
   const first = await read(0); const after = first.at(-1)!.seq;
   f.provider.emit({ type: 'delta', itemId: 'item', text: 'hello' });
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
   const resumed = await read(after);
   expect(resumed.every(event => event.seq > after)).toBe(true);
   expect(new Set(resumed.map(event => event.seq)).size).toBe(resumed.length);
@@ -215,4 +223,181 @@ it('Standard starts distinct actual review thread and merges bounded review befo
   expect(snapshot.runs[0].status).toBe('completed');
   expect(snapshot.proposals).toHaveLength(1);
   expect(snapshot.tasks).toContainEqual(expect.objectContaining({ data: expect.objectContaining({ name: 'Bağımsız inceleme', status: 'completed', threadId: 'thread-2', turnId: 'turn-2', result: 'İstek ve katman kısıtları karşılandı.' }) }));
+});
+it('run receipt replays after runtime lease expires while new commands reject expired runtime', async () => {
+  const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  const f = await fixture();
+  try {
+    const registered = await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+      payload: { commandId: 'runtime', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } });
+    expect(registered.statusCode).toBe(201);
+    const runtimeId = registered.json().runtimeId;
+    const started = await f.start({ runtimeId }); expect(started.statusCode).toBe(202);
+    await vi.advanceTimersByTimeAsync(46_000);
+    expect((await f.start({ runtimeId })).json()).toEqual(started.json());
+    expect(f.provider.starts).toBe(1);
+    expect((await f.start({ commandId: 'new-expired', runtimeId })).statusCode).toBe(409);
+  } finally { vi.useRealTimers(); }
+});
+it('unsupported explicit duration fails with visible scope explanation and no provider turn', async () => {
+  const f = await fixture(); const response = await f.start({ message: 'techno 120 seconds' });
+  await new Promise(resolve => setImmediate(resolve));
+  const run = f.service.state.get(response.json().runId);
+  expect(run.status).toBe('failed'); expect(f.provider.starts).toBe(0);
+  expect(f.store.getProject(f.projectId).messages.at(-1)?.content).toContain('30–90');
+});
+it('edit without duration inherits accepted revision while unaccepted duration cannot change working scope', async () => {
+  const f = await fixture();
+  f.store.commitRevision(f.projectId, { commandId: 'accepted30', code: 'original', origin: 'manual', expectedVersion: 0, durationSeconds: 30 });
+  const response = await f.start({ message: 'less bass', expectedDraftVersion: 1 });
+  expect(response.statusCode).toBe(202);
+  expect(JSON.parse(f.provider.prompts[0]).composition.brief.durationSeconds).toBe(30);
+  expect(f.service.state.get(response.json().runId).durationSeconds).toBe(30);
+});
+it('Standard review cancellation during child start retains global foreground and late outputs cannot write', async () => {
+  const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;
+  let finish!: () => void; f.provider.startGate = new Promise(resolve => { finish = resolve; });
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
+  const childId = f.service.state.get(id).providerIds.childThreadIds![0];
+  const cancelled = f.service.cancel(id, { commandId: 'cancel-child-race' });
+  expect((await f.start({ commandId: 'overlap-child' })).json().error.code).toBe('RUN_ACTIVE');
+  f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"late","issues":[]}' }, childId);
+  finish(); await cancelled;
+  expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread', childId]));
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+  const seq = f.store.getProject(f.projectId).lastSeq;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  expect(f.store.getProject(f.projectId).lastSeq).toBe(seq);
+});
+it('child question has its own public identity and globally pauses parent and child native timers', async () => {
+  const f = await fixture(); const start = await f.start({ mode: 'standard' }); const id = start.json().runId;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const childId = f.service.state.get(id).providerIds.childThreadIds![0];
+  f.provider.emit({ type: 'input', request: { requestId: 'same-native-request', kind: 'question', prompt: 'keep bass?' }, questions: [{ id: 'bass', question: 'keep bass?', options: [] }] }, childId);
+  const requestId = f.service.state.get(id).inputRequest!.requestId;
+  expect(requestId).not.toBe('same-native-request');
+  expect(f.provider.paused).toEqual(expect.arrayContaining(['thread', childId]));
+  f.service.input(id, { commandId: 'answer-child', requestId, response: { bass: ['yes'] } });
+  expect(f.provider.answers.at(-1)).toEqual({ bass: ['yes'] });
+  expect(f.provider.resumed).toEqual(expect.arrayContaining(['thread', childId]));
+  f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"bass preserved","issues":[]}' }, childId);
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(id).status).toBe('completed');
+});
+it.each(['RATE_LIMITED','AUTH_REQUIRED'])('typed child %s failure cancels all work without candidate repair', async code => {
+  const f = await fixture(); const response = await f.start({ mode: 'standard' });
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const child = f.service.state.get(response.json().runId).providerIds.childThreadIds![0];
+  f.provider.emit({ type: 'finished', status: 'failed', text: '', reason: code }, child);
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(response.json().runId)).toMatchObject({ status: 'failed', finishReason: code, foregroundHeld: false });
+  expect(f.provider.starts).toBe(2); expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+});
+it('assigned browser failure repairs new hash once and unavailable browser never becomes a syntax error', async () => {
+  const f = await fixture();
+  const runtime = (await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+    payload: { commandId: 'runtime-validation', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } })).json();
+  const start = await f.start({ runtimeId: runtime.runtimeId, message: 'techno 30 seconds' });
+  const submit = async (failed: boolean, commandId: string) => {
+    const request = f.store.getProject(f.projectId).validationRequests.at(-1)!.data;
+    expect(request.durationSeconds).toBe(30);
+    const response = await f.app.inject({ method: 'POST', url: `/api/validations/${request.validationId}/result`, headers: f.headers,
+      payload: { commandId, assignedRuntimeId: request.assignedRuntimeId, runtimeEpoch: request.runtimeEpoch, codeHash: request.codeHash,
+        engineVersion: request.engineVersion, sampleManifestVersion: request.sampleManifestVersion,
+        checks: { syntax: { status: failed ? 'failed' : 'passed', message: failed ? 'Syntax: missing closing bracket' : 'ok' }, runtime: { status: failed ? 'not_run' : 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } } });
+    expect(response.statusCode).toBe(200); await new Promise(resolve => setImmediate(resolve)); return request;
+  };
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const first = await submit(true, 'first-validation');
+  expect(f.provider.starts).toBe(2); expect(f.provider.prompts[1]).toContain('missing closing bracket');
+  f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ ...JSON.parse(candidate), code: 'note("d2").s("sine")' }) });
+  await new Promise(resolve => setImmediate(resolve)); const next = await submit(false, 'second-validation');
+  expect(next.codeHash).not.toBe(first.codeHash);
+  expect(f.service.state.get(start.json().runId).status).toBe('completed');
+  expect(f.store.getProject(f.projectId).draft.version).toBe(0);
+});
+it('full 50-message constraints and exact durable rejection/preferences reach the production HTTP prompt', async () => {
+  const f = await fixture();
+  for (let i = 0; i < 50; i++) f.store.appendMessage(f.projectId, { commandId: `history-${i}`, role: 'user', content: i === 0 ? 'kick ve tempo koru; hi-hat değiştirme' : `normal historical message ${i}`, sourceIds: [] });
+  const initial = await f.start({ message: 'more hi-hat' });
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const proposal = f.store.getProject(f.projectId).proposals[0];
+  await f.app.inject({ method: 'POST', url: `/api/proposals/${proposal.id}/decisions`, headers: f.headers,
+    payload: { commandId: 'reject-preference', action: 'reject_all', expectedDraftVersion: 0, expectedProposalVersion: 0 } });
+  const next = await f.start({ commandId: 'next-context', message: 'less bass' }); expect(next.statusCode).toBe(202);
+  const prompt = JSON.parse(f.provider.prompts.at(-1)!);
+  expect(prompt.composition.brief.constraints).toContainEqual(expect.objectContaining({ text: 'kick ve tempo koru; hi-hat değiştirme' }));
+  expect(prompt.composition.projectPreferences.decisions[0]).toMatchObject({ intent: 'more hi-hat', applied: false, action: 'reject_all' });
+  expect(prompt.decisions[0].before.runId).toBe(initial.json().runId);
+  expect(f.service.state.get(next.json().runId).compositionInput!.briefInput.messages.length).toBe(52);
+});
+it.each(['sourceIds','samples'] as const)('live candidate %s must stay in selected inventory through every repair', async field => {
+  const f = await fixture(); await f.start();
+  const invalid = JSON.stringify({ ...JSON.parse(candidate), [field]: ['invented'] });
+  f.provider.emit({ type: 'finished', status: 'completed', text: invalid }); await new Promise(resolve => setImmediate(resolve));
+  f.provider.emit({ type: 'finished', status: 'completed', text: invalid }); await new Promise(resolve => setImmediate(resolve));
+  expect(f.provider.starts).toBe(2); expect(f.store.getProject(f.projectId).runs[0]).toMatchObject({ status: 'failed', finishReason: 'VALIDATION_FAILED' });
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+});
+it.each([true, false])('deadline during review offers only previously browser-validated candidate (validated=%s)', async validated => {
+  const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  const f = await fixture();
+  try {
+    let runtimeId: string | undefined;
+    if (validated) runtimeId = (await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+      payload: { commandId: 'budget-runtime', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } })).json().runtimeId;
+    const start = await f.start({ mode: 'standard', ...(runtimeId ? { runtimeId } : {}) }); const id = start.json().runId;
+    f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+    if (validated) {
+      const request = f.store.getProject(f.projectId).validationRequests[0].data;
+      await f.app.inject({ method: 'POST', url: `/api/validations/${request.validationId}/result`, headers: f.headers, payload: {
+        commandId: 'budget-validation', assignedRuntimeId: request.assignedRuntimeId, runtimeEpoch: request.runtimeEpoch, codeHash: request.codeHash,
+        engineVersion: request.engineVersion, sampleManifestVersion: request.sampleManifestVersion,
+        checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } } });
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(180_000); await new Promise(resolve => setImmediate(resolve));
+    expect(f.service.state.get(id)).toMatchObject({ status: validated ? 'completed' : 'failed', finishReason: validated ? 'budget' : 'BUDGET_EXCEEDED', foregroundHeld: false });
+    expect(f.store.getProject(f.projectId).proposals).toHaveLength(validated ? 1 : 0);
+    expect(f.provider.starts).toBe(2); expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread','thread-2']));
+  } finally { vi.useRealTimers(); }
+});
+it('Standard review issues use at most two children and two repair turns', async () => {
+  const f = await fixture(); const start = await f.start({ mode: 'standard' }); const id = start.json().runId;
+  for (let index = 0; index < 2; index++) {
+    f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+    const childId = f.service.state.get(id).providerIds.childThreadIds!.at(-1)!;
+    f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"Constraint missing","issues":["Preserve kick layer"]}' }, childId);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(f.provider.prompts.at(-1)).toContain('Preserve kick layer');
+  }
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(id).status).toBe('completed');
+  expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(2);
+  expect(f.provider.starts).toBe(5); expect(f.provider.threadCount).toBe(3);
+});
+it('early completion cannot release foreground before original parent start acknowledgment', async () => {
+  const f = await fixture(); let finish!: () => void;
+  f.provider.startGate = new Promise(resolve => { finish = resolve; });
+  const start = await f.start(); const id = start.json().runId;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(id).status).toBe('completed');
+  expect(f.service.state.get(id).foregroundHeld).toBe(true);
+  expect((await f.start({ commandId: 'overlap-early' })).json().error.code).toBe('RUN_ACTIVE');
+  finish(); await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(id).foregroundHeld).toBe(false);
+});
+it('one child cancellation failure still awaits every other native cancellation before foreground release', async () => {
+  const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  let finish!: () => void; const gate = new Promise<void>(resolve => { finish = resolve; });
+  f.provider.cancel = async threadId => { if (threadId === 'thread-2') throw new Error('fixture cancellation failure'); await gate; };
+  const cancelled = f.service.cancel(id, { commandId: 'partial-cleanup-failure' });
+  await new Promise(resolve => setImmediate(resolve));
+  const held = f.service.state.get(id).foregroundHeld;
+  finish(); await cancelled;
+  expect(held).toBe(true); expect(f.service.state.get(id).foregroundHeld).toBe(false);
 });
