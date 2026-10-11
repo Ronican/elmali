@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { FixtureProvider } from './runs-fixture.ts';
 // @ts-expect-error Standalone Node harness has no declaration file.
-import { runEvaluation, createHttpDriver, summarize, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
+import { runEvaluation, createHttpDriver, summarize, summaryExitCode, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/music-requests.json', import.meta.url), 'utf8'));
 const cleanups: (() => Promise<void>)[] = [];
@@ -101,6 +101,68 @@ test('summary separates completion, not_run checks, latency observations and pen
   expect(summary.listening).toBe('pending_human_listening');
   expect(summary.latency.targetsGuaranteed).toBe(false);
   expect(summary.genreCoverage[0]).toMatchObject({ genre: 'Detroit techno', musicalJudgment: 'pending' });
+});
+
+function syntheticSummary(kind = 'product', source = 'chromium_ui') {
+  const item = fixture.cases[0];
+  return summarize({ kind, modes: ['fast'], records: Object.fromEntries(['initial', 'edit'].map(phase => [
+    `${item.id}:fast:${phase}`, { caseId: item.id, mode: 'fast', phase, status: 'completed', validation: { source,
+      checks: Object.fromEntries(['syntax', 'runtime', 'sample', 'audioHealth'].map(key => [key, { status: 'passed' }])),
+      requestChecks: { tempo: { status: 'passed' }, duration: { status: 'passed' }, preserveLayers: { status: 'not_run' } },
+    } },
+  ])) }, { ...fixture, cases: [item] });
+}
+
+const requiredChecks = [
+  ['technical', 'syntax'], ['technical', 'runtime'], ['technical', 'sample'], ['technical', 'audioHealth'],
+  ['requestConstraints', 'tempo'], ['requestConstraints', 'duration'],
+];
+
+test.each(requiredChecks)('completion gate requires every phase of %s.%s to pass', (group, key) => {
+  for (const status of ['not_run', 'waiting_audio', 'failed', 'stale', 'unavailable']) {
+    const summary = syntheticSummary();
+    summary[group][key].passed = 1;
+    summary[group][key][status] = 1;
+    expect(summaryExitCode(summary), status).toBe(1);
+  }
+});
+
+test.each(requiredChecks)('completion gate rejects missing %s.%s evidence', (group, key) => {
+  const summary = syntheticSummary();
+  delete summary[group][key];
+  expect(summaryExitCode(summary)).toBe(1);
+});
+
+test('completed product summary allows visible pending preservation and human listening', () => {
+  const summary = syntheticSummary();
+  expect(summary.generation.completed).toBe(2);
+  expect(summary.requestConstraints.preserveLayers.not_run).toBe(2);
+  expect(summary.listening).toBe('pending_human_listening');
+  expect(summary.qualityClaim).toBeNull();
+  expect(summaryExitCode(summary)).toBe(0);
+  summary.requestConstraints.preserveLayers = { failed: 1, not_run: 1 };
+  expect(summaryExitCode(summary)).toBe(1);
+});
+
+test('synthetic fixture or non-UI evidence never counts as passed audio or live acceptance', () => {
+  for (const summary of [syntheticSummary('fixture'), syntheticSummary('product', 'fixture')]) {
+    expect(summary.generation.completed).toBe(2);
+    expect(summary.technical.audioHealth).toMatchObject({ passed: 0, not_run: 2 });
+    expect(summaryExitCode(summary)).toBe(1);
+  }
+});
+
+test('completion gate rejects incomplete generation and stopped or empty evaluations', () => {
+  const remaining = syntheticSummary(); remaining.remaining.push('unattempted');
+  expect(summaryExitCode(remaining)).toBe(1);
+  for (const status of ['failed', 'cancelled', 'interrupted', 'blocked']) {
+    const summary = syntheticSummary(); summary.generation.completed = 1; summary.generation[status] = 1;
+    expect(summaryExitCode(summary), status).toBe(1);
+  }
+  const stopped = syntheticSummary(); stopped.stop = 'CLEANUP_UNCONFIRMED';
+  expect(summaryExitCode(stopped)).toBe(1);
+  const empty = syntheticSummary(); empty.requestedPhases = 0; empty.generation.completed = 0;
+  expect(summaryExitCode(empty)).toBe(1);
 });
 
 test('resume recovers committed generation and decision receipts after interrupted checkpoint bookkeeping', async () => {

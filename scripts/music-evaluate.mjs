@@ -88,6 +88,15 @@ export function summarize(state, fixture, modes = state.modes) {
   };
 }
 
+export function summaryExitCode(summary) {
+  const required = [...Object.keys(notRun()).map(key => summary.technical[key]),
+    ...['tempo', 'duration'].map(key => summary.requestConstraints[key])];
+  return summary.kind !== 'product' || !summary.requestedPhases || summary.stop || summary.generation.completed !== summary.requestedPhases ||
+    summary.remaining.length || summary.generation.failed || summary.generation.cancelled || summary.generation.interrupted ||
+    required.some(check => check?.passed !== summary.requestedPhases) ||
+    [...Object.values(summary.technical), ...Object.values(summary.requestConstraints)].some(check => check.failed || check.stale || check.unavailable) ? 1 : 0;
+}
+
 function timing(record) {
   const totalMs = Date.now() - record.startedAt;
   let waitingMs = 0; let since;
@@ -426,8 +435,7 @@ async function main() {
     const state = await runEvaluation({ fixture, directory, driver, signal: controller.signal, wallMs: 2 * 60 * 60_000, resumeAfterStop: action === '--resume' });
     const summary = summarize(state, fixture);
     console.log(JSON.stringify({ directory, ...summary }, null, 2));
-    if (summary.remaining.length || summary.generation.failed || summary.generation.cancelled || summary.generation.interrupted ||
-      [...Object.values(summary.technical), ...Object.values(summary.requestConstraints)].some(check => check.failed || check.stale || check.unavailable)) process.exitCode = 1;
+    process.exitCode = summaryExitCode(summary);
   } catch (error) {
     await save(join(directory, 'runner-failure.json'), { reason: reasonFor(error), requests: jobsFor(fixture, ['fast', 'standard']).map(job => job.key),
       codeGeneration: startedEvaluation ? 'see_checkpoint' : 'not_run', audio: startedEvaluation ? 'see_checkpoint' : 'not_run' });
