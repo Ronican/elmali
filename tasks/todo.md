@@ -22,12 +22,12 @@ Kabul: tek komutla boş stüdyo açılır; çalışma ve doğrulama komutları t
 
 Doğrulama: kurulum, typecheck/lint/build ve tarayıcıda açılış. Henüz olmayan ürün davranışlarını taklit eden test yazılmaz.
 
-### [x] T02 — Codex ile bir konuşma turu
+### [ ] T02 — Codex ile bir konuşma turu
 
 Sözleşme: AGT-01/02/08; G01; E01.
 
 - [x] T02.1 — T01 backend kabuğuna bağlanacak app-server initialize/status şema eşlemesi ve stdio süreç yaşam döngüsü; HTTP composition koordinatörde, loopback/Host/session sınırı T04'ün route/security diliminde.
-- [x] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri.
+- [ ] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri. T15 gerçek keşfinde yapılandırılmış model yerine katalog varsayılanı seçildiği doğrulandı; default seçimi regression düzeltmesi bekliyor.
 - [x] T02.3 — Cancel/timeout ve eski olayları reddetme; parent bağlantısı kapanınca süreçlerin sahipliğini koruma.
 - [x] T02.4 — G01 gerçek abonelik ve etkin config/araç/hook izolasyonu deneyi; auth/limit hatasında API fallback olmadığının kanıtı.
 
