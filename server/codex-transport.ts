@@ -1,0 +1,77 @@
+import { StringDecoder } from 'node:string_decoder';
+
+export interface RpcMessage { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: unknown }
+
+export function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Codex protocol object');
+  return value as Record<string, unknown>;
+}
+
+export class CodexTransport {
+  private decoder = new StringDecoder('utf8');
+  private buffer = '';
+  private nextId = 0;
+  private closed = false;
+  private pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: NodeJS.Timeout }>();
+
+  constructor(readonly write: (data: string) => void, readonly onMessage: (message: RpcMessage) => void,
+    readonly timeoutMs = 10_000, readonly onFailure: (error: Error) => void = () => {}) {}
+
+  send(message: RpcMessage): void {
+    if (this.closed) throw new Error('Codex transport closed');
+    this.write(JSON.stringify(message) + '\n');
+  }
+
+  request(method: string, params: unknown): Promise<unknown> {
+    if (this.closed) return Promise.reject(new Error('Codex transport closed'));
+    const id = ++this.nextId;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error('Codex request timed out'));
+      }, this.timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      try { this.send({ id, method, params }); }
+      catch { this.close(new Error('Codex write failed')); }
+    });
+  }
+
+  receive(chunk: Uint8Array): void {
+    if (this.closed) return;
+    this.buffer += this.decoder.write(Buffer.from(chunk));
+    try {
+      let newline: number;
+      while ((newline = this.buffer.indexOf('\n')) >= 0) {
+        const line = this.buffer.slice(0, newline);
+        this.buffer = this.buffer.slice(newline + 1);
+        if (Buffer.byteLength(line) > 1_048_576) throw new Error('Codex frame too large');
+        const value = record(JSON.parse(line));
+        if (value.id !== undefined && typeof value.id !== 'number' && typeof value.id !== 'string') throw new Error('Invalid RPC id');
+        if (value.method !== undefined && typeof value.method !== 'string') throw new Error('Invalid RPC method');
+        if (!value.method && !('result' in value) && !('error' in value)) throw new Error('Invalid RPC response');
+        if (!value.method) {
+          const pending = typeof value.id === 'number' ? this.pending.get(value.id) : undefined;
+          if (!pending) continue;
+          clearTimeout(pending.timer);
+          this.pending.delete(value.id as number);
+          // Never expose untrusted provider errors or account secrets to consumers.
+          if ('error' in value) pending.reject(new Error('Codex RPC failed'));
+          else pending.resolve(value.result);
+        } else this.onMessage(value as RpcMessage);
+      }
+      if (Buffer.byteLength(this.buffer) > 1_048_576) throw new Error('Codex frame too large');
+    } catch {
+      const error = new Error('Invalid Codex protocol frame');
+      this.close(error);
+      this.onFailure(error);
+    }
+  }
+
+  close(error = new Error('Codex transport closed')): void {
+    if (this.closed) return;
+    this.closed = true;
+    for (const pending of this.pending.values()) { clearTimeout(pending.timer); pending.reject(error); }
+    this.pending.clear();
+    this.buffer = '';
+  }
+}
