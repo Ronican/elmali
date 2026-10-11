@@ -141,7 +141,7 @@ Temel UI dilimi: root18/18 unit ve önceki browser9/9; autosave, kayıp HTTP yan
 
 - [x] T08.1 — 400 ms autosave kuyruğu, flush ve kayıt hatasında metni koruma; iki sekme version conflict testi.
 - [x] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
-- [x] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
+- [ ] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
 
 Bağımlılık: T04/T05/T06; yalnız sesli reload kabulü T07 entegrasyonunu bekler. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `src/project-state.ts`, `tests/recovery.spec.ts`.
 
@@ -165,7 +165,7 @@ Kabul: kurulu sürüme uygun syntax/tempo/sample/efekt rehberi ve küçük çal�
 
 Doğrulama: tempo/cycle örnekleri, eksik sample ve değişiklikte korunacak katmanlar için anlamlı kontroller. Rehber çalıştırılmamış örneği doğrulanmış diye sunmaz.
 
-**[x] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer.
+**[ ] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer. R02 restore regression'ı çözülene kadar yeniden açık.
 
 ## Faz 4 — Müzik bilgisi
 
@@ -210,7 +210,7 @@ Kanıt: [T12](../docs/reports/T12-knowledge.md), root447/447; gerçek SQLite kö
 Sözleşme: KNW-05/06/07/08; E08.
 
 - [x] T12.1 — Candidate/sourced/runtime_verified/stale durumları; köken/lisans/sürüm ve kanıt alanları.
-- [x] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
+- [ ] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
 - [x] T12.3 — Proje kapsamlı kabul/ret tercihleri; kaynak prompt injection ve sürüm değişimi regresyonları. Otomatik sınırsız arka plan öğrenmesi yok.
 
 Bağımlılık: T08, T11. Boyut: M. Muhtemel yollar: `server/knowledge.ts`, `server/preferences.ts`, `server/knowledge.test.ts`.
