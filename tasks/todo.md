@@ -1,6 +1,6 @@
 # İş listesi — yerel AI müzik stüdyosu
 
-[Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Durum: bağımsız review kapandı, T01/T04 entegre/doğrulandı. Aktif dilimler: T02/G01/G04, T03/G02/G03, T10; ayrı Orca child worktree'ler. Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
+[Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Teknik kontrol noktası 1 geçti; bağımsız review kapalı. Güncel tamamlanma kanıtları aşağıda, aktif Orca sahiplikleri [devam kaydında](../docs/orchestration.md). Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
 Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01/G04 raporları mevcut; G02/G03 son entegrasyon doğrulamasını bekliyor.
 

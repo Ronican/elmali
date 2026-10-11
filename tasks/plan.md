@@ -1,6 +1,6 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: TDD plan review bulguları kapandı, T01/T04 entegre/doğrulandı; T02/T03 deneyleri, T10 katalog ve T06.1/T08.1 UI temeli ayrı Orca child'larda çalışıyor. Tarih: 11 Ekim 2026.
+Durum: TDD plan review bulguları kapandı, teknik kontrol noktası 1 geçti. Güncel ürün kanıtları todo.md, aktif Orca dispatch ve sahiplikler docs/orchestration.md'dedir. Tarih: 11 Ekim 2026.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 
