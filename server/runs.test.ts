@@ -25,3 +25,13 @@ it('rejects a second global foreground run without changing current draft', () =
   expect(store.getProject(projectId).draft).toEqual(draft);
   expect(store.getProject(other.project.id).runs).toHaveLength(0);
 });
+it.each(['queued','running','waiting_input'] as const)('restart interrupts %s without restarting provider and preserves chat', status => {
+  const { store, state, projectId } = fixture();
+  const run = state.start(projectId, { commandId: 'run', message: 'persist me', mode: 'fast', expectedDraftVersion: 0 });
+  state.save({ ...run, status, inputRequest: { requestId: 'q', kind: 'permission', prompt: 'tool?' } });
+  state.recover();
+  expect(state.get(run.id)).toMatchObject({ status: 'interrupted', foregroundHeld: false });
+  expect(state.get(run.id).inputRequest).toBeUndefined();
+  expect(store.getProject(projectId).messages[0].content).toBe('persist me');
+  expect(state.start(projectId, { commandId: 'new', message: 'new request', mode: 'fast', expectedDraftVersion: 0 }).status).toBe('queued');
+});

@@ -1,10 +1,23 @@
 import { randomUUID } from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
 import type { GenerationMode, InputRequest, Run } from '../shared/types.ts';
 import { assertId, assertText, assertVersion, StoreError, type Store } from './store.ts';
 
 export type RunRecord = Run & { inputRequests?: InputRequest[]; foregroundHeld?: boolean; assistantMessageId?: string };
 export const activeRun = (run: Run) => ['queued', 'running', 'waiting_input'].includes(run.status);
 export interface StartRunCommand { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number }
+export function requestBody<T>(input: unknown, fields: string[]): T {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !fields.includes(key))) throw new StoreError(400, 'VALIDATION_FAILED', 'İstek şeması geçersiz.');
+  assertId((input as Record<string, unknown>).commandId);
+  return input as T;
+}
+export function routeErrors(app: FastifyInstance) {
+  app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof StoreError) return reply.code(error.statusCode).send({ error: { code: error.code, message: error.message, retryable: false, ...(error.details ? { details: error.details } : {}) } });
+    const invalid = error instanceof Error && 'statusCode' in error && [400,413,415].includes(Number(error.statusCode));
+    return reply.code(invalid ? Number(error.statusCode) : 500).send({ error: { code: invalid ? 'VALIDATION_FAILED' : 'INTERNAL_ERROR', message: 'İstek tamamlanamadı.', retryable: !invalid } });
+  });
+}
 
 export function createRunState(store: Store) {
   function get(id: string): RunRecord {
@@ -25,7 +38,8 @@ export function createRunState(store: Store) {
         const run = JSON.parse(row.data as string) as RunRecord;
         if (!activeRun(run) && !run.foregroundHeld) continue;
         if (activeRun(run)) {
-          run.status = 'interrupted'; run.finishReason = 'BACKEND_RESTART'; run.inputRequests = [];
+          run.status = 'interrupted'; run.finishReason = 'BACKEND_RESTART'; run.inputRequests = []; delete run.inputRequest;
+          run.foregroundHeld = false;
           store.appendEvent({ type: 'run.finished', projectId: run.projectId, runId: run.id, data: run });
         }
         run.foregroundHeld = false; save(run);

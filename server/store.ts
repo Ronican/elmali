@@ -26,6 +26,7 @@ export function assertVersion(value: unknown): asserts value is number {
 export const codeHash = (code: string) => createHash('sha256').update(code, 'utf8').digest('hex');
 export interface ProjectSnapshot {
   project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[];
+  lastSeq: number;
 }
 type EventInput = AppEvent extends infer E ? E extends AppEvent ? Omit<E, 'seq' | 'at'> : never : never;
 function canonical(value: unknown): string {
@@ -130,6 +131,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
   function draft(id: string): Draft { return db.prepare('SELECT * FROM drafts WHERE projectId = ?').get(id) as unknown as Draft; }
   function getProject(id: string): ProjectSnapshot {
     return transaction(() => ({ project: project(id), draft: draft(id),
+      lastSeq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS seq FROM events WHERE projectId = ?').get(id)?.seq),
       revisions: db.prepare('SELECT * FROM revisions WHERE projectId = ? ORDER BY rowid').all(id) as unknown as Revision[],
       messages: db.prepare('SELECT data FROM messages WHERE projectId = ? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Message),
       runs: db.prepare('SELECT data FROM runs WHERE projectId = ? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Run),
@@ -154,6 +156,14 @@ export function createStore({ dataDir }: { dataDir: string }) {
     db.prepare('UPDATE drafts SET code = ?, version = version + 1, codeHash = ?, updatedAt = ? WHERE projectId = ? AND version = ?').run(code, codeHash(code), now, id, expectedVersion);
     db.prepare('UPDATE projects SET updatedAt = ? WHERE id = ?').run(now, id);
     const updated = draft(id);
+    for (const row of db.prepare("SELECT proposals.id,proposals.data FROM proposals JOIN runs ON proposals.runId = runs.id WHERE runs.projectId = ? AND json_extract(proposals.data,'$.status') = 'pending'").all(id)) {
+      const proposal = JSON.parse(row.data as string) as Proposal;
+      if (proposal.baseDraftVersion !== updated.version || proposal.baseCodeHash !== updated.codeHash || proposal.baseCode !== updated.code) {
+        proposal.status = 'stale';
+        db.prepare('UPDATE proposals SET data = ? WHERE id = ?').run(JSON.stringify(proposal), proposal.id);
+        appendEvent({ type: 'proposal.updated', projectId: id, runId: proposal.runId, data: proposal });
+      }
+    }
     appendEvent({ type: 'draft.updated', projectId: id, data: updated });
     return updated;
   }
