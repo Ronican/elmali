@@ -82,13 +82,11 @@ export class CodexTransport {
         if (!value.method) {
           const pending = typeof value.id === 'number' ? this.pending.get(value.id) : undefined;
           if (!pending) continue;
+          // Never expose untrusted provider errors or account secrets to consumers.
+          const error = 'error' in value ? new CodexError(failureCode(record(value.error).data)) : undefined;
           clearTimeout(pending.timer);
           this.pending.delete(value.id as number);
-          // Never expose untrusted provider errors or account secrets to consumers.
-          if ('error' in value) {
-            const error = record(value.error);
-            pending.reject(new CodexError(failureCode(error.data)));
-          }
+          if (error) pending.reject(error);
           else pending.resolve(value.result);
         } else this.onMessage(value as RpcMessage);
       }

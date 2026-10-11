@@ -40,6 +40,57 @@ it('malformed protocol rejects outstanding work without retaining raw data', asy
   expect(failure).toHaveBeenCalledOnce();
 });
 
+it.each([{ error: null }, { error: [] }, { error: 'PRIVATE-secret' }, { error: 1 }, { error: false }])(
+  'rejects all pending callers exactly once after a matched malformed RPC error: %j',
+  async ({ error }) => {
+    vi.useFakeTimers();
+    const failure = vi.fn();
+    const resolved = vi.fn();
+    const rejected = vi.fn();
+    const rpc = new CodexTransport(() => {}, () => {}, 100, failure);
+    try {
+      void rpc.request('initialize', {}).then(resolved, rejected);
+      void rpc.request('account/read', {}).then(resolved, rejected);
+      rpc.receive(Buffer.from(JSON.stringify({ id: 1, error }) + '\n'));
+      const timersAfterFailure = vi.getTimerCount();
+      rpc.close();
+      rpc.receive(Buffer.from('{"id":1,"result":{"late":true}}\n'));
+      await vi.runAllTimersAsync();
+
+      expect(failure).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: 'Invalid Codex protocol frame' }));
+      expect(resolved).not.toHaveBeenCalled();
+      expect(rejected).toHaveBeenCalledTimes(2);
+      for (const [reason] of rejected.mock.calls) {
+        expect(reason).toMatchObject({ message: 'Invalid Codex protocol frame' });
+        expect(String(reason)).not.toContain('PRIVATE-secret');
+      }
+      expect(timersAfterFailure).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+      await expect(rpc.request('model/list', {})).rejects.toThrow('Codex transport closed');
+    } finally { rpc.close(); vi.useRealTimers(); }
+  },
+);
+
+it.each([{}, { message: 'PRIVATE-secret', data: null }])(
+  'sanitizes a matched RPC error record without closing other pending callers: %j',
+  async (error) => {
+    vi.useFakeTimers();
+    const failure = vi.fn();
+    const rpc = new CodexTransport(() => {}, () => {}, 100, failure);
+    try {
+      const result = rpc.request('turn/start', {}).catch((reason: unknown) => reason);
+      const other = rpc.request('account/read', {});
+      rpc.receive(Buffer.from(JSON.stringify({ id: 1, error }) + '\n'));
+      expect(await result).toMatchObject({ code: 'PROVIDER_UNAVAILABLE', message: 'PROVIDER_UNAVAILABLE' });
+      expect(vi.getTimerCount()).toBe(1);
+      rpc.receive(Buffer.from('{"id":2,"result":{"ok":true}}\n'));
+      expect(await other).toEqual({ ok: true });
+      expect(failure).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { rpc.close(); vi.useRealTimers(); }
+  },
+);
+
 it('maps subscription authentication and limit RPC errors without leaking raw provider text', async () => {
   for (const [codexErrorInfo, expected] of [['unauthorized', 'AUTH_REQUIRED'], ['usageLimitExceeded', 'RATE_LIMITED']]) {
     const rpc = new CodexTransport(() => {}, () => {});
