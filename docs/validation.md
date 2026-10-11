@@ -17,6 +17,24 @@ Güncel root f9263ab: kaynaklı üretim/child bütçeleri, chat/diff/transport, 
 
 Bekleyen kabul işleri: sessiz runtime/evaluation bağlantısının son regression'ları, birleşmiş E01–E11 tarayıcı kontrolü, bağımsız R02 review, iki modda10 istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz.
 
+## Kabul senaryoları ve kanıt yolları
+
+Bu tablo testlerin yerini gösterir; son birleşmiş browser kontrolü ve canlı değerlendirme sonucunun yerine geçmez. Unit/sınır testleri yukarıdaki437 testlik root koşusuna dahildir. Gerçek model, gerçek ses ve fixture kanıtları ayrı tutulur.
+
+| Senaryo | Otomatik davranış kontrolü | Gerçek deney / kalan kabul |
+|---|---|---|
+| E01 abonelik/protokol | `tests/codex-transport.test.ts`, `tests/codex-provider.test.ts`, run HTTP izin/hata testleri | G01/T05; canlı kota/logout denenmedi |
+| E02 motor/izolasyon | `tests/audio-smoke.spec.ts`, `tests/strudel-examples.test.ts` | G02; OS heap sınırı ölçülmedi |
+| E03 manuel edit/stale | `src/project-state.test.ts`, `tests/studio.spec.ts` | Son birleşmiş browser koşusu bekliyor |
+| E04 kısmi karar/idempotency | `server/proposals.test.ts`, `tests/studio.spec.ts` | A ret/B kabul/reload; A kabul/reload/B kabul; hatalı aday kalıcılığı |
+| E05 Uygula/Stop/ses sahibi | `src/transport.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | G03 gerçek ses saati; son UI birleşimi bekliyor |
+| E06 crash/reload/restore | `server/app.test.ts`, `server/store.test.ts`, `tests/runs-http.test.ts`, `tests/recovery.spec.ts` | Gerçek SQLite yeniden açılışı, HTTP/SSE reconnect; reload otomatik üretim/ses yok |
+| E07 kaynak/tarif kapsamı | `server/retrieval.test.ts`, `server/compose.test.ts`, `tests/strudel-examples.test.ts` |22 tür kartı/5 çalışan tarif; müzikal kalite genellenmez |
+| E08 bilgi/tercih güveni | `server/knowledge.test.ts`, `server/preferences.test.ts`, `server/research.test.ts` | Köken/karantina/version/injection; model eğitimi iddiası yok |
+| E09 bütçe/alt görev/iptal | `server/runs.test.ts`, `server/orchestrator.test.ts`, `tests/runs-http.test.ts` | G04; T13 üç ürün run'ı ve gerçek child interruption |
+| E10 sağlık/preview | `tests/audio-analysis.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | Gerçek pre-safety ses ölçümü; dinleme pending |
+| E11 Türkçe uçtan uca | `tests/bootstrap.spec.ts`, `tests/editor.spec.ts`, `tests/recovery.spec.ts`, `tests/studio.spec.ts` | Son birleşmiş UI suite ve40 gerçek istek bekliyor |
+
 ## 12:34–12:36 UTC entegrasyon hatası
 
 UI checkpoint6571d85 sonrası `npm run test:e2e -- tests/bootstrap.spec.ts tests/editor.spec.ts tests/recovery.spec.ts tests/studio.spec.ts` yanlış launcher varsayılanını ortaya çıkardı: fixture yalnız `ELMALI_STUDIO_FIXTURE=1` ile seçildiği için normal suite gerçek resmi Codex sağlayıcısına bağlandı. Sonuç10 passed/7 failed,2.2 dakika; fixture beklenen kodu gerçek modelden beklemek doğru test değildir.
