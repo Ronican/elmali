@@ -7,10 +7,10 @@ export interface BriefInput {
 }
 export interface MusicalBrief {
   projectId: string; request: string; currentDraft: Draft;
-  genreInfluences: string[]; tempoBpm: number | null; durationSeconds: number; energy: 'low' | 'medium' | 'high' | null;
+  genreInfluences: string[]; tempoBpm: number | null; requestedDurationSeconds: number | null; durationSeconds: number; energy: 'low' | 'medium' | 'high' | null;
   layers: string[]; preserve: string[]; constraints: { messageId: string; text: string }[]; ambiguity: string[];
   history: { role: Message['role']; content: string; applied: false; truncated: boolean }[];
-  omittedMessages: number;
+  omittedMessages: number; omittedProposals: number;
   proposals: { id: string; status: Proposal['status']; applied: false }[];
 }
 export function boundedText(value: string, bytes: number): string {
@@ -58,10 +58,10 @@ export function buildBrief(input: BriefInput): MusicalBrief {
   if (!genreInfluences.length) ambiguity.push('Tür etkisi belirtilmedi veya yerel katalogda bulunamadı.');
   const layers = [['drums', /davul|drum|kick|hi.?hat/i], ['bass', /bass|\bbas\b/i], ['melody', /melodi|melody/i], ['harmony', /akor|chord|armoni|harmony/i]] as const;
   return { projectId: input.projectId, request: input.request, currentDraft: { ...input.draft },
-    genreInfluences, tempoBpm, durationSeconds: duration !== null && duration >= 30 && duration <= 90 ? duration : 60, energy,
+    genreInfluences, tempoBpm, requestedDurationSeconds: duration, durationSeconds: duration !== null && duration >= 30 && duration <= 90 ? duration : 60, energy,
     layers: layers.filter(([, pattern]) => pattern.test(input.request)).map(([role]) => role),
     preserve: [...new Set(constraints.filter(constraint => preservation.test(constraint.text)).map(constraint => constraint.text))], constraints, ambiguity,
-    omittedMessages: Math.max(0, input.messages.length - 12),
+    omittedMessages: Math.max(0, input.messages.length - 12), omittedProposals: Math.max(0, input.proposals.length - 20),
     history: input.messages.slice(-12).map(({ role, content }) => ({ role, content: boundedText(content, 512), applied: false, truncated: Buffer.byteLength(content) > 512 })),
     proposals: input.proposals.slice(-20).map(({ id, status }) => ({ id, status, applied: false })) };
 }
