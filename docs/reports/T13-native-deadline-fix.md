@@ -45,9 +45,15 @@ Exit 0: **18 passed /40 skipped**. Final matrix additionally covers delayed orig
 
 `npm run typecheck`, `npm run lint`, `npm run build`, and `git diff --check` exited 0. Build preceded the full suite to satisfy existing studio-host static artifact prerequisites. Build retained the existing >500-KiB client chunk advisory; Node retained its experimental SQLite warning.
 
-2026-10-11 18:17:24 TRT: `ELMALI_TEST_PORT=4316 npm test -- --no-file-parallelism` exited 0: **542/542 tests, 38 files**, 22.17s. No source changed after these checks. Local implementation commit `62f270d` contains only `server/runs.ts` and `tests/runs-http.test.ts`; this report is a separate documentation commit. Coordinator inbox checked after tests and before report creation; no follow-up present.
+2026-10-11 18:17:24 TRT: `ELMALI_TEST_PORT=4316 npm test -- --no-file-parallelism` exited 0: **542/542 tests, 38 files**, 22.17s. No backend/test source changed after these checks. Local implementation commit `62f270d` contains only `server/runs.ts` and `tests/runs-http.test.ts`; initial report commit is `08af5dc`. Coordinator inbox checked after tests and before report creation; no follow-up present at that checkpoint.
 
-Changed files: `server/runs.ts`, `tests/runs-http.test.ts`, `docs/reports/T13-native-deadline-fix.md`. Reused existing persistence, validation, clock and cleanup; no dependency added. No model, effort, budget, prompt, schema, shared/package/lock, migration, plan, UI/audio/harness or historical evaluation changes. No new workers, live Codex, browser, audio, or product research network execution.
+Changed files: `server/runs.ts`, `tests/runs-http.test.ts`, `docs/reports/T13-native-deadline-fix.md`, plus the expressly authorized static copy below in `src/chat.tsx`. Reused existing persistence, validation, clock and cleanup; no dependency added. No model, effort, budget, prompt, schema, shared/package/lock, migration, plan, audio/harness or historical evaluation changes. No new workers, live Codex, browser, audio, or product research network execution.
+
+## Authorized Turkish outcome copy
+
+Final pre-completion inbox check received coordinator message `msg_9664742a819b`, extending scope only to clear Turkish text for lowercase `finishReason='budget'` in `src/chat.tsx`. Existing reason lookup otherwise displayed raw English `budget`. One mapping now says: “Üretim bütçesi bitti. Kod hazırlık kontrollerinden geçen aday öneri olarak sunuldu.” Copy describes preparation checks and does not claim audioHealth or listening passed. No other UI behavior changed.
+
+Coordinator explicitly requested no artificial test for static copy; source review verified the existing finishReason lookup uses the new key. `npm run typecheck`, `npm run lint`, and `git diff --check` were rerun after this one-line copy change and exited 0. No browser was used. Copy/report follow-up is a small separate local commit; final SHA is supplied in worker_done.
 
 ## Remaining risk
 

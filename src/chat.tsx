@@ -5,7 +5,7 @@ import type { ProjectState, StudioState } from './project-state';
 import { KnowledgePanel, SourceList } from './sources';
 
 export const runText: Record<RunStatus, string> = { queued: 'Sırada', running: 'Üretiyor', waiting_input: 'Yanıt bekliyor', completed: 'Tamamlandı', failed: 'Başarısız', cancelled: 'İptal edildi', interrupted: 'Kesildi · yeniden gönderin' };
-const failures: Record<string, string> = { AUTH_REQUIRED: 'Codex girişi gerekiyor. Resmi Codex girişini tamamlayıp bağlantıyı yeniden deneyin.', RATE_LIMITED: 'Abonelik limiti doldu. Daha sonra tekrar deneyin.', PROVIDER_UNAVAILABLE: 'Codex bağlantısı kesildi. Bağlantıyı yeniden deneyin.', BUDGET_EXCEEDED: 'Üretim bütçesi bitti. İsteği daraltıp yeniden gönderin.', INPUT_TIMEOUT: 'Yanıt süresi doldu.', VALIDATION_FAILED: 'Kod önerisi doğrulanamadı. Taslağınız değişmedi.' };
+const failures: Record<string, string> = { AUTH_REQUIRED: 'Codex girişi gerekiyor. Resmi Codex girişini tamamlayıp bağlantıyı yeniden deneyin.', RATE_LIMITED: 'Abonelik limiti doldu. Daha sonra tekrar deneyin.', PROVIDER_UNAVAILABLE: 'Codex bağlantısı kesildi. Bağlantıyı yeniden deneyin.', BUDGET_EXCEEDED: 'Üretim bütçesi bitti. İsteği daraltıp yeniden gönderin.', budget: 'Üretim bütçesi bitti. Kod hazırlık kontrollerinden geçen aday öneri olarak sunuldu.', INPUT_TIMEOUT: 'Yanıt süresi doldu.', VALIDATION_FAILED: 'Kod önerisi doğrulanamadı. Taslağınız değişmedi.' };
 function InputPanel({ request, studio, busy }: { request: InputRequest; studio: ProjectState; busy: boolean }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const run = (response: unknown) => { void studio.input(request.requestId, response).catch(() => {}); };
