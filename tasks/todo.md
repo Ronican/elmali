@@ -55,13 +55,15 @@ Doğrulama: gerçek Chromium'da ses çıkışı, Stop, bozuk pattern, engellenmi
 
 ## Faz 2 — İlk çalışan ürün akışı
 
-### [ ] T04 — Yerel proje kaydı
+### [x] T04 — Yerel proje kaydı
 
 Sözleşme: PRJ-01/02/04; contracts HTTP/veri bölümü.
 
-- [ ] T04.1 — SQLite sürücüsü kararı, veri dizini, schema sürümü; proje/draft/revision için ilk migration.
-- [ ] T04.2 — Proje oluştur/aç, draft version ve mod ayarı settingsVersion kontrolü; transaction/idempotency yardımcıları gereken endpoint'lerde. Mod üretim yapılmadan kalıcıdır.
-- [ ] T04.3 — Same-origin oturum/CSRF sınırı, yetkisiz Origin/Host testleri; tutarlı yedek/ayrı dizine geri yükleme deneyi.
+- [x] T04.1 — SQLite sürücüsü kararı, veri dizini, schema sürümü; proje/draft/revision için ilk migration.
+- [x] T04.2 — Proje oluştur/aç, draft version ve mod ayarı settingsVersion kontrolü; transaction/idempotency yardımcıları gereken endpoint'lerde. Mod üretim yapılmadan kalıcıdır.
+- [x] T04.3 — Same-origin oturum/CSRF sınırı, yetkisiz Origin/Host testleri; tutarlı yedek/ayrı dizine geri yükleme deneyi.
+
+Kanıt: [T04 raporu](../docs/reports/T04-persistence.md), kaynak 919d099/fa86015/afd341f/668db91 → integration cf0eda8/403b654/626b778/136079a. Birleşmiş `npm test` → 45/45 (4 dosya, varsayılan paralellik); typecheck/lint/build geçti; geçici DB'li Chromium 1/1. Gerçek SQLite rollback, iki süreç yazarı, kayıp yanıt retry, version conflict, ayrı dizinde tutarlı backup/restore ve Unicode CSRF regression doğrulandı. Kalan: run/proposal akışı ve autosave T05/T06/T08'de; G01–G04 tamamlanmadı.
 
 Bağımlılık: T01 HTTP/test ve ortak tip temeli; Codex hesabı/gerçek tur gerektirmez. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `server/local-session.ts`, `server/projects.test.ts`.
 
