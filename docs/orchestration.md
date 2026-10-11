@@ -14,4 +14,11 @@ Plan/SPEC/contracts/todo ve entegrasyon koordinatörde. T01 boyunca package/lock
 
 ## Lifecycle eşlemesi
 
-Task/Dispatch kayıtları ilk worker-start receipt'lerinden sonra buraya yazılır. Ürün tamamlanması yalnız tasks/todo.md'de entegrasyon kanıtıyla işaretlenir. Runtime timeout'u ölüm kanıtı sayılmaz. Settlement sonrası immediate reuse veya release, ardından delivery ack.
+| Dilim | Orca Task / Dispatch | Child worktree | Git başlangıcı | Terminal |
+|---|---|---|---|---|
+| R00 plan review | task_0486b92114b5 / ctx_6625fd8b0b39 | /Users/ronican/orca/workspaces/elmali/elmali-r00-review | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_873fd8d9-daa0-4b83-9ecd-75d36a1f4914 |
+| T01 temel | task_9b5b4582f5f9 / ctx_7702c25d372c | /Users/ronican/orca/workspaces/elmali/elmali-t01-bootstrap | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_8e947607-2ebe-4dd5-9c5d-0f31fa89d19f |
+
+İki başlangıç receipt'i `ready`, `turnStart: observed`; requested/effective model `gpt-6.1-sol`, effort `high`. Setup hook bulunmadı; child oluşturma başarılı. Her iki child HEAD ayrıca Git ile doğrulandı.
+
+Ürün tamamlanması yalnız tasks/todo.md'de entegrasyon kanıtıyla işaretlenir. Runtime timeout'u ölüm kanıtı sayılmaz. Settlement sonrası immediate reuse veya release, ardından delivery ack.
