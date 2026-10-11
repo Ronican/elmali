@@ -92,3 +92,45 @@ it('real localhost SSE disconnect/resume replays increasing seq once with no mod
   expect(resumed.at(-1)!.type).toBe('run.finished'); expect(f.provider.starts).toBe(1);
   expect((await f.app.inject({ method: 'POST', url: `/api/runs/${response.json().runId}/cancel`, headers: f.headers, payload: { commandId: 'terminal' } })).json().run.status).toBe('completed');
 });
+it('run HTTP boundaries reject malformed IDs/bodies, UTF8 limits, foreign origin and missing CSRF without generation', async () => {
+  const f = await fixture(); const url = `/api/projects/${f.projectId}/runs`;
+  const valid = { commandId: 'run', message: 'techno', mode: 'fast', expectedDraftVersion: 0 };
+  for (const payload of [null, [], {}, { ...valid, unknown: true }, { ...valid, commandId: '../outside' }, { ...valid, message: 'ş'.repeat(16385) }, { ...valid, mode: 'deep' }, { ...valid, expectedDraftVersion: '0' }, { ...valid, message: '' }]) {
+    const response = await f.app.inject({ method: 'POST', url, headers: { ...f.headers, 'content-type': 'application/json' }, payload: JSON.stringify(payload) });
+    expect(response.statusCode).toBe(400); expect(response.json().error.code).toBe('VALIDATION_FAILED');
+  }
+  for (const headers of [{ ...f.headers, origin: 'null' }, { ...f.headers, host: 'evil:4311' }, { ...f.headers, 'x-csrf-token': '' }]) {
+    expect((await f.app.inject({ method: 'POST', url, headers, payload: valid })).statusCode).toBe(403);
+  }
+  expect((await f.app.inject({ method: 'POST', url: '/api/projects/a%2Fb/runs', headers: f.headers, payload: valid })).statusCode).toBe(400);
+  expect((await f.app.inject({ url: `/api/projects/${f.projectId}/events?after=-1`, headers: f.headers })).statusCode).toBe(400);
+  expect((await f.app.inject({ url: `/api/projects/${f.projectId}/events?after=999999`, headers: f.headers })).statusCode).toBe(409);
+  expect((await f.app.inject({ url: `/api/projects/${f.projectId}/events`, headers: { host } })).statusCode).toBe(401);
+  expect(f.provider.starts).toBe(0); expect(f.store.getProject(f.projectId).runs).toHaveLength(0);
+});
+it('manual draft edit during provider work yields durable stale proposal; foreign turn is ignored and error details sanitized', async () => {
+  const f = await fixture(); await f.start();
+  f.store.writeDraft(f.projectId, { commandId: 'manual', code: 'my edit', expectedVersion: 0 });
+  for (const listener of f.provider.listeners) listener({ type: 'finished', threadId: 'thread', turnId: 'foreign-turn', status: 'completed', text: candidate });
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  expect(f.store.getProject(f.projectId).proposals[0].status).toBe('stale'); expect(f.store.getProject(f.projectId).draft.code).toBe('my edit');
+});
+it('untrusted provider failure never exposes raw reason and command reuse conflicts', async () => {
+  const f = await fixture(); const response = await f.start();
+  expect((await f.start({ message: 'different' })).json().error.code).toBe('VERSION_CONFLICT');
+  f.provider.emit({ type: 'finished', status: 'failed', text: '', reason: 'secret token and stack' });
+  await new Promise(resolve => setImmediate(resolve));
+  const snapshot = f.store.getProject(f.projectId);
+  expect(snapshot.runs[0]).toMatchObject({ status: 'failed', finishReason: 'PROVIDER_UNAVAILABLE' });
+  expect(JSON.stringify(snapshot)).not.toContain('secret token');
+  expect((await f.app.inject({ method: 'POST', url: `/api/runs/${response.json().runId}/input`, headers: f.headers, payload: { commandId: 'late', requestId: 'q', response: 'approve' } })).statusCode).toBe(409);
+});
+it('malformed provider question fails safely without persisting unbounded public input or answering', async () => {
+  const f = await fixture(); await f.start();
+  f.provider.emit({ type: 'input', request: { requestId: 'q', kind: 'question', prompt: 'tempo?' },
+    questions: [{ id: 'q', question: 'ş'.repeat(16385), options: [] }] });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.store.getProject(f.projectId).runs[0]).toMatchObject({ status: 'failed', finishReason: 'VALIDATION_FAILED' });
+  expect(f.store.getProject(f.projectId).runs[0].inputRequest).toBeUndefined(); expect(f.provider.answers).toHaveLength(0);
+});

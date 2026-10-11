@@ -28,3 +28,36 @@ Full suite at first composition checkpoint: `npm test` → 139/139 (14 files). `
 Own partial acceptance event regression RED: received `['stale','pending']` instead of `['pending']`. `commitRevision` checks accepting proposal ownership and skips only that proposal when marking other pending proposals stale. GREEN: `npm test -- server/proposals.test.ts server/app.test.ts tests/runs-http.test.ts` → 20/20, typecheck/lint passed.
 
 Canonical output `{code,explanation,sourceIds,samples}`: sources not selected in T05 means `sourceIds:[]`, named samples must exist in shipped manifest. This verifies schema/resource metadata only; browser/audio validation remains `not_run`.
+
+## Final verification and real smoke
+
+Provider/HTTP/SSE/product composition slice: `e3f3305`.
+
+Additional RED: `npm test -- tests/runs-http.test.ts -t 'malformed provider question'` expected `failed/VALIDATION_FAILED`, received `waiting_input` for oversize Unicode question. GREEN bounds entire public request, question count/IDs/options/text, rejects duplicate/prototype IDs, and preserves only public fields. Other supplemental HTTP/manual-stale/resource/secret tests were already GREEN; they are coverage, not fabricated RED evidence.
+
+Final `npm test` → **149/149, 15 files**; `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check` passed. No package/lock changes. Existing restore and store regression callers still pass. Real localhost listener/SSE test uses assigned 4311; SQLite tests use fresh OS temp directories.
+
+`ELMALI_CODEX_SMOKE=1 node tests/runs-codex-smoke.mjs` → **passed** through actual product HTTP + SQLite + official Codex adapter, using ChatGPT subscription and 7 available models. One actual full candidate was persisted as a proposal, draft stayed empty/version0, persisted thread resumed in a new provider process, and a second bounded turn cancelled with native confirmation. No permission/question was default-approved. Resource released to coordinator after smoke; no further real calls performed.
+
+Sanitized evidence: `/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t05-live-yyhiUU/summary.json` (public candidate/thread ID/status only). Actual candidate:
+
+```js
+setcps(132/60/4)
+note("c2 ~ c2 c2 ~ eb2 bb1 c2").s("sawtooth").lpf(650).decay(0.12).sustain(0).release(0.05).gain(0.6)
+```
+
+## API and integration handoff
+
+- `createRunService({store,provider,inputTimeoutMs?,sampleNames?})`: `start(projectId,command)`, `cancel(runId,{commandId})`, `input(runId,{commandId,requestId,response})`, `status()`, `close()`; typed `RunProvider` is the existing official adapter subset. `AppOptions.provider` is explicit test injection; production index supplies none and never imports fixtures.
+- `POST /api/projects/:id/runs` → 202 `{runId,run}`; cancel/input → `{run}`; status → `{status,models}`. Input question response is `{[questionId]:string[]}`, isolated permission responses are only `decline`/`cancel`. `Run.inputRequest` persists the current public request; additional requests are kept internally until resolved/terminal.
+- Proposal PATCH → `{proposal,validationStatus:'not_run'}`; decisions → `{proposal,draft,revision?,validationStatus:'not_run'}`. Version/base conflicts are 409; strict body/ID/text bounds apply. Accept does not play audio.
+- SSE `GET /api/projects/:id/events`: `Last-Event-ID` takes precedence over `after`; frames are `id: seq` and `data: AppEvent`. Replay polls persisted events every25ms, monotonically advances seq, closes slow consumers for resumable replay, and never calls provider. Atomic snapshot `lastSeq` establishes the reconnect cursor; future cursors return409 for snapshot refresh.
+- Decision SQL row `{id,projectId,revisionId:null|id,commandId,data}` with data `{action,proposalId,before:Proposal,after:Proposal,acceptedCodeHash:null|sha256}`; join `before.runId` to `Run.inputSnapshot.message` for original intent. Ret-only has null revision/hash. Partial accept advances base triple to new draft atomically, preserving original generation snapshot on Run.
+
+## Changed files / limits
+
+Own edits: `server/run-state.ts`, `server/runs.ts`, `server/events.ts`, `server/proposals.ts`, `server/runs.test.ts`, `server/proposals.test.ts`, transferred `server/store.ts`, `server/app.ts`, `server/app.test.ts`, `tests/runs-fixture.ts`, `tests/runs-http.test.ts`, `tests/runs-codex-smoke.mjs`, `tests/fixtures/provider-output-valid.json`, this report. Shared input type change is coordinator-authored/cherry-picked, not independently edited.
+
+Existing JSON tables, `store.command`, transaction/event/history helpers and official adapter reused; no new migrations, dependencies, provider framework, fake runtime fallback, or audio changes. Store/service shutdown order closes service/provider before DB. Recovery assumes the product's single backend process; multi-server live lease coordination is outside this dispatch.
+
+Not checked: UI browser flow or audio execution/listening. All code safety/runtime/audio checks remain `not_run`; saved invalid merged code is not playable evidence. T11/T13 own richer context/retrieval/source filtering and full mode orchestration policy; current source IDs are deliberately empty. Native provider output transport has its existing256KiB combined response cap even though the candidate code boundary allows256KiB; oversize provider output fails safely. Supplemental cases were not falsely labeled RED. No pending implementation blockers in this dispatch.

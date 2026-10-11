@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createStore, StoreError } from './store.ts';
 import { createRunState } from './run-state.ts';
+import { parseCandidate } from './runs.ts';
 
 const cleanups: (() => unknown | Promise<unknown>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -34,4 +35,10 @@ it.each(['queued','running','waiting_input'] as const)('restart interrupts %s wi
   expect(state.get(run.id).inputRequest).toBeUndefined();
   expect(store.getProject(projectId).messages[0].content).toBe('persist me');
   expect(state.start(projectId, { commandId: 'new', message: 'new request', mode: 'fast', expectedDraftVersion: 0 }).status).toBe('queued');
+});
+it('candidate metadata accepts only selected resources without claiming audio validity', () => {
+  const output = { code: 's("elmali_kick")', explanation: 'kick', sourceIds: [], samples: ['elmali_kick'] };
+  expect(parseCandidate(JSON.stringify(output), ['elmali_kick'])).toEqual(output);
+  expect(() => parseCandidate(JSON.stringify(output))).toThrowError(expect.objectContaining({ code: 'VALIDATION_FAILED' }));
+  expect(() => parseCandidate(JSON.stringify({ ...output, sourceIds: ['invented'] }), ['elmali_kick'])).toThrowError(expect.objectContaining({ code: 'VALIDATION_FAILED' }));
 });

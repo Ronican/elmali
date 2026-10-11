@@ -71,8 +71,21 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
           state.save(run);
           store.appendEvent({ type: 'message.delta', projectId: run.projectId, runId: id, data: { messageId, delta: event.text } });
         } else if (event.type === 'input') {
-          const request: InputRequest = { ...event.request, ...(event.questions ? { questions: event.questions } : {}) };
+          if (!['permission','question'].includes(event.request.kind)) throw new StoreError(400, 'VALIDATION_FAILED', 'Soru türü geçersiz.');
+          const request: InputRequest = { requestId: event.request.requestId, kind: event.request.kind, prompt: event.request.prompt,
+            ...(event.request.kind === 'permission' ? { options: ['decline','cancel'] } : {}) };
           assertId(request.requestId); assertText(request.prompt, 32 * 1024);
+          if (request.kind === 'question') {
+            if (!Array.isArray(event.questions) || event.questions.length < 1 || event.questions.length > 8) throw new StoreError(400, 'VALIDATION_FAILED', 'Soru listesi geçersiz.');
+            request.questions = event.questions.map(question => {
+              assertId(question.id); assertText(question.question, 32 * 1024);
+              if (['__proto__','constructor','prototype'].includes(question.id) || !Array.isArray(question.options) || question.options.length > 32) throw new StoreError(400, 'VALIDATION_FAILED', 'Soru kimliği veya seçenekleri geçersiz.');
+              question.options.forEach(option => assertText(option, 1024));
+              return { id: question.id, question: question.question, options: question.options };
+            });
+            if (new Set(request.questions.map(question => question.id)).size !== request.questions.length) throw new StoreError(400, 'VALIDATION_FAILED', 'Soru kimliği tekrarlandı.');
+          }
+          assertText(JSON.stringify(request), 32 * 1024);
           if (run.inputRequests?.some(r => r.requestId === request.requestId)) return;
           run.inputRequests = [...(run.inputRequests ?? []), request];
           if (run.inputRequests.length > 8) throw new StoreError(400, 'VALIDATION_FAILED', 'Çok fazla soru.');

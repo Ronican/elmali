@@ -30,6 +30,7 @@ it('product mounts official provider seam, proposals/recovery routes and preserv
   const fresh = { host, origin, cookie: String(nextSession.headers['set-cookie']).split(';')[0], 'x-csrf-token': nextSession.json().csrfToken };
   const reopened = (await next.inject({ url, headers: fresh })).json();
   expect(reopened.proposals[0]).toMatchObject({ version: 2, status: 'pending', candidateCode: 'candidate-left' }); expect(reopened.draft.code).toBe('');
+  expect(reopened.messages.at(-1).content).toBe(JSON.parse(candidate).explanation);
   expect(nextProvider.starts).toBe(0); expect(nextProvider.connections).toBe(0);
   const accepted = await next.inject({ method: 'POST', url: `/api/proposals/${proposalId}/decisions`, headers: fresh, payload: { commandId: 'accept', action: 'accept_all', resolvedCode: 'broken(', expectedDraftVersion: 0, expectedProposalVersion: 2 } });
   expect(accepted.json()).toMatchObject({ draft: { version: 1, code: 'broken(' }, validationStatus: 'not_run' });
