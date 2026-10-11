@@ -169,8 +169,8 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
             track(id, work);
           } else {
             const reason = ['PROVIDER_UNAVAILABLE','AUTH_REQUIRED','RATE_LIMITED','BUDGET_EXCEEDED','VALIDATION_FAILED'].includes(event.reason ?? '') ? event.reason : 'PROVIDER_UNAVAILABLE';
-            terminal(run, event.status === 'cancelled' ? 'cancelled' : 'failed', reason);
-            void cleanup(id);
+            if (event.status !== 'cancelled' && reason === 'BUDGET_EXCEEDED') finishBudget(id);
+            else { terminal(run, event.status === 'cancelled' ? 'cancelled' : 'failed', reason); void cleanup(id); }
           }
         }
       });
@@ -226,6 +226,12 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
     });
     void cleanup(id);
   }
+  function finishBudget(id: string) {
+    const run = state.get(id); if (!activeRun(run)) return;
+    const candidate = validatedCandidates.get(id);
+    if (candidate) saveCandidate(id, candidate, 'budget');
+    else { terminal(run, 'failed', 'BUDGET_EXCEEDED'); void cleanup(id); }
+  }
   async function completeCandidate(id: string, event: CodexEvent & { type: 'finished' }) {
     try {
       let run = state.get(id); if (!activeRun(run)) return;
@@ -269,8 +275,12 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
             outputSchema: candidateSchema, deadlineMs: Math.max(1, clocks.get(id)!.remaining()) });
           const latest = state.get(id); latest.providerIds = { ...latest.providerIds, ...ids }; state.save(latest);
           if (!activeRun(latest)) await provider.cancel(event.threadId);
-        } catch (cause) { terminal(state.get(id), 'failed', failureCode(cause)); void cleanup(id); }
-      } else { terminal(run, 'failed', error instanceof StoreError ? error.code : failureCode(error)); void cleanup(id); }
+        } catch (cause) {
+          if (failureCode(cause) === 'BUDGET_EXCEEDED') finishBudget(id);
+          else { terminal(state.get(id), 'failed', failureCode(cause)); void cleanup(id); }
+        }
+      } else if (failureCode(error) === 'BUDGET_EXCEEDED') finishBudget(id);
+      else { terminal(run, 'failed', error instanceof StoreError ? error.code : failureCode(error)); void cleanup(id); }
     }
   }
   const unsubscribe = provider.subscribe(receive);
@@ -348,7 +358,8 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
       if (!activeRun(run)) await provider.cancel(threadId);
     } catch (error) {
       const run = state.get(id);
-      terminal(run, 'failed', error instanceof StoreError && error.code === 'VALIDATION_FAILED' ? 'VALIDATION_FAILED' : failureCode(error));
+      if (failureCode(error) === 'BUDGET_EXCEEDED') finishBudget(id);
+      else terminal(run, 'failed', error instanceof StoreError && error.code === 'VALIDATION_FAILED' ? 'VALIDATION_FAILED' : failureCode(error));
       // Ambiguous start errors require provider teardown before another foreground is allowed.
       void cleanup(id);
     }
@@ -365,7 +376,7 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
       const run = state.start(projectId, input, validateRuntime);
       if (!launched.has(run.id) && activeRun(state.get(run.id))) {
         controllers.set(run.id, new AbortController());
-        clocks.set(run.id, createActiveClock(Date.parse(run.deadline) - modePolicy(run.mode).budgetMs, modePolicy(run.mode).budgetMs, () => { const candidate = validatedCandidates.get(run.id); if (candidate) saveCandidate(run.id, candidate, 'budget'); else { terminal(state.get(run.id), 'failed', 'BUDGET_EXCEEDED'); void cleanup(run.id); } }));
+        clocks.set(run.id, createActiveClock(Date.parse(run.deadline) - modePolicy(run.mode).budgetMs, modePolicy(run.mode).budgetMs, () => finishBudget(run.id)));
         track(run.id, Promise.resolve().then(() => launch(run.id)));
       }
       return { runId: run.id, run };

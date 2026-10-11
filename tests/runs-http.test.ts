@@ -7,6 +7,23 @@ import { createStore, StoreError } from '../server/store.ts';
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 async function fixture(timeout?: number) { const f = await runsFixture(timeout); cleanups.push(() => f.close()); return f; }
+async function preparedReview() {
+  const f = await fixture();
+  const runtimeId = (await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+    payload: { commandId: 'prepared-runtime', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } })).json().runtimeId;
+  const id = (await f.start({ mode: 'standard', runtimeId })).json().runId;
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+  const request = f.store.getProject(f.projectId).validationRequests[0].data;
+  const response = await f.app.inject({ method: 'POST', url: `/api/validations/${request.validationId}/result`, headers: f.headers, payload: {
+    commandId: 'prepared-validation', assignedRuntimeId: request.assignedRuntimeId, runtimeEpoch: request.runtimeEpoch, codeHash: request.codeHash,
+    engineVersion: request.engineVersion, sampleManifestVersion: request.sampleManifestVersion,
+    checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } } });
+  expect(response.statusCode).toBe(200); await new Promise(resolve => setImmediate(resolve));
+  expect(f.service.state.get(id).status).toBe('running');
+  const childId = f.service.state.get(id).providerIds.childThreadIds![0];
+  expect(childId).toBe('thread-2');
+  return { f, id, childId };
+}
 it('Fast repairs one invalid candidate through SQLite without children or draft changes', async () => {
   const f = await fixture(); const response = await f.start();
   const draft = f.store.getProject(f.projectId).draft;
@@ -364,14 +381,22 @@ it.each(['sourceIds','samples'] as const)('live candidate %s must stay in select
   expect(f.provider.starts).toBe(2); expect(f.store.getProject(f.projectId).runs[0]).toMatchObject({ status: 'failed', finishReason: 'VALIDATION_FAILED' });
   expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
 });
-it.each([true, false])('deadline during review offers only previously browser-validated candidate (validated=%s)', async validated => {
+it.each((['global', 'native-child', 'native-parent', 'native-child-start', 'native-parent-start'] as const).flatMap(ordering =>
+  [true, false].map(validated => ({ ordering, validated }))))('deadline during review ($ordering first, validated=$validated) offers only previously browser-validated candidate', async ({ ordering, validated }) => {
   const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  const scheduled = vi.spyOn(globalThis, 'setTimeout');
   const f = await fixture();
   try {
     let runtimeId: string | undefined;
     if (validated) runtimeId = (await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
       payload: { commandId: 'budget-runtime', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } })).json().runtimeId;
+    let finishStart!: () => void;
+    if (ordering === 'native-parent-start') f.provider.startGate = new Promise(resolve => { finishStart = resolve; });
     const start = await f.start({ mode: 'standard', ...(runtimeId ? { runtimeId } : {}) }); const id = start.json().runId;
+    if (ordering === 'native-parent-start') f.provider.startGate = undefined;
+    const draft = f.store.getProject(f.projectId).draft;
+    const globalExpiry = scheduled.mock.calls.find(([, delay]) => delay === 180_000)![0] as () => void;
+    if (ordering === 'native-child-start') f.provider.startGate = new Promise(resolve => { finishStart = resolve; });
     f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
     if (validated) {
       const request = f.store.getProject(f.projectId).validationRequests[0].data;
@@ -392,25 +417,85 @@ it.each([true, false])('deadline during review offers only previously browser-va
     const childId = f.service.state.get(id).providerIds.childThreadIds![0];
     const childTask = () => f.store.getProject(f.projectId).tasks.find(event => event.data.threadId === childId)!;
     try {
-      await vi.advanceTimersByTimeAsync(180_000); await new Promise(resolve => setImmediate(resolve));
+      if (ordering === 'global') await vi.advanceTimersByTimeAsync(180_000);
+      else {
+        // Move the clock without dispatching timers: native expiry wins deterministically.
+        vi.setSystemTime(Date.parse(f.service.state.get(id).deadline));
+        if (ordering === 'native-child-start' || ordering === 'native-parent-start') { f.provider.startError = new CodexError('BUDGET_EXCEEDED'); finishStart(); }
+        else f.provider.emit({ type: 'finished', status: 'failed', text: '', reason: 'BUDGET_EXCEEDED' }, ordering === 'native-child' ? childId : 'thread');
+      }
+      await new Promise(resolve => setImmediate(resolve));
       expect(f.service.state.get(id)).toMatchObject({ status: validated ? 'completed' : 'failed', foregroundHeld: true });
-      expect(childTask().data.status).toBe('running');
+      const childFailed = ordering === 'native-child' || ordering === 'native-child-start';
+      expect(childTask().data.status).toBe(childFailed ? 'failed' : 'running');
       expect((await f.start({ commandId: 'budget-cleanup-overlap' })).json().error.code).toBe('RUN_ACTIVE');
+      const seq = f.store.getProject(f.projectId).lastSeq;
+      globalExpiry();
+      f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+      f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"late","issues":[]}' }, childId);
+      expect(f.store.getProject(f.projectId).lastSeq).toBe(seq);
       f.provider.emit({ type: 'finished', status: 'interrupted', text: '' }, childId);
     } finally { finishCancel(); await new Promise(resolve => setImmediate(resolve)); }
     expect(f.service.state.get(id)).toMatchObject({ status: validated ? 'completed' : 'failed', finishReason: validated ? 'budget' : 'BUDGET_EXCEEDED', foregroundHeld: false });
     const rawChild = f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.taskId === childTask().data.taskId).at(-1)!;
-    expect(rawChild).toMatchObject({ type: 'task.updated', runId: id, data: { status: 'interrupted', threadId: childId, turnId: 'turn-2' } });
+    expect(rawChild).toMatchObject({ type: 'task.updated', runId: id, data: { status: ordering === 'native-child' || ordering === 'native-child-start' ? 'failed' : 'interrupted', threadId: childId,
+      ...(ordering === 'native-child-start' ? {} : { turnId: 'turn-2' }) } });
     const reopened = createStore({ dataDir: f.dataDir });
     try {
       expect(reopened.getProject(f.projectId).tasks.find(event => event.data.taskId === childTask().data.taskId)).toEqual(rawChild);
       expect(reopened.getProject(f.projectId).runs[0]).toMatchObject({ status: validated ? 'completed' : 'failed', finishReason: validated ? 'budget' : 'BUDGET_EXCEEDED' });
+      expect(reopened.getProject(f.projectId).proposals).toHaveLength(validated ? 1 : 0);
     } finally { reopened.close(); }
     const seq = f.store.getProject(f.projectId).lastSeq;
+    globalExpiry();
+    f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
     f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"late","issues":[]}' }, childId);
     expect(f.store.getProject(f.projectId).lastSeq).toBe(seq);
     expect(f.store.getProject(f.projectId).proposals).toHaveLength(validated ? 1 : 0);
+    expect(f.store.getProject(f.projectId).draft).toEqual(draft);
+    if (validated) expect(f.store.getProject(f.projectId).proposals[0].candidateCode).toBe(JSON.parse(candidate).code);
+    expect(f.store.events(f.projectId).filter(event => event.type === 'run.finished')).toHaveLength(1);
+    expect(f.store.events(f.projectId).filter(event => event.type === 'proposal.ready')).toHaveLength(validated ? 1 : 0);
     expect(f.provider.starts).toBe(2); expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread','thread-2']));
+  } finally { scheduled.mockRestore(); vi.useRealTimers(); }
+});
+it.each((['AUTH_REQUIRED', 'RATE_LIMITED', 'PROVIDER_UNAVAILABLE'] as const).flatMap(code =>
+  ['thread', 'thread-2'].map(threadId => ({ code, threadId }))))('validated candidate cannot turn $threadId $code into budget success', async ({ code, threadId }) => {
+  const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  try {
+    const { f, id } = await preparedReview();
+    vi.setSystemTime(Date.parse(f.service.state.get(id).deadline));
+    f.provider.emit({ type: 'finished', status: 'failed', text: '', reason: code }, threadId);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(f.service.state.get(id)).toMatchObject({ status: 'failed', finishReason: code, foregroundHeld: false });
+    expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+    expect(f.provider.cancelled).toEqual(expect.arrayContaining(['thread', 'thread-2']));
+    expect(f.provider.starts).toBe(2);
+  } finally { vi.useRealTimers(); }
+});
+it.each(['global', 'repair-start', 'parent-completion', 'parent-budget'] as const)('concrete review issue invalidates budget fallback before %s', async expiry => {
+  const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  try {
+    const { f, id, childId } = await preparedReview();
+    if (expiry === 'repair-start') f.provider.startError = new CodexError('BUDGET_EXCEEDED');
+    f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"Kick missing","issues":["Preserve kick layer"]}' }, childId);
+    await new Promise(resolve => setImmediate(resolve));
+    expect(f.provider.prompts.at(-1)).toContain('Preserve kick layer');
+    if (expiry === 'global') await vi.advanceTimersByTimeAsync(180_000);
+    else if (expiry !== 'repair-start') {
+      vi.setSystemTime(Date.parse(f.service.state.get(id).deadline));
+      f.provider.emit({ type: 'finished', status: expiry === 'parent-completion' ? 'completed' : 'failed', text: candidate, reason: 'BUDGET_EXCEEDED' });
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    expect(f.service.state.get(id)).toMatchObject({ status: 'failed', finishReason: 'BUDGET_EXCEEDED', foregroundHeld: false });
+    const reopened = createStore({ dataDir: f.dataDir });
+    try {
+      const snapshot = reopened.getProject(f.projectId);
+      expect(snapshot.proposals).toHaveLength(0); expect(snapshot.draft.version).toBe(0);
+      expect(snapshot.runs[0]).toMatchObject({ status: 'failed', finishReason: 'BUDGET_EXCEEDED', foregroundHeld: false });
+      expect(snapshot.tasks.find(event => event.data.threadId === childId)).toMatchObject({ data: { status: 'completed', result: 'Kick missing\nPreserve kick layer' } });
+    } finally { reopened.close(); }
+    expect(f.provider.starts).toBe(3);
   } finally { vi.useRealTimers(); }
 });
 it('Standard review issues use at most two children and two repair turns', async () => {
