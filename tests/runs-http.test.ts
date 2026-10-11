@@ -401,3 +401,34 @@ it('one child cancellation failure still awaits every other native cancellation 
   finish(); await cancelled;
   expect(held).toBe(true); expect(f.service.state.get(id).foregroundHeld).toBe(false);
 });
+it('full bounded draft reaches prompt once per snapshot without inflating durable project brief', async () => {
+  const f = await fixture(); const code = '// synthetic draft\n' + 'x'.repeat(250_000);
+  f.store.writeDraft(f.projectId, { commandId: 'large-draft', code, expectedVersion: 0 });
+  const start = await f.start({ message: 'techno preserve existing bass', expectedDraftVersion: 1 });
+  expect(start.statusCode).toBe(202);
+  expect(f.provider.starts).toBe(1);
+  expect(JSON.parse(f.provider.prompts[0]).composition.brief.currentDraft.code).toBe(code);
+  expect(Buffer.byteLength(f.store.getProject(f.projectId).project.brief)).toBeLessThanOrEqual(32 * 1024);
+  expect(f.store.getProject(f.projectId).project.brief).not.toContain(code);
+});
+it.each(['120s', '2 minutes', '-30 seconds'])('unsupported explicit duration %s cannot silently become60s', async duration => {
+  const f = await fixture(); await f.start({ message: `techno ${duration}` });
+  expect(f.provider.starts).toBe(0);
+  expect(f.store.getProject(f.projectId).runs[0].status).toBe('failed');
+  expect(f.store.getProject(f.projectId).messages.at(-1)?.content).toContain('30–90');
+});
+it('assigned browser unavailable timeout saves unvalidated text without a code repair', async () => {
+  const { vi } = await import('vitest'); vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  const f = await fixture();
+  try {
+    const runtimeId = (await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+      payload: { commandId: 'unavailable-runtime', runtimeEpoch: 0, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } })).json().runtimeId;
+    const start = await f.start({ runtimeId });
+    f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(f.service.state.get(start.json().runId).status).toBe('completed');
+    expect(f.provider.starts).toBe(1);
+    expect(f.store.getProject(f.projectId).validations[0].checks.syntax.status).toBe('unavailable');
+    expect(f.store.getProject(f.projectId).draft.version).toBe(0);
+  } finally { vi.useRealTimers(); }
+});

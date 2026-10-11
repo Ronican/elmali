@@ -19,3 +19,19 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
     expect(first.knowledge.snapshot().cards).toHaveLength(before.cards.length);
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+it('packaged artifact tampering fails closed and learned records survive repeated startup imports', async () => {
+  const { cpSync, writeFileSync, mkdirSync } = await import('node:fs');
+  const { productRoot } = await import('./product-context.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-package-pins-')); const store = createStore({ dataDir: join(dir, 'db') });
+  try {
+    const first = loadProductContext(store); const source = { ...first.knowledge.snapshot().sources[0], id: 'learned-source-fixture' };
+    first.knowledge.upsert({ version: 'learned-fixture', sources: [source], cards: [], recipes: [] });
+    loadProductContext(store);
+    expect(first.knowledge.snapshot().sources.find(item => item.id === source.id)).toMatchObject({ status: 'candidate', title: source.title });
+    const pack = join(dir, 'package'); mkdirSync(pack);
+    for (const path of ['knowledge','skills/strudel','public/audio','package.json']) cpSync(join(productRoot(), path), join(pack, path), { recursive: true });
+    writeFileSync(join(pack, 'skills/strudel/SKILL.md'), 'unreviewed replacement');
+    expect(() => loadProductContext(store, pack)).toThrow('hash mismatch');
+    expect(first.knowledge.snapshot().sources.find(item => item.id === source.id)?.status).toBe('candidate');
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});

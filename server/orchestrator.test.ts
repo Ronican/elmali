@@ -44,3 +44,20 @@ it('Fast never calls research and offline Standard keeps missing evidence explic
   expect(JSON.parse(f.provider.prompts.at(-1)!).composition.gaps.join()).toContain('unavailable');
   expect(f.provider.threadCount).toBe(2);
 });
+it('production preparation charges at most2 searches and4 opens and persists only actual public provenance', async () => {
+  let calls = 0;
+  const researchService = createResearch({ get: async url => {
+    calls++;
+    if (url.searchParams.get('action') === 'opensearch') return { status: 503, headers: {}, body: 'fixture unavailable' };
+    if (url.pathname.includes('/search/title')) return { status: 200, headers: {}, body: JSON.stringify({ pages: Array.from({ length: 4 }, (_, index) => ({ title: `Unknown style ${index}`, key: `Unknown_style_${index}` })) }) };
+    return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: { pages: { '1': { extract: 'Synthetic opened fixture evidence.' } } } }) };
+  } });
+  const f = await runsFixture(undefined, { researchService }); cleanups.push(() => f.close());
+  const start = await f.start({ mode: 'standard', message: 'unknown style' });
+  const run = f.service.state.get(start.json().runId);
+  expect(calls).toBe(6); expect(run.composition!.research).toMatchObject({ searches: 2, opens: 4 });
+  expect(f.product.knowledge.snapshot().sources.filter(source => source.id.startsWith('research-'))).toHaveLength(4);
+  expect(run.providerIds.childThreadIds).toHaveLength(1);
+  await f.service.cancel(run.id, { commandId: 'cancel-source-budget' });
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+});

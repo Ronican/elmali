@@ -42,7 +42,7 @@ try {
     }
     throw new Error('Bounded product smoke timed out');
   }
-  for (const mode of ['fast','standard']) {
+  for (const mode of (process.argv.includes('--cancel-only') ? [] : ['fast','standard'])) {
     const run = await start(mode, mode); const snapshot = await watch(run); const record = snapshot.runs[0];
     runs.push({ label: run.label, mode, runId: record.id, status: record.status, finishReason: record.finishReason, providerIds: record.providerIds,
       metrics: record.metrics, durationSeconds: record.durationSeconds, tasks: snapshot.tasks.map(task => task.data), validation: snapshot.validations.map(value => ({ codeHash: value.codeHash, checks: value.checks })) });
@@ -51,10 +51,11 @@ try {
     runs.at(-1).candidateHash = createHash('sha256').update(snapshot.proposals[0].candidateCode).digest('hex');
     runs.at(-1).sourceIds = snapshot.messages.at(-1).sourceIds;
     if (mode === 'standard') {
-      assert.equal(record.providerIds.childThreadIds.length, 1);
-      const review = snapshot.tasks.find(task => task.data.name === 'Bağımsız inceleme').data;
-      assert.equal(review.status, 'completed'); assert.ok(review.turnId && review.threadId && review.result);
-      assert.notEqual(review.threadId, record.providerIds.threadId);
+      assert.ok(record.providerIds.childThreadIds.length >= 1 && record.providerIds.childThreadIds.length <= 2);
+      for (const task of snapshot.tasks.filter(task => task.data.name === 'Bağımsız inceleme')) {
+        const review = task.data; assert.equal(review.status, 'completed'); assert.ok(review.turnId && review.threadId && review.result);
+        assert.notEqual(review.threadId, record.providerIds.threadId);
+      }
     }
     console.log(JSON.stringify({ phase: 'candidate', ...runs.at(-1) }));
   }
