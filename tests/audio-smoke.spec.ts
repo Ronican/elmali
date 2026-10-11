@@ -520,3 +520,47 @@ test('T14 preview in second tab cannot take ownership; Stop cancels pending prev
   await expect(second.locator('#status')).toHaveText('previewing');
   await second.getByRole('button', { name: 'Stop', exact: true }).click();
 });
+
+test('T07 inside final20ms guard reports committed transition and defers latest Apply visibly', async ({ page }) => {
+  await open(page);
+  await prepare(page);
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  await runtime.evaluate(() => {
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () { Object.assign(window, { guardContext: this }); return resume.call(this); };
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(32); s("sine*4").gain(0.25)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('ok');
+  const original = (await readEvidence(page)).queued[0];
+  await prepare(page, 'setcpm(36); s("triangle*4").gain(0.25)');
+  await page.evaluate(() => {
+    window.addEventListener('message', function listener(event) {
+      if (event.data !== 'apply-inside-guard') return;
+      window.removeEventListener('message', listener);
+      const controller = (window as unknown as { audioTest: { controller: { scheduleApply(): Promise<void> } } }).audioTest.controller;
+      void controller.scheduleApply();
+    });
+  });
+  await runtime.evaluate(target => new Promise<void>(resolve => {
+    const ctx = (window as unknown as { guardContext: AudioContext }).guardContext;
+    const timer = setInterval(() => {
+      if (ctx.currentTime < target - 0.019) return;
+      clearInterval(timer);
+      parent.postMessage('apply-inside-guard', '*');
+      resolve();
+    }, 1);
+  }), original.targetTime);
+  await expect.poll(async () => (await readEvidence(page)).missed.length).toBe(1);
+  await expect.poll(async () => (await readEvidence(page)).applied.length, { timeout: 7000 }).toBe(2);
+  const observed = await readEvidence(page);
+  expect(observed.applied[0].targetTime).toBe(original.targetTime);
+  expect(observed.applied[1].targetTime).toBeGreaterThan(original.targetTime);
+  const missed = observed.missed[0] as { targetTime: number; requestedAt: number; priorCommitted: { targetTime: number } };
+  expect(missed.priorCommitted.targetTime).toBe(original.targetTime);
+  expect(missed.requestedAt).toBeGreaterThanOrEqual(original.targetTime - 0.02);
+  expect(missed.requestedAt).toBeLessThan(original.targetTime);
+  console.log('T07 guard deferral', JSON.stringify({ original, missed, applied: observed.applied }));
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});

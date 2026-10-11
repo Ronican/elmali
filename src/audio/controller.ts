@@ -11,6 +11,16 @@ export type AudioValidation = ValidationIdentity & {
   checks: ValidationChecks;
 };
 export type AudioEvidence = { peak: number; outputPeak: number; audioTime: number; evidence: { cycle: number; time: number; bpm: number; sound: string }[] };
+export type BoundaryUpdate = { targetCycle: number; targetTime: number; priorCommitted?: { codeHash: string; targetCycle: number; targetTime: number }; requestedAt?: number };
+function boundaryUpdate(data: Record<string, unknown>): BoundaryUpdate {
+  const value: BoundaryUpdate = { targetCycle: Number(data.targetCycle), targetTime: Number(data.targetTime) };
+  const prior = data.priorCommitted as BoundaryUpdate['priorCommitted'];
+  if (prior && typeof prior.codeHash === 'string' && Number.isFinite(prior.targetCycle) && Number.isFinite(prior.targetTime) && typeof data.requestedAt === 'number' && Number.isFinite(data.requestedAt)) {
+    value.priorCommitted = { ...prior };
+    value.requestedAt = data.requestedAt;
+  }
+  return value;
+}
 
 async function hash(bytes: BufferSource) {
   const result = await crypto.subtle.digest('SHA-256', bytes);
@@ -21,8 +31,8 @@ export function createAudioController(options: {
   onState?: (state: TransportState, error?: string) => void;
   onEvidence?: (evidence: AudioEvidence) => void;
   onApplied?: (value: { codeHash: string; targetCycle: number; targetTime: number }) => void;
-  onQueued?: (value: { targetCycle: number; targetTime: number }) => void;
-  onMissedBoundary?: (value: { targetCycle: number; targetTime: number }) => void;
+  onQueued?: (value: BoundaryUpdate) => void;
+  onMissedBoundary?: (value: BoundaryUpdate) => void;
   onHealth?: (value: AudioHealth) => void;
 } = {}) {
   let frame: HTMLIFrameElement;
@@ -89,7 +99,7 @@ export function createAudioController(options: {
       return;
     }
     if (data.type === 'missedBoundary') {
-      if (typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') options.onMissedBoundary?.({ targetCycle: data.targetCycle, targetTime: data.targetTime });
+      if (typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') options.onMissedBoundary?.(boundaryUpdate(data));
       return;
     }
     if (typeof data.requestId !== 'string') return;
@@ -127,7 +137,7 @@ export function createAudioController(options: {
         }
       }
       options.onState?.(bridge.state);
-      if (data.state === 'queued' && typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') options.onQueued?.({ targetCycle: data.targetCycle, targetTime: data.targetTime });
+      if (data.state === 'queued' && typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') options.onQueued?.(boundaryUpdate(data));
     }
     const wait = waiting.get(requestId);
     if (wait) { clearTimeout(wait.timeout); waiting.delete(requestId); wait.resolve(data); }

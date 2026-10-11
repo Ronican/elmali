@@ -136,8 +136,11 @@ function schedule(data: Command) {
   // Keep pending notes before the old bar boundary; never use a wall-clock timer as the music clock.
   const targetCycle = Math.floor((ctx.currentTime + 0.25 - originTime) / secondsPerCycle) + 1;
   const supersededRequestId = queued?.data.requestId;
+  const priorCommitted = audibleApply ? { codeHash: audibleApply.data.codeHash, targetCycle: audibleApply.targetCycle, targetTime: audibleApply.targetTime } : undefined;
   queued = { data, prepared, targetCycle, targetTime: originTime + targetCycle * secondsPerCycle };
-  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime, supersededRequestId });
+  const deferral = priorCommitted ? { priorCommitted, requestedAt: ctx.currentTime } : {};
+  if (priorCommitted) port.postMessage({ type: 'missedBoundary', runtimeEpoch: epoch, targetCycle: queued.targetCycle, targetTime: queued.targetTime, ...deferral });
+  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime, supersededRequestId, ...deferral });
 }
 
 async function play(data: Command) {

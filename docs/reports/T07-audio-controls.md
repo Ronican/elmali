@@ -24,3 +24,9 @@ Changed src/audio/bridge.ts,controller.ts,frame.ts and tests/audio-smoke.spec.ts
 ## Limits
 
 Acknowledgement may arrive one100ms meter wake late or later under suspended/background execution, never before target audio time. Audio deadlines are scheduled on the real clock; OS/device acoustic latency and musical listening quality are unmeasured. CPU-worker cancellation is preserved; OS heap containment remains G02's documented gap. Native delay tested, broad effects/hardware/background stress not claimed. Health/preview are subsequent T14; product UI acceptance remains integration-owned.
+
+## Coordinator review follow-up: final20ms
+
+After T14 commitf719358d1524a712e532c9f397bfbe2b3699f8f1, a targeted RED reproduced silent deferral: real inside-guard Apply produced zero missedBoundary events (expected1). GREEN adds exported BoundaryUpdate metadata to both onQueued/onMissedBoundary: targetCycle,targetTime,optional priorCommitted:{codeHash,targetCycle,targetTime},optional requestedAt. Previous and new audible acknowledgements remain independent; this condition must be displayed as deferral, not replacement.
+
+Actual requestedAt2.188480726s, already-committed target2.205804989s (17.324ms lead), new safe target4.080804989s. Both actual acknowledgements delivered in order. `ELMALI_TEST_PORT=4312 npm run test:e2e -- tests/audio-smoke.spec.ts --grep 'inside final20ms|pre-roll|single audio clock'`:3/3,15.4s. Fresh typecheck/lint/build and diff check passed. User-controlled browser timing executes the real controller command, no fake AudioContext clock. Cancelling/reissuing under the10ms minimum event lead would risk a partial bar; the visible deferral preserves the clock contract.
