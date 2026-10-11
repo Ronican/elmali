@@ -2,7 +2,9 @@
 
 11 Ekim2026. Bu dosya son kabul raporu değil, güncel kanıt dizinidir. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
 
-Son entegrasyon `995eab8`: **508/508 unit/HTTP/SQLite test (38 dosya, 20.45s)**, typecheck/lint/build geçti. Son restore guard değişiminden sonra **recovery Chromium 6/6 (10.5s)**; kayıp restore yanıtında aday editörü salt okunur kalır, aynı command receipt'i alınır ve sonraki aday değişimi reload'da korunur. Kaynak31c6c6c → root995eab8; ilk restore23081f0 ve kaynak kanıtı318e11a da birleşimdedir. T15 canlı ağacı9536132 ile üretim/test dosyaları Git diff üzerinden aynıdır. Aşağıdaki önceki checkpoint'ler kendi kapsam ve tarihsel sonuçlarını korur;40 gerçek üretim henüz başlamadı.
+Son entegrasyon `995eab8`: **508/508 unit/HTTP/SQLite test (38 dosya, 20.45s)**, typecheck/lint/build geçti. Son restore guard değişiminden sonra **recovery Chromium 6/6 (10.5s)**; kayıp restore yanıtında aday editörü salt okunur kalır, aynı command receipt'i alınır ve sonraki aday değişimi reload'da korunur. Kaynak31c6c6c → root995eab8; ilk restore23081f0 ve kaynak kanıtı318e11a da birleşimdedir. T15 canlı ağacı9536132 ile üretim/test dosyaları Git diff üzerinden aynıdır. Aşağıdaki önceki checkpoint'ler kendi kapsam ve tarihsel sonuçlarını korur.
+
+T15 canlı değerlendirme başladı: ilk iki Fast başlangıcı60s aktif bütçede zaman aşımına uğradı; öneri/çalma yok. Başarısız kayıtlar korunur, bağlı edit yapılmış sayılmaz. Final SQLite foreground kilitleri ve sahipli süreç/port/lock temizliği doğrulandı. Kalan değerlendirme devam ediyor;40 başarı veya müzikal kalite iddiası yok.
 
 | Kapı | Gerçek kanıt | Sınır |
 |---|---|---|
