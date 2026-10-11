@@ -75,3 +75,21 @@ T06 temel succeeded/released. Kaynak89674d2/6504a12/55fca78/2f49bf7/e01c0f1 → 
 - T11/T12 context ve T09 recipe çalışması sürüyor. T11/T13 üretim bağlantısı bir sonraki DAG dilimi: T05 tamamlandı; context, recipe ve validation API sonuçları entegre edilince başlatılır. UI bağımsız chat/diff kısmını paralel geliştirir.
 
 Validation atama/lease sözleşmesi921ddf0 ile shared/contracts'a eklendi, typecheck geçti. Bu statik sözleşme implementasyon kanıtı değildir. Geçici lease oturuma bağlanır, hash/sürüm/epoch doğrulanır; atanmış parent otomatik ses başlatmadan prepare yapar. Deney recipe kanıtı için uydurma canlı validation ID'si üretilmez; incelenmiş paket artifact'i ayrı kanıt türüdür.
+
+## 12:50 UTC entegrasyon checkpoint'i
+
+T11/T12 context task_de726a45bca5/ctx_75806c629623 succeeded/released; kaynaklar c22c27d/54f546a/d6d0885/dab9ccd/c2ecb84/0657ee5/de1c6ea → root6e54985/3b9f64e/7084206/075bd23/613f7ec/c039d1b/06f67b2. Root context/retrieval128, son kanıt importer değişimiyle knowledge/compose/retrieval99 hedef test geçti. Gerçek public research1search/2open raporlu; context'in üretim bağlantısı T13'te.
+
+T14 backend task_d4bf86560383/ctx_627adf78494c succeeded/released;7f75759/e7dfc10/94014b7→7d9cff7/a5eeb2f/f7cf486, root75 validation/sessiontest geçti. Route mounting T13'te.
+
+T07/T14/T09 task_c69ecc07a6d6/ctx_c986926197ca succeeded/released; devam aa007f3/3325504/ac243ef/011a9a5→e59ee18/8478a66/5a09154/6405ae9. Son root fulltest/typecheck/lint/build exit0 ve gerçek audio26/26 (2.9m). Gerçek ses kaynağı12:45'te UI ctx_0fd8c10b03d6'ya devredildi; gerçek Codex boşta. T09 paket importer smoke20source/22card/5runtimeverified, dinleme pending.
+
+R01 bağımsız review task_516735cd2a3b/ctx_8f9c04b5af50 succeeded/released; exactbasef7cf486, raporb54fe2f→cd8ee1c. Model/effort override yapılmadı. İki Required bulgudan Play yarışı6405ae9'da, malformed RPC waiter a69f49f'de regression ile düzeltildi. R01-fix task_d93d700308b1/ctx_c99228863bc6, child elmali-r01-codex-fix, basecd8ee1ca9b27e87e9b9fea9ca2cfa521889bf959;636cade/7d378f8→a69f49f/56dcfb3, root21/21 hedef fixture; succeeded/released. Gerçek model/ses kullanmadı.
+
+Aktifler:
+
+- T06 tam UI ctx_0fd8c10b03d6; checkpoint457ebd5→6571d85, güvenli testhost89f947a→7fa43a2. Root26UIunit/type/lint/build ve17/17 nonaudioChromium19.6s. Ses kaynağı artık bu worker'da; gerçek Codex yasak. Fixture varsayılanı hatasında7 istemsiz test-data Codex çağrısı ve düzeltmesi docs/validation.md'de açıkça kayıtlı.
+- T15-A harness prep task_e326760ec0d2/ctx_7b237ffe07f1; child elmali-t15-eval-harness, exactbase5a09154180effa0d48f9fa477d7fdd4c6db2b2c5; handle structworker_0c6fadfa-4540-4226-b082-af145a59256f, Sol6.1/high,4318. Yalnız test seti/checkpoint driver; gerçek Codex/audio yetkisi yok.
+- T13 üretim task_40952bf2f955/ctx_bc4c09a55555; child elmali-t13-production, exactbase6405ae98070689c730cc2430e5fbf846dac2d44c Git ancestry ile doğrulandı; handle structworker_836ade07-7562-45b1-94e0-e125d75e28f5, Sol6.1/high,4311. app/index/run/state/orchestrator/modes/product-context; store/proposals ve migration003 duration işi tek yazarlığı açıkça devredildi. codex.ts/provider-codex.ts globalpause için bu worker'da; codex-transport düzeltmesi ayrı settled worker'dan. Shared/plan/package/lock koordinatörde. Gerçek Codex/audio yetkisi henüz yok; önce fixture/mounted API.
+
+Shared c278c55 Run süre metrikleri/native task kimliği ve bc643c6 Revision.durationSeconds sözleşmeleridir; statik sözleşme davranış kanıtı değildir. Bir sonraki hazır iş productionAPI→UIlease→gerçekboundedCodexsmoke→T15 gerçek40istek. Bütün worker branch/worktree'leri kanıt için korunuyor; settled agent kaynakları release edildi.
