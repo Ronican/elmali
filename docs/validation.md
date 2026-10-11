@@ -2,6 +2,8 @@
 
 11 Ekim2026. Bu dosya son kabul raporu değil, güncel kanıt dizinidir. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
 
+Son entegrasyon `995eab8`: **508/508 unit/HTTP/SQLite test (38 dosya, 20.45s)**, typecheck/lint/build geçti. Son restore guard değişiminden sonra **recovery Chromium 6/6 (10.5s)**; kayıp restore yanıtında aday editörü salt okunur kalır, aynı command receipt'i alınır ve sonraki aday değişimi reload'da korunur. Kaynak31c6c6c → root995eab8; ilk restore23081f0 ve kaynak kanıtı318e11a da birleşimdedir. T15 canlı ağacı9536132 ile üretim/test dosyaları Git diff üzerinden aynıdır. Aşağıdaki önceki checkpoint'ler kendi kapsam ve tarihsel sonuçlarını korur;40 gerçek üretim henüz başlamadı.
+
 | Kapı | Gerçek kanıt | Sınır |
 |---|---|---|
 | G01 | [Codex0.162.1](experiments/G01-codex-0.162.1.md): ChatGPT auth, streaming, resume, araç izolasyonu, native iptal; [T05](reports/T05-backend.md): gerçek ürün HTTP/SQLite önerisi. | Canlı kota/logout ve hook pozitif-kontrol duyarlılığı ölçülmedi; API fallback yok. |
