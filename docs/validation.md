@@ -13,27 +13,27 @@ Son root checkpoint6405ae9: `npm test && npm run typecheck && npm run lint && np
 
 T14 gerçek pre-safety ses penceresi: sessizlik peak/RMS0/0; normal sinüs0.072/0.032;16 square synth3.604/1.483. Sessizlik/clipping ayrı başarısız, final volume0 iken kaynak clipping'i gizlenmiyor. Eşik ve süreler [T14 raporunda](reports/T14-audio-health-preview.md). Ölçüm tek pencereye aittir, bütün parçanın estetik onayı değildir.
 
-Güncel root f9263ab: kaynaklı üretim/child bütçeleri, chat/diff/transport, süreli revision ve assignment API/UI bağlantısı entegre. `ELMALI_TEST_PORT=4310 npm test -- --no-file-parallelism` →437/437 (37 dosya,16.96s); typecheck/lint geçti. Bu sonuç gerçek model veya son birleşmiş ses/tarayıcı kabulü değildir.
+Güncel root c82427c: kaynaklı üretim/child bütçeleri, chat/diff/transport, süreli revision ve assignment API/UI bağlantısı entegre. `ELMALI_TEST_PORT=4310 npm test -- --no-file-parallelism` →447/447 (37 dosya,17.47s); typecheck/lint/build geçti. Önceki aynı UI/audio kodunda `ELMALI_TEST_PORT=4310 ELMALI_UI_AUDIO=1 npm run test:e2e` →56/56 Chromium,3.4dakika; son backend sonrası `-- tests/studio.spec.ts` →18/18,29.3s. Bu suite'ler gerçek tarayıcı/ses ve fixture model kullanır; gerçek40 Codex isteğin yerine geçmez.
 
-Bekleyen kabul işleri: sessiz runtime/evaluation bağlantısının son regression'ları, birleşmiş E01–E11 tarayıcı kontrolü, bağımsız R02 review, iki modda10 istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz.
+Bekleyen kabul işleri: bağımsız R02 review, iki modda10 gerçek istek/edit çifti ve kullanıcı dinleme paketi. Bunlar henüz tamamlandı sayılmaz. Sessiz runtime/evaluation bağlantısı, Stop ve birleşmiş E01–E11 browser senaryoları yukarıdaki koşularda geçti.
 
 ## Kabul senaryoları ve kanıt yolları
 
-Bu tablo testlerin yerini gösterir; son birleşmiş browser kontrolü ve canlı değerlendirme sonucunun yerine geçmez. Unit/sınır testleri yukarıdaki437 testlik root koşusuna dahildir. Gerçek model, gerçek ses ve fixture kanıtları ayrı tutulur.
+Bu tablo testlerin yerini gösterir; canlı değerlendirme sonucunun yerine geçmez. Unit/sınır testleri yukarıdaki447 testlik root koşusuna dahildir. Gerçek model, gerçek ses ve fixture kanıtları ayrı tutulur.
 
 | Senaryo | Otomatik davranış kontrolü | Gerçek deney / kalan kabul |
 |---|---|---|
 | E01 abonelik/protokol | `tests/codex-transport.test.ts`, `tests/codex-provider.test.ts`, run HTTP izin/hata testleri | G01/T05; canlı kota/logout denenmedi |
 | E02 motor/izolasyon | `tests/audio-smoke.spec.ts`, `tests/strudel-examples.test.ts` | G02; OS heap sınırı ölçülmedi |
-| E03 manuel edit/stale | `src/project-state.test.ts`, `tests/studio.spec.ts` | Son birleşmiş browser koşusu bekliyor |
+| E03 manuel edit/stale | `src/project-state.test.ts`, `tests/studio.spec.ts` | Root56/56 ve son backend sonrası18/18 |
 | E04 kısmi karar/idempotency | `server/proposals.test.ts`, `tests/studio.spec.ts` | A ret/B kabul/reload; A kabul/reload/B kabul; hatalı aday kalıcılığı |
-| E05 Uygula/Stop/ses sahibi | `src/transport.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | G03 gerçek ses saati; son UI birleşimi bekliyor |
+| E05 Uygula/Stop/ses sahibi | `src/transport.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | G03 gerçek ses saati; root56/56 ve18/18 |
 | E06 crash/reload/restore | `server/app.test.ts`, `server/store.test.ts`, `tests/runs-http.test.ts`, `tests/recovery.spec.ts` | Gerçek SQLite yeniden açılışı, HTTP/SSE reconnect; reload otomatik üretim/ses yok |
 | E07 kaynak/tarif kapsamı | `server/retrieval.test.ts`, `server/compose.test.ts`, `tests/strudel-examples.test.ts` |22 tür kartı/5 çalışan tarif; müzikal kalite genellenmez |
 | E08 bilgi/tercih güveni | `server/knowledge.test.ts`, `server/preferences.test.ts`, `server/research.test.ts` | Köken/karantina/version/injection; model eğitimi iddiası yok |
 | E09 bütçe/alt görev/iptal | `server/runs.test.ts`, `server/orchestrator.test.ts`, `tests/runs-http.test.ts` | G04; T13 üç ürün run'ı ve gerçek child interruption |
 | E10 sağlık/preview | `tests/audio-analysis.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | Gerçek pre-safety ses ölçümü; dinleme pending |
-| E11 Türkçe uçtan uca | `tests/bootstrap.spec.ts`, `tests/editor.spec.ts`, `tests/recovery.spec.ts`, `tests/studio.spec.ts` | Son birleşmiş UI suite ve40 gerçek istek bekliyor |
+| E11 Türkçe uçtan uca | `tests/bootstrap.spec.ts`, `tests/editor.spec.ts`, `tests/recovery.spec.ts`, `tests/studio.spec.ts` | Birleşmiş UI suite geçti;40 gerçek istek bekliyor |
 
 ## 12:34–12:36 UTC entegrasyon hatası
 

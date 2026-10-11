@@ -2,7 +2,7 @@
 
 [Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Teknik kontrol noktası 1 geçti; bağımsız review kapalı. Güncel tamamlanma kanıtları aşağıda, aktif Orca sahiplikleri [devam kaydında](../docs/orchestration.md). Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
-Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut; son root6405ae9 fulltest/type/lint/build ve26/26 gerçek audioChromium geçti. Üretim orkestrasyonu ve tam UI entegrasyonu henüz açık.
+Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root c82427c:447/447 unit/HTTP, typecheck/lint/build; önceki aynı audio/UI kodunda56/56 Chromium ve son backend sonrası studio18/18 geçti. T05–T14 uygulama dilimleri entegre; R02 bağımsız review ve T15 gerçek40 istek kabulü açık. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
 
 ## Faz 1 — Teknik doğrulama
 
@@ -75,15 +75,17 @@ Kabul: proje oluşturulur/açılır; sohbet ve kod snapshot'ları transaction il
 
 Doğrulama: oluştur/aç/restart, yarım kayıt ve yetkisiz origin testleri. SQL parametreleri ve dosya yolları sınırda doğrulanır.
 
-### [ ] T05 — Chat'ten kod önerisi
+### [x] T05 — Chat'ten kod önerisi
+
+Kanıt: T05/T13 gerçek ürün HTTP→Codex→SQLite önerisi; T06 UI raporu ve son root studio18/18. Flush, immutable baz, SSE reconnect, tek aktif üretim, soru/iptal ve ayrı öneri görünümü447 testlik birleşimde geçti.40 gerçek istek kabulü T15’te açık.
 
 Sözleşme: AGT-03/04/05/09; PRJ-03; UI-01/02; E03.
 
-Backend dilimi entegre: [T05 raporu](../docs/reports/T05-backend.md), root31/31 hedef test; gerçek ürün HTTP → ChatGPT → SQLite önerisi, draft değişmedi; resume/iptal kanıtı mevcut. Chat UI, retrieval ve mod orkestrasyonu açık olduğundan üst görev tamamlanmadı.
+Backend dilimi entegre: [T05 raporu](../docs/reports/T05-backend.md), root31/31 hedef test; gerçek ürün HTTP → ChatGPT → SQLite önerisi, draft değişmedi; resume/iptal kanıtı mevcut. Chat UI, retrieval ve mod orkestrasyonunun tamamlanması yukarıdaki güncel kanıtta kayıtlı.
 
-- [ ] T05.1 — Message/run/event kayıtları ve SSE replay; chat akışı ve tek aktif iş kuralı.
-- [ ] T05.2 — Generate öncesi draft flush; baz kod/sürüm/hash snapshot'ı; tam aday belge çıktısını şema ile doğrula.
-- [ ] T05.3 — Proposal kaydı ve ayrı aday görünümü; bağlantı/soru/hata/cancel durumları, gerçek tek üretim deneyi.
+- [x] T05.1 — Message/run/event kayıtları ve SSE replay; chat akışı ve tek aktif iş kuralı.
+- [x] T05.2 — Generate öncesi draft flush; baz kod/sürüm/hash snapshot'ı; tam aday belge çıktısını şema ile doğrula.
+- [x] T05.3 — Proposal kaydı ve ayrı aday görünümü; bağlantı/soru/hata/cancel durumları, gerçek tek üretim deneyi.
 
 Bağımlılık: T02, T04. Boyut: M. Muhtemel yollar: `server/runs.ts`, `src/chat.tsx`, `src/events.ts`, `server/runs.test.ts`.
 
@@ -91,13 +93,15 @@ Kabul: chat isteği güncel kodla Codex'e gider; metin/iş durumu akışı gör�
 
 Doğrulama: geçerli/bozuk cevap, izin sorusu, bağlantı kopması ve iptal senaryoları; gerçek Codex'ten tek örnek öneri. Agent araçları proje ve tanımlı araştırma araçlarıyla sınırlı.
 
-### [ ] T06 — Düzenlenebilir diff
+### [x] T06 — Düzenlenebilir diff
+
+Kanıt: [T06 raporu](../docs/reports/T06-studio-integration.md); root tam Chromium56/56 ve son backend sonrası studio18/18. A ret/B kabul/reload, A kabul/reload/B kabul, manuel stale, kayıp karar yanıtı ve hatalı kodun kaydedilip Uygula’nın engellenmesi geçti. Müzikal dinleme T15’te ayrı.
 
 Sözleşme: PRJ-03/04/05; UI-03/04; E03/E04.
 
-- [ ] T06.1 — CodeMirror manuel çalışma ve ayrı aday editörü; görünür kaydetme durumu.
-- [ ] T06.2 — Kabul/ret/all/kapat işlemleri; resolved kod/kalan aday/baz üçlüsü/kararın transaction ile kaydı. A ret → B kabul → reload ve A kabul → reload → B kabul testleri; arada manuel edit varsa kalan kabul stale olur.
-- [ ] T06.3 — Baz taslak değişiminde stale engeli; hatalı kısmi kabulü koruma ve Uygula'yı kapatma; diff/klavye testleri.
+- [x] T06.1 — CodeMirror manuel çalışma ve ayrı aday editörü; görünür kaydetme durumu.
+- [x] T06.2 — Kabul/ret/all/kapat işlemleri; resolved kod/kalan aday/baz üçlüsü/kararın transaction ile kaydı. A ret → B kabul → reload ve A kabul → reload → B kabul testleri; arada manuel edit varsa kalan kabul stale olur.
+- [x] T06.3 — Baz taslak değişiminde stale engeli; hatalı kısmi kabulü koruma ve Uygula'yı kapatma; diff/klavye testleri.
 
 Bağımlılık: T03/G02, erken T14.1 validation kimliği, T05. Boyut: M. Muhtemel yollar: `src/editor.tsx`, `src/proposals.ts`, `src/proposals.test.ts`, `tests/editor.spec.ts`.
 
@@ -109,13 +113,15 @@ Doğrulama: üretim sırasında manuel edit, karışık kabul/ret, hatalı birle
 
 ## Faz 3 — Güvenilir düzenleme
 
-### [ ] T07 — Uygula ile sonraki ölçüde geçiş
+### [x] T07 — Uygula ile sonraki ölçüde geçiş
+
+Kanıt: [T07](../docs/reports/T07-audio-controls.md), G03 ve root56/56. Gerçek clock acknowledgment, son17ms kuyruk değişimi, geçmiş sınırın ertelenmesi, snapshot’ın sonraki editten etkilenmemesi, Stop ve iki sekme Web Lock; son UI18/18. Akustik cihaz gecikmesi ölçülmedi.
 
 Sözleşme: AUD-02/03/04/09; UI-05; G03; E05.
 
-- [ ] T07.1 — Hazırlanmış kod hash'i, queued snapshot ve runtime epoch durumları; UI çalan/bekleyen sürüm göstergesi.
+- [x] T07.1 — Hazırlanmış kod hash'i, queued snapshot ve runtime epoch durumları; UI çalan/bekleyen sürüm göstergesi.
 - [x] T07.2 — G03 gerçek Strudel clock'uyla ölçü geçişi ve tek tempo otoritesi; 120→128 BPM/efekt kuyruğu deneyi. Root Chromium: eski120 dörtlük0.5s → yeni128 dörtlük0.46875s, eski cycle2@4.205805s sınırı; kaçırılan sınır sonraki ölçüye ertelendi, sessiz adaya geçiş sonrası doğal delay kuyruğu ölçüldü ve Stop kapattı. UI aktif sürüm bildirimi T07.1'de tamamlanır.
-- [ ] T07.3 — Sonradan edit, ikinci Uygula, Stop, sınır kaçırma ve hazırlık hatası testleri; canonical origin'de Web Lock ile iki sekmede tek ses sahibi ve açık eylemle sahiplik geçişi.
+- [x] T07.3 — Sonradan edit, ikinci Uygula, Stop, sınır kaçırma ve hazırlık hatası testleri; canonical origin'de Web Lock ile iki sekmede tek ses sahibi ve açık eylemle sahiplik geçişi.
 
 Bağımlılık: T06. Boyut: M. Muhtemel yollar: `src/audio/transport.ts`, `src/transport.tsx`, `src/audio/transport.test.ts`, `tests/transport.spec.ts`.
 
@@ -123,15 +129,17 @@ Kabul: kabul yalnız kaydeder; Uygula tıklama anındaki doğrulanmış snapshot
 
 Doğrulama: sınırdan önce/sonra tıklama, tempo değişimi, iki uygulama, Stop ve bozuk yeni kod. Gerçek seste geçiş/efekt kuyruğu davranışı kaydedilir.
 
-### [ ] T08 — Yeniden açılış ve konuşma devamlılığı
+### [x] T08 — Yeniden açılış ve konuşma devamlılığı
+
+Kanıt: root447 test/56 Chromium ve son studio18/18; gerçek SQLite reopen/crash, SSE replay, belirsiz autosave/restore receipt, iki sekme conflict ve sessiz reload. Kayıt hatasında RAM metni korunur; OS çökmesinde henüz kaydedilmemiş RAM kurtarılamaz.
 
 Sözleşme: PRJ-02/06/07; AGT-09; UI-08; E06.
 
-Temel UI dilimi: root18/18 unit ve önceki browser9/9; autosave, kayıp HTTP yanıtı/idempotency, restore ve iki sekme conflict geçti. Tam proposal/SSE/sesli reload akışı T06 tam UI dispatch'inde doğrulanacak; erken kapanış yok.
+Temel UI dilimi: root18/18 unit ve önceki browser9/9; autosave, kayıp HTTP yanıtı/idempotency, restore ve iki sekme conflict geçti. Tam proposal/SSE/sesli reload akışı güncel root studio18/18 içinde doğrulandı.
 
-- [ ] T08.1 — 400 ms autosave kuyruğu, flush ve kayıt hatasında metni koruma; iki sekme version conflict testi.
-- [ ] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
-- [ ] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
+- [x] T08.1 — 400 ms autosave kuyruğu, flush ve kayıt hatasında metni koruma; iki sekme version conflict testi.
+- [x] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
+- [x] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
 
 Bağımlılık: T04/T05/T06; yalnız sesli reload kabulü T07 entegrasyonunu bekler. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `src/project-state.ts`, `tests/recovery.spec.ts`.
 
@@ -139,13 +147,15 @@ Kabul: chat, manuel taslak, kabul edilmiş revizyon ve bekleyen öneri reload so
 
 Doğrulama: server restart, kopma sırasında öneri, eski olay tekrarı ve iki sekmeden eski revision ile kayıt denemesi. Veri kaybı ve sessiz üstüne yazma olmamalı.
 
-### [ ] T09 — Doğrulanmış Strudel skill
+### [x] T09 — Doğrulanmış Strudel skill
+
+Kanıt: [T09 raporu](../docs/reports/T09-strudel-recipes.md), köken/lisanslı5 tarif ve sürümü sabit skill. Root56 Chromium içinde beş tarif gerçek sağlıklı çıkış verdi; arrangement üçüncü bölümü40.85–44.91s arasında ölçüldü. Yanlış tempo/sample reddi geçti; estetik dinleme pending.
 
 Sözleşme: KNW-03/06; E07.
 
-- [ ] T09.1 — Skill yönergesi: dil/API, tempo/cycle, katman koruma, hata düzeltme ve kaynak araçlarının kullanımı.
-- [ ] T09.2 — Drum/bass/melody/efekt/düzenleme tarif seti; engine/sample sürümü ve kaynak metadata'sı.
-- [ ] T09.3 — Tarifleri motorla doğrula; bozuk tempo/sample örneklerini regresyon setine al; G01'in izin verdiği yöntemle agent'a bağla.
+- [x] T09.1 — Skill yönergesi: dil/API, tempo/cycle, katman koruma, hata düzeltme ve kaynak araçlarının kullanımı.
+- [x] T09.2 — Drum/bass/melody/efekt/düzenleme tarif seti; engine/sample sürümü ve kaynak metadata'sı.
+- [x] T09.3 — Tarifleri motorla doğrula; bozuk tempo/sample örneklerini regresyon setine al; G01'in izin verdiği yöntemle agent'a bağla.
 
 Bağımlılık: T03. Boyut: M. Muhtemel yollar: `skills/strudel/SKILL.md`, `knowledge/strudel/`, `tests/strudel-examples.test.ts`.
 
@@ -153,7 +163,7 @@ Kabul: kurulu sürüme uygun syntax/tempo/sample/efekt rehberi ve küçük çal�
 
 Doğrulama: tempo/cycle örnekleri, eksik sample ve değişiklikte korunacak katmanlar için anlamlı kontroller. Rehber çalıştırılmamış örneği doğrulanmış diye sunmaz.
 
-**[ ] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer.
+**[x] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer.
 
 ## Faz 4 — Müzik bilgisi
 
@@ -173,13 +183,15 @@ Kabul: kaynaklı ana/alt tür ve alias haritası kurulur; ritim/tını/aranjman 
 
 Doğrulama: belirlenmiş isteklerde doğru tür/özellik kaynağı gelir; eksik kapsama açıkça görünür. Geniş içerik üretimi ayrı aile bazlı küçük dilimlere bölünür; birkaç örnekle tüm kapsam tamamlandı denmez.
 
-### [ ] T11 — Müzik brief'iyle kaynaklı üretim
+### [x] T11 — Müzik brief'iyle kaynaklı üretim
+
+Kanıt: [T11](../docs/reports/T11-context.md), [T13](../docs/reports/T13-production-orchestration.md), root447/447. Immutable tam draft/50 mesaj kısıtları, retrieval/sample bütçesi, source ID doğrulama ve UI kaynak bağlantıları; gerçek Fast/Standard önerileri kaynak taşıdı.40 çift-mod kabulü T15’te açık.
 
 Sözleşme: AGT-03/04; KNW-02/04/05; UI-06; E07.
 
-- [ ] T11.1 — Brief: tür/tempo/süre/enerji/katman/korunacaklar; güncel draft ve son kullanıcı kararlarını context'e ekle.
-- [ ] T11.2 — Retrieval bütçesi ve kaynak ID'leri; sample envanteriyle üretim/temel doğrulama döngüsü.
-- [ ] T11.3 — Uzun sohbet özeti ve taze proje durumunu birleştirme; 50 mesajlık fixture'da önceki açık müzikal kısıtı koruma ve reddedilen öneriyi gerçekleşmiş sanmama.
+- [x] T11.1 — Brief: tür/tempo/süre/enerji/katman/korunacaklar; güncel draft ve son kullanıcı kararlarını context'e ekle.
+- [x] T11.2 — Retrieval bütçesi ve kaynak ID'leri; sample envanteriyle üretim/temel doğrulama döngüsü.
+- [x] T11.3 — Uzun sohbet özeti ve taze proje durumunu birleştirme; 50 mesajlık fixture'da önceki açık müzikal kısıtı koruma ve reddedilen öneriyi gerçekleşmiş sanmama.
 
 Bağımlılık: T05, T09, T10. Boyut: M. Muhtemel yollar: `server/compose.ts`, `server/brief.ts`, `src/source-list.tsx`, `server/compose.test.ts`.
 
@@ -187,13 +199,15 @@ Kabul: istek ilgili tarif ve tür kaynaklarını kullanır; sonraki edit korunma
 
 Doğrulama: tür karışımı, belirsiz istek, yalnız bass/tempo değişikliği ve kaynak bulunamaması. Geçersiz kod veya uydurma kaynak gerçek sonuç gibi gösterilmez.
 
-### [ ] T12 — Kalıcı bilgi ve tercih hafızası
+### [x] T12 — Kalıcı bilgi ve tercih hafızası
+
+Kanıt: [T12](../docs/reports/T12-knowledge.md), root447/447; gerçek SQLite köken/terfi/karantina/version, proje kapsamlı karar tercihleri, kaynak injection ve startup’ta öğrenilen kaydı koruma. UI yeni kaynak metadata’sını manuel metni ezmeden yeniler. Model eğitimi yapılmaz.
 
 Sözleşme: KNW-05/06/07/08; E08.
 
-- [ ] T12.1 — Candidate/sourced/runtime_verified/stale durumları; köken/lisans/sürüm ve kanıt alanları.
-- [ ] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
-- [ ] T12.3 — Proje kapsamlı kabul/ret tercihleri; kaynak prompt injection ve sürüm değişimi regresyonları. Otomatik sınırsız arka plan öğrenmesi yok.
+- [x] T12.1 — Candidate/sourced/runtime_verified/stale durumları; köken/lisans/sürüm ve kanıt alanları.
+- [x] T12.2 — Kaynak doğrulama ve recipe kontrolüyle terfi; bilinmeyen/çelişkili/bozuk bilginin güvenilir retrieval'dan ayrılması.
+- [x] T12.3 — Proje kapsamlı kabul/ret tercihleri; kaynak prompt injection ve sürüm değişimi regresyonları. Otomatik sınırsız arka plan öğrenmesi yok.
 
 Bağımlılık: T08, T11. Boyut: M. Muhtemel yollar: `server/knowledge.ts`, `server/preferences.ts`, `server/knowledge.test.ts`.
 
@@ -205,13 +219,15 @@ Doğrulama: tekrarlı/çelişen kaynak, bozuk örnek, sürümü eskimiş tarif v
 
 ## Faz 5 — Modlar ve kalite
 
-### [ ] T13 — Fast/Standard orkestrasyonu
+### [x] T13 — Fast/Standard orkestrasyonu
+
+Kanıt: [T13 raporu](../docs/reports/T13-production-orchestration.md), root447/447 ve studio18/18. Fast60s/0child/1repair, Standard180s/≤2child/≤2repair, ortak waiting-input pause ve geç olay/native cleanup. Gerçek Fast33.157s, Standard111.561s/2review ve üçüncü run’da gerçek child interruption. Bunlar süre garantisi değil.
 
 Sözleşme: AGT-05/06/07/08; G04; E09.
 
 - [x] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç. Kanıt: [G04](../docs/experiments/G04-codex-threads.md); backend'in sahip olduğu ayrı thread yolu, gerçek started/completed-interrupted kimlikleri. Tam Standard bütçeleri/araştırma raporları henüz T13.2–3'te.
-- [ ] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
-- [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
+- [x] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
+- [x] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
 
 Bağımlılık: T13.1/G04 keşfi T02'den sonra; T13.2–3 üretim entegrasyonu T11/T12'den sonra. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
 
@@ -219,13 +235,15 @@ Kabul: Fast/Standard seçimi gerçek iş bütçesini değiştirir; Standard gere
 
 Doğrulama: süre/onarım sınırı, alt görev hatası, abonelik limit hatası, basit edit ve kapsamlı istek. Aynı isteklerde ilk geçerli öneri süresi ölçülür; hedef aşımı güvenlik kontrolünü kaldırmaz veya modu sessizce değiştirmez.
 
-### [ ] T14 — Ses sağlık ölçümü ve önizleme
+### [x] T14 — Ses sağlık ölçümü ve önizleme
+
+Kanıt: [T14](../docs/reports/T14-audio-health-preview.md), [atanmış validation](../docs/reports/T14-backend-validation.md), root56/56 ve studio18/18. Gerçek sessizlik/normal/clipping, hash/epoch/lease bağlama, not_run, volume’dan bağımsız sağlık ve preview ana sesi durdurma; sessiz Stop regression’ı da geçti. Ölçüm müzikal kalite değildir.
 
 Sözleşme: AUD-05/06; UI-06; E10.
 
-- [ ] T14.1 — T03 ile erken başlar: validation kimliği kod/engine/sample hash + runtime epoch; not_run/stale/unavailable ve eski sonuç reddi. T06'nın çalma önkoşuludur. T14 fazında yalnız bütünleşik görünüm tamamlanır; gerçek audio-health T14.2'de kalır.
-- [ ] T14.2 — Gerçek ses çıkışından sessizlik/peak/clipping ölçümü; test örnekleriyle eşiği kalibre et ve kaydet.
-- [ ] T14.3 — Preview ana sesi/ana kuyruğu durdurur; aday değişikliği ve çıkışta otomatik devam etmeme; gerçek browser testi.
+- [x] T14.1 — T03 ile erken başlar: validation kimliği kod/engine/sample hash + runtime epoch; not_run/stale/unavailable ve eski sonuç reddi. T06'nın çalma önkoşuludur. T14 fazında yalnız bütünleşik görünüm tamamlanır; gerçek audio-health T14.2'de kalır.
+- [x] T14.2 — Gerçek ses çıkışından sessizlik/peak/clipping ölçümü; test örnekleriyle eşiği kalibre et ve kaydet.
+- [x] T14.3 — Preview ana sesi/ana kuyruğu durdurur; aday değişikliği ve çıkışta otomatik devam etmeme; gerçek browser testi.
 
 Bağımlılık: T14.1 çekirdeği T03 ile paralel; görünüm/health/preview T07/T11 sonrası. Boyut: M. Muhtemel yollar: `src/audio/analysis.ts`, `src/audio/preview.ts`, `src/validation.tsx`, `tests/audio-analysis.spec.ts`.
 
@@ -237,7 +255,7 @@ Doğrulama: sessiz, taşan ve sağlıklı örnekler; önizlemeyi kapatma ve ana 
 
 Sözleşme: E01–E11, UI-07 ve bütün modül kabul kriterleri.
 
-- [ ] T15.1 — UI boş/yükleniyor/hata durumları, resize, focus/klavye ve kaydetme/transport göstergelerini tamamla.
+- [x] T15.1 — UI boş/yükleniyor/hata durumları, resize, focus/klavye ve kaydetme/transport göstergelerini tamamla.
 - [ ] T15.2 — E01–E11 otomasyon ve gerçek entegrasyon kanıtları; typecheck/lint/unit/build/e2e; production start ve yeniden açılış.
 - [ ] T15.3 — 10–15 ilk müzik/düzenleme çiftini iki modda değerlendir; kullanıcı dinleme paketini hazırla, ölçülmemiş alanları ve tür kapsamını raporla.
 - [ ] T15.4 — Yerel kurulum/çalıştırma/yedek/kurtarma talimatı; modül gereksinimlerinin test/kanıt eşlemesini kapat.
