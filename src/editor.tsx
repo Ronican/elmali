@@ -1,0 +1,46 @@
+import { useLayoutEffect, useRef } from 'react';
+import { Compartment, EditorState } from '@codemirror/state';
+import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { javascript } from '@codemirror/lang-javascript';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags } from '@lezer/highlight';
+
+const highlighting = HighlightStyle.define([
+  { tag: tags.string, color: '#b8d99a' }, { tag: tags.keyword, color: '#c7b6e8' },
+  { tag: tags.number, color: '#e4c58c' }, { tag: tags.comment, color: '#a6abb2' },
+]);
+
+export function CodeEditor({ value, label, onChange, onSave, disabled = false }: {
+  value: string; label: string; onChange: (code: string) => void; onSave?: () => void; disabled?: boolean;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  const callbacks = useRef({ onChange, onSave });
+  const editable = useRef(new Compartment());
+  const replacing = useRef(false);
+  useLayoutEffect(() => { callbacks.current = { onChange, onSave }; });
+  useLayoutEffect(() => {
+    const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: value, extensions: [
+      lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), javascript(), syntaxHighlighting(highlighting),
+      editable.current.of([EditorView.editable.of(!disabled), EditorState.readOnly.of(disabled), EditorView.contentAttributes.of({ 'aria-readonly': String(disabled) })]),
+      EditorView.contentAttributes.of({ 'aria-label': label, role: 'textbox', 'aria-multiline': 'true', spellcheck: 'false' }),
+      keymap.of([{ key: 'Mod-s', run: () => { callbacks.current.onSave?.(); return true; } }, ...defaultKeymap, ...historyKeymap]),
+      EditorView.updateListener.of(update => { if (update.docChanged && !replacing.current) callbacks.current.onChange(update.state.doc.toString()); }),
+      EditorView.theme({ '&': { height: '100%', color: '#eeeef0', backgroundColor: '#18181b' }, '.cm-scroller': { overflow: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, monospace', fontSize: '13px', lineHeight: '1.8' }, '.cm-content': { padding: '16px 0', caretColor: '#b8d99a' }, '.cm-gutters': { backgroundColor: '#18181b', color: '#909398', border: 'none', paddingRight: '12px' }, '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#232529' }, '&.cm-focused': { outline: 'none' }, '.cm-cursor': { borderLeftColor: '#b8d99a' }, '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#3b4931' } }, { dark: true }),
+    ] }) });
+    view.current = editor;
+    return () => { editor.destroy(); view.current = null; };
+    // Mount one independent editor per label; controlled updates below preserve focus and undo.
+  }, [label]);
+  useLayoutEffect(() => {
+    const editor = view.current;
+    if (!editor) return;
+    replacing.current = true;
+    try {
+      const code = editor.state.doc.toString();
+      editor.dispatch({ ...(code !== value ? { changes: { from: 0, to: code.length, insert: value } } : {}), effects: editable.current.reconfigure([EditorView.editable.of(!disabled), EditorState.readOnly.of(disabled), EditorView.contentAttributes.of({ 'aria-readonly': String(disabled) })]) });
+    } finally { replacing.current = false; }
+  }, [value, disabled]);
+  return <div className="code-editor" ref={host} />;
+}
