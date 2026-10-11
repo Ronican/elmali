@@ -5,8 +5,9 @@ import {
 } from '@strudel/webaudio';
 import { validatePattern, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
+import { assessSignal, type SignalWindow } from './analysis.ts';
 
-type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer; durationSeconds?: number };
+type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer; durationSeconds?: number; volume?: number };
 let port: MessagePort;
 let epoch = 0;
 let prepareSerial = 0;
@@ -17,6 +18,11 @@ let clock: { start(): void; stop(): void; getPhase(): number } | null = null;
 let job: { worker: Worker; cancel(): void } | null = null;
 let meterTimer: ReturnType<typeof setInterval> | null = null;
 let analyser: AnalyserNode | null = null;
+let volumeGain: GainNode | null = null;
+let outputAnalyser: AnalyserNode | null = null;
+let healthIdentity: ValidationIdentity | null = null;
+let healthWindow: SignalWindow | null = null;
+let healthStart = 0;
 let originTime = 0;
 type Queued = { data: Command; prepared: Prepared; targetCycle: number; targetTime: number };
 let queued: Queued | null = null;
@@ -48,6 +54,10 @@ async function stop(data: Command) {
   if (meterTimer) clearInterval(meterTimer);
   meterTimer = null;
   analyser = null;
+  volumeGain = null;
+  outputAnalyser = null;
+  healthIdentity = null;
+  healthWindow = null;
   const context: AudioContext = getAudioContext();
   if (context.state !== 'closed') await context.close();
   reply(data, 'transportState', { state: 'stopped' });
@@ -156,19 +166,55 @@ async function play(data: Command) {
   originTime = ctx.currentTime + 0.2;
   evidence.length = 0;
   const output = getSuperdoughAudioController().output.destinationGain as GainNode;
+  const url = URL.createObjectURL(new Blob([ELMALI_HEALTH_SOURCE], { type: 'text/javascript' }));
+  try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+  const meter = new AudioWorkletNode(ctx, 'elmali-signal-meter', { outputChannelCount: [2] });
+  const ceiling = ctx.createWaveShaper();
+  ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => 0.2 * Math.tanh((i / 2048 - 1) / 0.2));
+  volumeGain = ctx.createGain();
+  volumeGain.gain.value = data.volume ?? 0.5;
+  output.disconnect();
+  output.connect(meter).connect(ceiling).connect(volumeGain).connect(ctx.destination);
+  outputAnalyser = ctx.createAnalyser();
+  volumeGain.connect(outputAnalyser);
+  const outputSamples = new Float32Array(outputAnalyser.fftSize);
+  originTime = ctx.currentTime + 0.2;
+  healthIdentity = data;
+  healthStart = originTime;
+  healthWindow = null;
+  meter.port.onmessage = ({ data: block }: MessageEvent<SignalWindow>) => {
+    if (!healthIdentity || block.windowStart < healthStart) return;
+    if (!healthWindow) healthWindow = { ...block };
+    else {
+      healthWindow.peak = Math.max(healthWindow.peak, block.peak);
+      healthWindow.sumSquares += block.sumSquares;
+      healthWindow.clippedSamples += block.clippedSamples;
+      healthWindow.sampleCount += block.sampleCount;
+      healthWindow.measuredSeconds += block.measuredSeconds;
+      healthWindow.windowEnd = block.windowEnd;
+    }
+    const result = assessSignal(healthIdentity, healthWindow);
+    port.postMessage({ type: 'health', ...result });
+    if (result.check.status !== 'waiting_audio') healthWindow = null;
+  };
   analyser = ctx.createAnalyser();
   output.connect(analyser);
   const samples = new Float32Array(analyser.fftSize);
   meterTimer = setInterval(() => {
     if (!analyser) return;
     if (audibleApply && ctx.currentTime >= audibleApply.targetTime) {
+      healthIdentity = audibleApply.data;
+      healthStart = audibleApply.targetTime;
+      healthWindow = null;
       reply({ ...audibleApply.data, requestId: `${audibleApply.data.requestId}:applied` }, 'applied', { targetCycle: audibleApply.targetCycle, targetTime: audibleApply.targetTime });
       audibleApply = null;
       cancelled.clear();
     }
     analyser.getFloatTimeDomainData(samples);
+    outputAnalyser!.getFloatTimeDomainData(outputSamples);
     const peak = Math.max(...samples.map(Math.abs));
-    port.postMessage({ type: 'meter', runtimeEpoch: epoch, peak, audioTime: ctx.currentTime, evidence: evidence.slice(-64) });
+    const outputPeak = Math.max(...outputSamples.map(Math.abs));
+    port.postMessage({ type: 'meter', runtimeEpoch: epoch, peak, outputPeak, audioTime: ctx.currentTime, evidence: evidence.slice(-64) });
   }, 100);
   clock = createClock(() => ctx.currentTime, (phase: number, duration: number) => {
     if (!active) return;
@@ -194,7 +240,7 @@ async function play(data: Command) {
     emit(active.pattern, phase, phase + duration, originTime);
   }, 0.05);
   clock!.start();
-  reply(data, 'transportState', { state: 'playing' });
+  reply(data, 'transportState', { state: data.type === 'preview' ? 'previewing' : 'playing' });
 }
 
 function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number) {
@@ -227,8 +273,13 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (data.runtimeEpoch !== epoch) return;
     try {
       if (data.type === 'prepare') await prepare(data);
-      else if (data.type === 'play') await play(data);
+      else if (data.type === 'play' || data.type === 'preview') await play(data);
       else if (data.type === 'scheduleApply') schedule(data);
+      else if (data.type === 'volume') {
+        if (!volumeGain || typeof data.volume !== 'number' || !Number.isFinite(data.volume) || data.volume < 0 || data.volume > 1) throw new Error('INVALID_VOLUME');
+        volumeGain.gain.setTargetAtTime(data.volume, volumeGain.context.currentTime, 0.01);
+        reply(data, 'transportState', { state: activeCommand?.type === 'preview' ? 'previewing' : queued || audibleApply ? 'queued' : 'playing' });
+      }
     } catch (cause: unknown) {
       reply(data, 'runtimeError', { error: cause instanceof Error ? cause.message : 'AUDIO_UNAVAILABLE' });
     }

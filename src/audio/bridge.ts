@@ -4,8 +4,13 @@ export type ValidationIdentity = {
   sampleManifestVersion: string;
   runtimeEpoch: number;
 };
+export function copyIdentity(value: ValidationIdentity): ValidationIdentity {
+  const { codeHash, engineVersion, sampleManifestVersion, runtimeEpoch } = value;
+  return { codeHash, engineVersion, sampleManifestVersion, runtimeEpoch };
+}
 
-export type TransportState = 'stopped' | 'preparing' | 'playing' | 'queued' | 'error';
+export type { TransportState } from '../../shared/types.ts';
+import type { TransportState } from '../../shared/types.ts';
 export type AudioReply = ValidationIdentity & {
   requestId: string;
   type: 'validationResult' | 'transportState' | 'applied' | 'runtimeError';
@@ -22,7 +27,7 @@ export class AudioBridge {
   constructor(private readonly port: object) {}
 
   expect(requestId: string, identity: ValidationIdentity, type: AudioReply['type']) {
-    this.pending.set(requestId, { identity: { ...identity }, type });
+    this.pending.set(requestId, { identity: copyIdentity(identity), type });
   }
 
   receive(source: object, message: unknown): boolean {
@@ -36,7 +41,7 @@ export class AudioBridge {
     for (const key of ['codeHash', 'engineVersion', 'sampleManifestVersion', 'runtimeEpoch'] as const) {
       if (data[key] !== assigned.identity[key]) return false;
     }
-    const states: TransportState[] = ['stopped', 'preparing', 'playing', 'queued', 'error'];
+    const states: TransportState[] = ['stopped', 'preparing', 'playing', 'queued', 'previewing', 'error'];
     if (data.type === 'transportState' && !states.includes(data.state as TransportState)) return false;
     if (data.type !== 'transportState' && data.state !== undefined) return false;
     this.pending.delete(data.requestId);

@@ -22,7 +22,7 @@ async function prepare(page: Page, code?: string) {
 }
 async function readEvidence(page: Page) {
   return page.evaluate(() => (window as unknown as { audioTest: {
-    evidence: { peak: number; audioTime: number; evidence: { time: number; cycle: number; bpm: number; sound: string }[] };
+    evidence: { peak: number; outputPeak: number; audioTime: number; evidence: { time: number; cycle: number; bpm: number; sound: string }[] };
     applied: { targetCycle: number; targetTime: number }[];
     queued: { targetCycle: number; targetTime: number }[];
     missed: { targetCycle: number; targetTime: number }[];
@@ -144,10 +144,10 @@ test('validation is hash/version/epoch-bound, audio-health not_run, and autoplay
   });
   expect(results).toEqual(['STALE_VALIDATION', 'STALE_VALIDATION', 'STALE_VALIDATION']);
   await prepare(page);
-  const validation = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: { codeHash: string; runtimeEpoch: number; checks: { audioHealth: string } } } } }).audioTest.controller.validation);
+  const validation = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: { codeHash: string; runtimeEpoch: number; checks: { audioHealth: { status: string } } } } } }).audioTest.controller.validation);
   expect(validation.codeHash).toMatch(/^[a-f0-9]{64}$/);
   expect(validation.runtimeEpoch).toBe(0);
-  expect(validation.checks.audioHealth).toBe('not_run');
+  expect(validation.checks.audioHealth.status).toBe('not_run');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   const after = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: unknown; runtimeEpoch: number } } }).audioTest.controller);
   expect(after.validation).toBeNull();
@@ -432,4 +432,91 @@ test('Apply replacement during scheduler pre-roll cancels already-enqueued candi
   expect(observed.applied[0].targetTime).toBe(observed.queued[0].targetTime);
   expect(observed.evidence.evidence.filter(event => event.time >= observed.applied[0].targetTime).every(event => event.bpm === 144)).toBe(true);
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});
+
+test('T14 actual source silence, healthy synth and combined clipping have identity-bound measured health', async ({ page }) => {
+  await open(page);
+  for (const fixture of [
+    { code: 'silence', status: 'failed', reason: 'silence' },
+    { code: 'note("c3").s("sine").gain(0.25)', status: 'passed', reason: null },
+    { code: 'stack(' + Array.from({ length: 16 }, () => 'note("c3").s("square").gain(0.6)').join(',') + ')', status: 'failed', reason: 'clipping' },
+  ]) {
+    await prepare(page, fixture.code);
+    if (fixture.reason === 'clipping') await page.getByRole('slider', { name: 'Main output volume' }).press('Home');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.locator('#result')).toHaveText('ok');
+    await expect(page.locator('#status')).toHaveText('playing');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health?: { check: { status: string } } } } }).audioTest.controller.health?.check.status), { timeout: 8000 }).toBe(fixture.status);
+    const result = await page.evaluate(() => {
+      const controller = (window as unknown as { audioTest: { controller: { health: { reason: string | null; sampleCount: number; codeHash: string }; active: { codeHash: string } } } }).audioTest.controller;
+      return { health: controller.health, active: controller.active };
+    });
+    expect(result.health.reason).toBe(fixture.reason);
+    expect(result.health.sampleCount).toBeGreaterThan(0);
+    expect(result.health.codeHash).toBe(result.active.codeHash);
+    console.log('T14 measured output', JSON.stringify(result.health));
+    if (fixture.reason === 'clipping') {
+      expect((await readEvidence(page)).evidence.outputPeak).toBe(0);
+      await page.getByRole('slider', { name: 'Main output volume' }).press('End');
+      await expect.poll(async () => (await readEvidence(page)).evidence.outputPeak).toBeGreaterThan(0.01);
+      expect((await readEvidence(page)).evidence.outputPeak).toBeLessThanOrEqual(0.201);
+    }
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  }
+});
+
+test('T14 preview needs trusted gesture, cancels main and queue, and edits/exit never resume main', async ({ page }) => {
+  await open(page);
+  const blocked = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { preview(code: string): Promise<void>; setVolume(value: number): Promise<void> } } }).audioTest.controller;
+    const errors: string[] = [];
+    for (const action of [() => controller.preview('s("sine")'), ...[-1, 1.01, NaN].map(value => () => controller.setVolume(value))]) {
+      try { await action(); } catch (cause) { errors.push((cause as Error).message); }
+    }
+    return errors;
+  });
+  expect(blocked).toEqual(['USER_GESTURE_REQUIRED', 'INVALID_VOLUME', 'INVALID_VOLUME', 'INVALID_VOLUME']);
+  await prepare(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(32); s("sine*4").gain(0.25)');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('ok');
+  await page.getByRole('textbox', { name: 'Code' }).fill('setcpm(36); note("c4*4").s("triangle").gain(0.25)');
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('previewing');
+  await expect.poll(async () => (await readEvidence(page)).evidence.peak).toBeGreaterThan(0.001);
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.locator('#result')).toHaveText('PREVIEW_ACTIVE');
+  await page.getByRole('textbox', { name: 'Code' }).fill('note("d4").s("sine").gain(0.2)');
+  await expect(page.locator('#status')).toHaveText('stopped');
+  expect((await readEvidence(page)).applied).toEqual([]);
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('previewing');
+  await page.getByRole('button', { name: 'Exit preview', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+  const count = (await readEvidence(page)).meters.length;
+  const ticks = Number(await page.locator('#ticks').textContent());
+  await expect.poll(async () => Number(await page.locator('#ticks').textContent())).toBeGreaterThan(ticks + 25);
+  expect((await readEvidence(page)).meters.length).toBe(count);
+});
+
+test('T14 preview in second tab cannot take ownership; Stop cancels pending preview preparation', async ({ page, context }) => {
+  await open(page);
+  await prepare(page);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  const second = await context.newPage();
+  await open(second);
+  await second.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(second.locator('#result')).toHaveText('AUDIO_OWNED_BY_ANOTHER_TAB');
+  await expect(page.locator('#status')).toHaveText('playing');
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(second.locator('#status')).toHaveText('stopped');
+  await second.getByRole('textbox', { name: 'Code' }).fill('while(true){}; s("sine")');
+  await second.getByRole('button', { name: 'Preview', exact: true }).click();
+  await second.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(second.locator('#status')).toHaveText('stopped');
+  await second.getByRole('textbox', { name: 'Code' }).fill('s("elmali_kick*4").gain(0.3)');
+  await second.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(second.locator('#status')).toHaveText('previewing');
+  await second.getByRole('button', { name: 'Stop', exact: true }).click();
 });

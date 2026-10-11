@@ -1,13 +1,16 @@
-import { AudioBridge, type AudioReply, type ValidationIdentity, type TransportState } from './bridge.ts';
+import { AudioBridge, copyIdentity, type AudioReply, type ValidationIdentity, type TransportState } from './bridge.ts';
 import { ENGINE_VERSION, SAMPLE_MANIFEST_VERSION } from './events.ts';
 import manifest from '../../public/audio/manifest.json';
+import type { ValidationChecks } from '../../shared/types.ts';
+import type { AudioHealth } from './analysis.ts';
+export type { AudioHealth } from './analysis.ts';
 
 export type AudioSnapshot = { code: string; codeHash?: string; engineVersion?: string; sampleManifestVersion?: string; durationSeconds?: number };
 export type AudioValidation = ValidationIdentity & {
   bpm: number; loopCycles: number; durationSeconds: number;
-  checks: { syntax: 'passed' | 'failed'; runtime: 'passed' | 'failed'; sample: 'passed' | 'failed'; audioHealth: 'not_run' };
+  checks: ValidationChecks;
 };
-export type AudioEvidence = { peak: number; audioTime: number; evidence: { cycle: number; time: number; bpm: number; sound: string }[] };
+export type AudioEvidence = { peak: number; outputPeak: number; audioTime: number; evidence: { cycle: number; time: number; bpm: number; sound: string }[] };
 
 async function hash(bytes: BufferSource) {
   const result = await crypto.subtle.digest('SHA-256', bytes);
@@ -20,6 +23,7 @@ export function createAudioController(options: {
   onApplied?: (value: { codeHash: string; targetCycle: number; targetTime: number }) => void;
   onQueued?: (value: { targetCycle: number; targetTime: number }) => void;
   onMissedBoundary?: (value: { targetCycle: number; targetTime: number }) => void;
+  onHealth?: (value: AudioHealth) => void;
 } = {}) {
   let frame: HTMLIFrameElement;
   let port: MessagePort;
@@ -32,6 +36,10 @@ export function createAudioController(options: {
   let prepareSerial = 0;
   let stopping: Promise<void> | null = null;
   let queuedRequestId: string | null = null;
+  let volume = 0.5;
+  let health: AudioHealth | null = null;
+  let playSerial = 0;
+  let previewPending = 0;
   const waiting = new Map<string, { resolve(data: Record<string, unknown>): void; reject(error: Error): void; timeout: ReturnType<typeof setTimeout> }>();
   function mountRuntime(epoch: number) {
     frame = document.createElement('iframe');
@@ -66,6 +74,16 @@ export function createAudioController(options: {
   function unlock() { releaseLock?.(); releaseLock = null; }
   function receive(data: Record<string, unknown>) {
     if (!data || data.runtimeEpoch !== bridge.runtimeEpoch) return;
+    if (data.type === 'health') {
+      if (!bridge.active || Object.entries(bridge.active).some(([key, value]) => data[key] !== value)) return;
+      const result = data as unknown as AudioHealth;
+      if (![result.peak, result.rms, result.clippedSamples, result.sampleCount, result.windowStart, result.windowEnd, result.measuredSeconds].every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0) || !['waiting_audio', 'passed', 'failed'].includes(result.check?.status)) return;
+      if (result.check.status === 'waiting_audio' && health?.check.status !== 'waiting_audio' && health) return;
+      health = structuredClone(result);
+      if (validation && Object.entries(bridge.active).every(([key, value]) => validation![key as keyof ValidationIdentity] === value)) validation.checks.audioHealth = { ...result.check };
+      options.onHealth?.(structuredClone(result));
+      return;
+    }
     if (data.type === 'meter') {
       if (typeof data.peak === 'number' && Number.isFinite(data.peak) && typeof data.audioTime === 'number' && Array.isArray(data.evidence) && data.evidence.length <= 64) options.onEvidence?.(data as unknown as AudioEvidence);
       return;
@@ -93,12 +111,14 @@ export function createAudioController(options: {
     if (!bridge.receive(port, envelope)) return;
     if (type === 'applied' && typeof data.targetCycle === 'number' && typeof data.targetTime === 'number') {
       bridge.active = assigned.identity;
+      for (const key of bridge.pending.keys()) if (key.endsWith(':runtime') && key !== requestId.replace(/:applied$/, ':runtime')) bridge.pending.delete(key);
+      health = null;
       if (requestId === `${queuedRequestId}:applied`) { bridge.queued = null; queuedRequestId = null; }
       state(bridge.queued ? 'queued' : 'playing');
       options.onApplied?.({ codeHash: String(codeHash), targetCycle: data.targetCycle, targetTime: data.targetTime });
     }
     if (type === 'transportState') {
-      if (data.state === 'queued') {
+      if (data.state === 'queued' && typeof data.targetTime === 'number') {
         queuedRequestId = requestId;
         bridge.queued = assigned.identity;
         if (typeof data.supersededRequestId === 'string') {
@@ -118,7 +138,7 @@ export function createAudioController(options: {
     if (channel !== port || disposed || (disposing && type !== 'stop') || identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('STALE_EPOCH');
     const requestId = `audio-${++serial}`;
     bridge.expect(requestId, identity, replyType);
-    if (type === 'play' || type === 'scheduleApply') bridge.expect(`${requestId}:runtime`, identity, 'runtimeError');
+    if (type === 'play' || type === 'preview' || type === 'scheduleApply') bridge.expect(`${requestId}:runtime`, identity, 'runtimeError');
     if (type === 'scheduleApply') {
       bridge.expect(`${requestId}:applied`, identity, 'applied');
     }
@@ -143,6 +163,7 @@ export function createAudioController(options: {
     bridge.stop();
     queuedRequestId = null;
     validation = null;
+    health = null;
     for (const wait of waiting.values()) { clearTimeout(wait.timeout); wait.reject(new Error('CANCELLED')); }
     waiting.clear();
     const identity = { codeHash: '', engineVersion: ENGINE_VERSION, sampleManifestVersion: SAMPLE_MANIFEST_VERSION, runtimeEpoch: bridge.runtimeEpoch };
@@ -161,9 +182,32 @@ export function createAudioController(options: {
     }
   }
   function stop(recreate = true): Promise<void> {
+    playSerial++;
     if (disposed) return Promise.resolve();
     if (!stopping) stopping = stopRuntime(recreate).finally(() => { stopping = null; });
     return stopping;
+  }
+  function requireGesture(event?: Event) {
+    if (!(event instanceof Event) || !event.isTrusted || !['click', 'pointerup', 'keydown'].includes(event.type) || !navigator.userActivation.isActive) throw new Error('USER_GESTURE_REQUIRED');
+  }
+  async function startPlayback(preview: boolean, ticket: number) {
+    const identity = requireValidation();
+    if (releaseLock || bridge.state === 'playing' || bridge.state === 'queued' || bridge.state === 'previewing') throw new Error('ALREADY_PLAYING');
+    if (!navigator.locks) throw new Error('AUDIO_UNAVAILABLE');
+    await new Promise<void>((resolve, reject) => {
+      void navigator.locks.request('elmali-audio', { mode: 'exclusive', ifAvailable: true }, async (lock) => {
+        if (!lock) { reject(new Error('AUDIO_OWNED_BY_ANOTHER_TAB')); return; }
+        await new Promise<void>((release) => { releaseLock = release; resolve(); });
+      }).catch(reject);
+    });
+    try {
+      if (ticket !== playSerial) throw new Error('CANCELLED');
+      await command(preview ? 'preview' : 'play', identity, 'transportState', { volume });
+      if (ticket !== playSerial) throw new Error('CANCELLED');
+      bridge.active = copyIdentity(identity);
+      health = null;
+      if (validation?.codeHash === identity.codeHash) validation.checks.audioHealth = { status: 'waiting_audio' };
+    } catch (cause) { unlock(); throw cause; }
   }
 
   return {
@@ -172,7 +216,15 @@ export function createAudioController(options: {
     get active() { return bridge.active ? { ...bridge.active } : null; },
     get queued() { return bridge.queued ? { ...bridge.queued } : null; },
     get runtimeEpoch() { return bridge.runtimeEpoch; },
+    get volume() { return volume; },
+    get health() { return health ? structuredClone(health) : null; },
+    async setVolume(value: number) {
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('INVALID_VOLUME');
+      volume = value;
+      if (bridge.active && releaseLock) await command('volume', bridge.active, 'transportState', { volume });
+    },
     async prepare(snapshot: AudioSnapshot | string): Promise<AudioValidation> {
+      if (bridge.state === 'previewing') await stop();
       if (disposed || disposing || stopping) throw new Error('AUDIO_UNAVAILABLE');
       const epoch = bridge.runtimeEpoch;
       const ticket = ++prepareSerial;
@@ -197,7 +249,7 @@ export function createAudioController(options: {
         const result = await command('prepare', identity, 'validationResult', { code: input.code, sample, durationSeconds });
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
         if (typeof result.bpm !== 'number' || typeof result.loopCycles !== 'number' || typeof result.durationSeconds !== 'number' || result.durationSeconds < 30 || result.durationSeconds > 90) throw new Error('INVALID_TRANSPORT');
-        validation = { ...identity, bpm: result.bpm, loopCycles: result.loopCycles, durationSeconds: result.durationSeconds, checks: { syntax: 'passed', runtime: 'passed', sample: 'passed', audioHealth: 'not_run' } };
+        validation = { ...identity, bpm: result.bpm, loopCycles: result.loopCycles, durationSeconds: result.durationSeconds, checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } };
         if (bridge.state !== 'playing' && bridge.state !== 'queued') state('stopped');
         return structuredClone(validation);
       } catch (cause) {
@@ -206,25 +258,34 @@ export function createAudioController(options: {
       }
     },
     async play(event?: Event) {
-      if (!(event instanceof Event) || !event.isTrusted || !['click', 'pointerup', 'keydown'].includes(event.type) || !navigator.userActivation.isActive) throw new Error('USER_GESTURE_REQUIRED');
-      const identity = requireValidation();
-      if (releaseLock || bridge.state === 'playing' || bridge.state === 'queued') throw new Error('ALREADY_PLAYING');
-      if (!navigator.locks) throw new Error('AUDIO_UNAVAILABLE');
-      await new Promise<void>((resolve, reject) => {
-        void navigator.locks.request('elmali-audio', { mode: 'exclusive', ifAvailable: true }, async (lock) => {
-          if (!lock) { reject(new Error('AUDIO_OWNED_BY_ANOTHER_TAB')); return; }
-          await new Promise<void>((release) => { releaseLock = release; resolve(); });
-        }).catch(reject);
-      });
-      try { await command('play', identity, 'transportState'); bridge.active = identity; }
-      catch (cause) { unlock(); throw cause; }
+      requireGesture(event);
+      await startPlayback(false, ++playSerial);
     },
+    async preview(snapshot: AudioSnapshot | string, event?: Event) {
+      requireGesture(event);
+      const input = typeof snapshot === 'string' ? snapshot : { ...snapshot };
+      const stopped = stop();
+      const ticket = ++playSerial;
+      previewPending = ticket;
+      try {
+        await stopped;
+        if (ticket !== playSerial) throw new Error('CANCELLED');
+        await this.prepare(input);
+        if (ticket !== playSerial) throw new Error('CANCELLED');
+        await startPlayback(true, ticket);
+      } finally { if (previewPending === ticket) previewPending = 0; }
+    },
+    async invalidatePreview() {
+      if (previewPending || bridge.state === 'previewing') await stop();
+    },
+    exitPreview: () => stop(),
     async scheduleApply() {
       const identity = requireValidation();
       if (!releaseLock || !bridge.active) throw new Error('NOT_PLAYING');
+      if (bridge.state === 'previewing' || previewPending) throw new Error('PREVIEW_ACTIVE');
       await command('scheduleApply', identity, 'transportState');
       if (identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('CANCELLED');
-      bridge.queued = identity;
+      bridge.queued = copyIdentity(identity);
     },
     stop: () => stop(),
     async dispose() {
