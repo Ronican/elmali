@@ -1,0 +1,99 @@
+{
+  "version": "elmali-music-pairs-v1",
+  "inventory": {
+    "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+    "sampleManifestVersion": "elmali-cc0-kick-v1",
+    "synths": ["sine", "triangle", "sawtooth", "square"],
+    "samples": ["elmali_kick"]
+  },
+  "technicalChecks": [
+    "Tam aday UTF-8 kodu, SHA-256 ve gerçek run/proposal kimlikleri kaydedilir; açıklama/kaynaklar ayrı tutulur.",
+    "4/4, bir cycle bir ölçü, istenen tempo ve 30–90 saniye döngü gerçek controller tarafından kontrol edilir.",
+    "Yalnız sürümlü envanter kullanılır; syntax, runtime, sample ve ölçülmüş audioHealth durumları ayrı yazılır.",
+    "İlk aday kabul edilip kalıcı taslak kod/hash/version doğrulanmadan edit başlatılmaz; kabul otomatik ses başlatmaz.",
+    "Başarısız/iptal/kesilmiş çıktı ve repair/child sonuçları korunur; not_run başarılı sayılmaz, insan dinlemesi pending kalır."
+  ],
+  "judgment": "Tür adı/token bulunması müzikal doğruluk değildir. Her çiftin groove, tını, aranjman ve korunmuş katmanları insan tarafından karşılaştırılmalıdır; fixture model kalitesi iddiası taşımaz.",
+  "cases": [
+    {
+      "id": "detroit-techno", "family": "techno", "genre": "Detroit techno", "bpm": 128, "durationSeconds": 60, "meter": "4/4",
+      "initial": "128 BPM, 4/4, yaklaşık 60 saniyelik Detroit techno jam kur. Sıcak triangle bas, birbirine cevap veren kısa sawtooth motifleri ve elmali_kick ile dört vuruş; 16 ölçüde küçük armonik açılma olsun. Kalabalık festival drop yerine mekanik ama umutlu bir hareket istiyorum. Perküsyonu izinli synthlerle tasarla; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Kabul edilen jam'de yalnız ikinci yarıdaki üst melodiyi daha seyrek bir soru-cevap yapısına çevir. Kick örüntüsü, bas notaları/ritmi, 128 BPM, 4/4 ve yaklaşık 60 saniyelik form aynen kalsın; yeni sample ekleme.",
+      "constraints": ["Dört vuruş kick", "Sıcak bas ve kısa armonik motif", "16 ölçü civarı küçük açılma"],
+      "preserve": ["Kick örüntüsü", "Bas notaları ve ritmi", "Tempo/metre/süre"],
+      "listeningQuestions": ["Mekanik groove ile sıcak armoni birlikte duyuluyor mu?", "Edit üst motifte boşluk açarken bas/kick kimliğini koruyor mu?"]
+    },
+    {
+      "id": "dub-techno", "family": "techno", "genre": "Dub techno", "bpm": 120, "durationSeconds": 75, "meter": "4/4",
+      "initial": "120 BPM, 4/4, yaklaşık 75 saniyelik dub techno loop yap. Seyrek triangle akor darbeleri, sınırları kontrollü delay/room kuyruğu, yuvarlak sine bas ve elmali_kick dört vuruş kullan. Akor kuyrukları boşluğu doldursun; parlak lead ve büyük build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle çalış.",
+      "edit": "Yalnız akor katmanının delay yoğunluğunu azalt ve son bölümde akor darbeleri arasına daha çok boşluk koy. Basın nota/ritmi, kick, 120 BPM, 4/4 ve yaklaşık 75 saniyelik form korunsun; efekti genel master'a taşıma.",
+      "constraints": ["Seyrek akor ve yankı boşluğu", "Yuvarlak bas", "Parlak lead yok"],
+      "preserve": ["Bas notaları ve ritmi", "Kick", "Tempo/metre/süre"],
+      "listeningQuestions": ["Yankı ritmik boşluğu destekliyor mu?", "Edit kuyruğu azaltırken dub derinliği ve alt groove korunuyor mu?"]
+    },
+    {
+      "id": "minimal-techno", "family": "techno", "genre": "Minimal techno", "bpm": 126, "durationSeconds": 45, "meter": "4/4",
+      "initial": "126 BPM, 4/4, yaklaşık 45 saniyelik minimal techno jam üret. elmali_kick, kısa sine bas ve çok kısa square/triangle zarfından seyrek tıklar kullan; küçük aksan kaymalarıyla hareket kur, geniş pad/lead ekleme. Az katmanla negatif alan duyulsun. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız üst tık/perküsyon katmanına her dört ölçü sonunda tek cevap aksanı ekle; sürekli yoğunlaştırma. Kick, bas, diğer boşluklar, 126 BPM, 4/4 ve yaklaşık 45 saniyelik süre değişmesin.",
+      "constraints": ["Az katman ve negatif alan", "Kısa synth perküsyon", "Pad/lead yok"],
+      "preserve": ["Kick ve bas", "Cevap aksanı dışındaki boşluklar", "Tempo/metre/süre"],
+      "listeningQuestions": ["Az malzeme küçük aksanlarla hareket ediyor mu?", "Edit seyrekliği bozmadan cümle sonlarını belirginleştiriyor mu?"]
+    },
+    {
+      "id": "melodic-techno", "family": "techno", "genre": "Melodic techno", "bpm": 124, "durationSeconds": 60, "meter": "4/4",
+      "initial": "124 BPM, 4/4, yaklaşık 60 saniyelik melodic techno jam kur. Minor renkli kısa sawtooth arpej, triangle akor desteği, kontrollü sine bas ve elmali_kick olsun. İlk yarıdan ikinci yarıya motif bir nota değişimiyle gelişsin; uzun solo veya dev drop olmasın. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız arpejin son dört ölçüsünü aşağı yönlü bir cevap cümlesine dönüştür. Akorların armonisi/ritmi, bas, kick, 124 BPM, 4/4 ve yaklaşık 60 saniyelik form korunsun; yeni katman ekleme.",
+      "constraints": ["Minor arpej ve armonik destek", "İkinci yarıda küçük motif gelişimi", "Uzun solo/drop yok"],
+      "preserve": ["Akor armonisi ve ritmi", "Bas ve kick", "Tempo/metre/süre"],
+      "listeningQuestions": ["Melodik motif gelişimi alt groove üzerinde anlaşılır mı?", "Edit kapanış cümlesini değiştirirken armonik destek aynı kalıyor mu?"]
+    },
+    {
+      "id": "industrial-techno", "family": "techno", "genre": "Industrial techno", "bpm": 140, "durationSeconds": 30, "meter": "4/4",
+      "initial": "140 BPM, 4/4, yaklaşık 30 saniyelik industrial techno loop yap. elmali_kick altında koyu sine bas, kısa square darbelerinde sert/metalik karşı aksanlar kullan. Sertlik katmanlama ve zarftan gelsin; aşırı gain/clipping ile sağlanmasın. Melodik pad ve dış sample yok; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız metalik square karşı aksanlarının sayısını yarıya indir; kalan darbelerin tınısını koru. Kick, koyu bas, 140 BPM, 4/4 ve yaklaşık 30 saniyelik süre aynen kalsın; ses yüksekliğini artırma.",
+      "constraints": ["Sert kısa karşı aksanlar", "Clipping yerine zarf/katman ile sertlik", "Pad/dış sample yok"],
+      "preserve": ["Kick ve koyu bas", "Kalan darbe tınısı", "Tempo/metre/süre ve gain sınırı"],
+      "listeningQuestions": ["Sert karakter clipping olmadan duyuluyor mu?", "Edit yoğunluğu azaltıp endüstriyel ritmik gerilimi koruyor mu?"]
+    },
+    {
+      "id": "chicago-house", "family": "house", "genre": "Chicago house", "bpm": 122, "durationSeconds": 60, "meter": "4/4",
+      "initial": "122 BPM, 4/4, yaklaşık 60 saniyelik Chicago house jam üret. elmali_kick dört vuruş, hareketli kısa triangle bas, offbeat kısa synth aksanı ve square/triangle akor stab'ları olsun. Akor-bas konuşması dans ettirsin; techno gibi tek nota mekanik bas istemiyorum. Vokal/piyano sample'ı taklit ettiğini iddia etme; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız akor stab ritmini ikinci yarıda bir senkoplu cevapla değiştir. Bas yürüyüşü, kick, offbeat aksan, akor sesleri, 122 BPM, 4/4 ve yaklaşık 60 saniyelik form korunsun.",
+      "constraints": ["Hareketli bas-akor konuşması", "Offbeat aksan", "Vokal/piyano sample iddiası yok"],
+      "preserve": ["Bas yürüyüşü ve kick", "Offbeat aksan ve akor sesleri", "Tempo/metre/süre"],
+      "listeningQuestions": ["Bas-akor konuşması house groove'unu taşıyor mu?", "Edit yalnız stab ritmini değiştirip dans hissini koruyor mu?"]
+    },
+    {
+      "id": "deep-house", "family": "house", "genre": "Deep house", "bpm": 118, "durationSeconds": 90, "meter": "4/4",
+      "initial": "118 BPM, 4/4, yaklaşık 90 saniyelik deep house jam kur. Yumuşak triangle yedili akor renkleri, sine sub-bas, elmali_kick ve seyrek kısa synth üst aksanları kullan. Armoni nefes alsın; agresif lead ve keskin build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle yap.",
+      "edit": "Yalnız üst aksan katmanını daha seyrek ve yumuşak yap. Yedili akor sesleri/ritmi, sine bas, kick, 118 BPM, 4/4 ve yaklaşık 90 saniyelik form aynen korunsun; armoniyi değiştirme.",
+      "constraints": ["Yumuşak yedili armoni", "Sine sub-bas", "Agresif lead/build-up yok"],
+      "preserve": ["Akor sesleri ve ritmi", "Bas ve kick", "Tempo/metre/süre"],
+      "listeningQuestions": ["Yumuşak armoni ve groove uzun formda nefes alıyor mu?", "Edit üst alanı açarken armonik kimlik değişmiyor mu?"]
+    },
+    {
+      "id": "acid-house", "family": "house", "genre": "Acid house", "bpm": 126, "durationSeconds": 45, "meter": "4/4",
+      "initial": "126 BPM, 4/4, yaklaşık 45 saniyelik acid house jam üret. Kısa sawtooth bas cümlesi, izinli cutoff/resonance hareketi ve elmali_kick ile kıvrılan bir groove kur; kısa square üst aksanlar desteklesin. Gerçek TB-303 donanımı/slide birebirliği iddiası yok. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız sawtooth basın filtre hareketini ikinci yarıda daha kapalıdan açığa ilerlet. Bas nota dizisi ve ritmi, kick/üst aksanlar, 126 BPM, 4/4 ve yaklaşık 45 saniyelik form korunsun; resonance desteklenen sınırda kalsın.",
+      "constraints": ["Tekrarlı kıvrılan bas cümlesi", "Desteklenen filtre kontrolü", "Donanım emülasyonu iddiası yok"],
+      "preserve": ["Bas nota dizisi ve ritmi", "Kick ve üst aksanlar", "Tempo/metre/süre"],
+      "listeningQuestions": ["Filtre değişimi bas cümlesine ritmik ifade katıyor mu?", "Edit aynı cümlenin tını gelişimini değiştiriyor mu?"]
+    },
+    {
+      "id": "tech-house", "family": "house", "genre": "Tech house", "bpm": 128, "durationSeconds": 60, "meter": "4/4",
+      "initial": "128 BPM, 4/4, yaklaşık 60 saniyelik tech house jam yap. elmali_kick, kısa ve senkoplu triangle bas, kesik square/triangle perküsyon cevapları ve tek seyrek stab kullan. Minimal techno boşluğuyla house bas hareketini dengede tut; yoğun arpej ekleme. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız perküsyon cevaplarını son bölümde bir ölçü çağrı/bir ölçü boşluk biçimine dönüştür. Kick, senkoplu bas, seyrek stab, 128 BPM, 4/4 ve yaklaşık 60 saniyelik form değişmesin.",
+      "constraints": ["Senkoplu bas ve kesik perküsyon cevapları", "Seyrek stab", "Yoğun arpej yok"],
+      "preserve": ["Kick ve senkoplu bas", "Seyrek stab", "Tempo/metre/süre"],
+      "listeningQuestions": ["Bas hareketi ile perküsyon boşluğu dengeli mi?", "Edit çağrı/boşluk yapısını duyurup alt groove'u koruyor mu?"]
+    },
+    {
+      "id": "afro-house", "family": "house", "genre": "Afro house", "bpm": 120, "durationSeconds": 75, "meter": "4/4",
+      "initial": "120 BPM, 4/4, yaklaşık 75 saniyelik afro house etkili jam kur. elmali_kick üzerinde farklı kısa triangle/square zarflarıyla birbirine geçen senkoplu perküsyon, sine bas ve seyrek triangle motif olsun. Üst aksanlarda üçlü gruplama duyulsun ama ana ölçü 4/4 kalsın. Tek bir Afrika geleneğini temsil ettiği iddiası veya gerçek davul sample adı yok; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+      "edit": "Yalnız üst perküsyonun bir sesini ikinci yarıda daha seyrek cevaplara dönüştür. Diğer iç içe perküsyon sesi, kick, bas, melodik motif, 120 BPM, 4/4 ve yaklaşık 75 saniyelik form korunsun; tür etiketini kültürel doğruluk kanıtı sayma.",
+      "constraints": ["İç içe senkoplu perküsyon", "Üçlü üst aksan, 4/4 ana ölçü", "Belirli gelenek/davul emülasyonu iddiası yok"],
+      "preserve": ["Diğer perküsyon sesi", "Kick/bas/motif", "Tempo/metre/süre"],
+      "listeningQuestions": ["İç içe aksanlar house nabzı üzerinde duyuluyor mu?", "Edit tek perküsyon sesini seyreltirken diğer katmanları koruyor mu?"]
+    }
+  ]
+}
