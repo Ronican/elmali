@@ -12,3 +12,9 @@ Task `task_e326760ec0d2`, dispatch `ctx_7b237ffe07f1`. Authorized clean launch b
 Fixture coverage: Detroit/dub/minimal/melodic/industrial techno and Chicago/deep/acid/tech/afro house. Same pairs in Fast and Standard yield 40 requested phases. No generated music, model-quality or listening evidence exists in this preparation dispatch.
 
 Coordinator approved `/` and labels from UI commit `457ebd59e639bc53b2c9aad5f09a3d6be3e92d84`; read through `git show`, without depending on uncommitted selectors or changing production files. Production runtime mounting is still coordinator/T13-owned.
+
+## Checkpoint/snapshot slice
+
+Fixture commit `7f5fdc9`. `npm ci --ignore-scripts` installed missing local tools; no package/lock diff. Missing Vitest was environment setup, not RED.
+
+`npm test -- tests/music-evaluation.test.ts` at 15:39:35: RED 1/1, callable runner stub returned zero completed checkpoints rather than initial/edit pair. Explicit `FixtureProvider`, real product routes on 4318 and actual temporary SQLite were already running. At 15:40:47: GREEN 1/1. Completed resume performs no second generation; edit Run.inputSnapshot exactly matches initial accepted code/hash/version; decisions advance draft; persisted run.finished event is read from SQLite. No runtime/audio pass claimed from fixture responses.
