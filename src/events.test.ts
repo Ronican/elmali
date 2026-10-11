@@ -23,3 +23,8 @@ test('terminal run ignores late deltas, input and proposals while advancing repl
   expect(next.messages[0].content).toBe('');
   expect(next.lastSeq).toBe(5);
 });
+test('public parent task resuming from input clears the obsolete question', () => {
+  const waiting = reduceEvent(snapshot, event('input.requested', { requestId: 'q', kind: 'question', prompt: 'Tempo?' }));
+  const next = reduceEvent(waiting, event('task.updated', { taskId: 'run', name: 'Üretim', status: 'running' }, 4));
+  expect(next.runs[0].status).toBe('running'); expect(next.runs[0].inputRequest).toBeUndefined();
+});

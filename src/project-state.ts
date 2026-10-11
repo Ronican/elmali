@@ -1,4 +1,4 @@
-import type { AppEvent, GenerationMode, Project, ProposalDecisionCommand, ProviderStatus, Validation } from '../shared/types';
+import type { AppEvent, GenerationMode, KnowledgeSummary, Project, ProposalDecisionCommand, ProviderStatus, Validation } from '../shared/types';
 import { ApiFailure } from './api';
 import type { ProjectSnapshot, RestoreCommand, SettingsCommand, StudioApi } from './api';
 import { createAutosave } from './autosave';
@@ -10,16 +10,18 @@ export interface StudioState {
   busy: boolean; error: Error | null; recovery: ProjectSnapshot | null;
   pendingMode: GenerationMode | null; pendingRestore: string | null;
   provider: ProviderStatus | null; connected: boolean; candidateSave: SaveState | null; candidateId: string | null;
-  pendingDecision: boolean; pendingGenerate: string | null;
+  pendingDecision: boolean; pendingGenerate: string | null; pendingCancel: string | null;
   tasks: (AppEvent & { type: 'task.updated' })[]; validations: Validation[]; validationRequests: (AppEvent & { type: 'validation.requested' })[];
+  knowledge: KnowledgeSummary | null; knowledgeError: string | null;
 }
-export function createProjectState(api: StudioApi, options: { beforeSwitch?: () => Promise<void>; candidateChanged?: () => void } = {}) {
-  let state: StudioState = { projects: [], snapshot: null, save: null, busy: false, error: null, recovery: null, pendingMode: null, pendingRestore: null, provider: null, connected: false, candidateSave: null, candidateId: null, pendingDecision: false, pendingGenerate: null, tasks: [], validations: [], validationRequests: [] };
+export function createProjectState(api: StudioApi, options: { beforeSwitch?: () => Promise<void>; candidateChanged?: () => void; runtimeId?: () => Promise<string | undefined> } = {}) {
+  let state: StudioState = { projects: [], snapshot: null, save: null, busy: false, error: null, recovery: null, pendingMode: null, pendingRestore: null, provider: null, connected: false, candidateSave: null, candidateId: null, pendingDecision: false, pendingGenerate: null, pendingCancel: null, tasks: [], validations: [], validationRequests: [], knowledge: null, knowledgeError: null };
   let queue: Autosave | null = null;
   let candidateQueue: Autosave | null = null;
   let closeStream: (() => void) | null = null;
   let streamSerial = 0;
   let refreshing: Promise<void> | null = null;
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
   const publish = (patch: Partial<StudioState>) => { state = { ...state, ...patch }; listeners.forEach(listener => listener()); };
   function syncCandidate() {
@@ -38,7 +40,8 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   function mergeSnapshot(snapshot: ProjectSnapshot) {
     if (!state.snapshot || state.snapshot.project.id !== snapshot.project.id || snapshot.lastSeq < state.snapshot.lastSeq) return;
     const accepted = !state.pendingRestore && !state.pendingDecision && queue?.acceptSnapshot(snapshot.draft);
-    publish({ snapshot: { ...snapshot, draft: accepted ? snapshot.draft : state.snapshot.draft }, projects: state.projects.map(item => item.id === snapshot.project.id ? snapshot.project : item) });
+    publish({ snapshot: { ...snapshot, draft: accepted ? snapshot.draft : state.snapshot.draft }, projects: state.projects.map(item => item.id === snapshot.project.id ? snapshot.project : item), tasks: snapshot.tasks ?? state.tasks, validations: snapshot.validations ?? state.validations, validationRequests: snapshot.validationRequests ?? state.validationRequests });
+    reconcileInput();
     syncCandidate();
   }
   async function refresh(reconnect = false) {
@@ -54,6 +57,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
     return refreshing;
   }
   function startStream() {
+    clearTimeout(reconnectTimer);
     closeStream?.(); const serial = ++streamSerial;
     const snapshot = state.snapshot; if (!snapshot) return;
     let opened = false;
@@ -65,15 +69,18 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       const next = reduceEvent(current, event);
       if (next.draft !== current.draft && (state.pendingRestore || state.pendingDecision || !queue?.acceptSnapshot(next.draft))) next.draft = current.draft;
       publish({ snapshot: next });
+      reconcileInput();
       const run = current.runs.find(item => item.id === event.runId);
       if (event.type === 'task.updated' && (!run || activeRun(run))) publish({ tasks: [...state.tasks.filter(item => item.data.taskId !== event.data.taskId), event] });
       if (event.type === 'validation.updated') publish({ validations: [...state.validations.filter(item => item.id !== event.data.id), event.data], validationRequests: state.validationRequests.filter(item => item.data.validationId !== event.data.id) });
       if (event.type === 'validation.requested' && (!run || activeRun(run))) publish({ validationRequests: [...state.validationRequests.filter(item => item.data.validationId !== event.data.validationId), event] });
       syncCandidate();
-      if (event.type === 'run.finished' || event.type === 'proposal.updated') void refresh();
+      if (event.type === 'run.finished' || event.type === 'proposal.updated' || (event.type === 'task.updated' && event.data.taskId === event.runId)) void refresh();
     }, connected => {
       if (serial !== streamSerial) return;
       publish({ connected });
+      if (!connected) { clearTimeout(reconnectTimer); reconnectTimer = setTimeout(() => void refresh(true), 1000); }
+      else clearTimeout(reconnectTimer);
       if (connected && opened) void refresh(true);
       if (connected) opened = true;
     });
@@ -88,7 +95,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       return draft;
     }, save => publish({ save }));
     candidateQueue?.dispose(); candidateQueue = null;
-    publish({ snapshot, save: queue.getState(), recovery: null, error: null, candidateId: null, candidateSave: null, tasks: [], validations: [], validationRequests: [] });
+    publish({ snapshot, save: queue.getState(), recovery: null, error: null, candidateId: null, candidateSave: null, tasks: snapshot.tasks ?? [], validations: snapshot.validations ?? [], validationRequests: snapshot.validationRequests ?? [] });
     syncCandidate(); startStream();
   }
   async function action(work: () => Promise<void>) {
@@ -101,10 +108,13 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   let createCommand: { commandId: string; name: string } | null = null;
   let settingsCommand: SettingsCommand | null = null;
   let restoreCommand: RestoreCommand | null = null;
-  let generateCommand: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number } | null = null;
+  let generateCommand: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string } | null = null;
   let decisionCommand: { id: string; command: ProposalDecisionCommand } | null = null;
   let cancelCommand: { id: string; commandId: string } | null = null;
   let inputCommand: { id: string; commandId: string; requestId: string; response: unknown } | null = null;
+  function reconcileInput() {
+    if (inputCommand && !state.snapshot?.runs.some(run => run.id === inputCommand!.id && activeRun(run) && run.inputRequest?.requestId === inputCommand!.requestId)) inputCommand = null;
+  }
   async function saveSettings(mode: GenerationMode) {
     if (!state.snapshot) return;
     const id = state.snapshot.project.id;
@@ -122,6 +132,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   async function leaveProject() {
     await flush(); await candidateQueue?.flush();
     if (generateCommand) throw new Error('Önce gönderimin sonucunu yeniden deneyin.');
+    if (cancelCommand) await cancelRun(cancelCommand.id);
     const run = state.snapshot?.runs.find(activeRun);
     if (run) await cancelRun(run.id);
     await options.beforeSwitch?.();
@@ -129,17 +140,21 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   async function cancelRun(id: string) {
     if (cancelCommand && cancelCommand.id !== id) throw new Error('Önce iptal sonucunu yeniden deneyin.');
     cancelCommand ??= { id, commandId: crypto.randomUUID() };
+    publish({ pendingCancel: id });
     const { run } = await api.cancel(id, { commandId: cancelCommand.commandId }); cancelCommand = null;
+    inputCommand = null; publish({ pendingCancel: null });
     if (state.snapshot) publish({ snapshot: { ...state.snapshot, runs: state.snapshot.runs.map(item => item.id === id ? run : item) } });
     await refresh();
   }
   async function generate(message: string) {
     if (!state.snapshot) throw new Error('Önce proje açın.');
+    if (cancelCommand) await cancelRun(cancelCommand.id);
     if (!generateCommand) {
       if (state.snapshot.runs.some(activeRun)) throw new Error('Üretim sürüyor. Mesajınız korunuyor; iptal et ve gönder seçebilirsiniz.');
       if (state.snapshot.proposals.some(item => ['pending', 'stale'].includes(item.status))) throw new Error('Yeni üretimden önce öneriyi açıkça kapatın.');
       await flush();
-      generateCommand = { commandId: crypto.randomUUID(), message, mode: state.snapshot.project.mode, expectedDraftVersion: queue!.getState().version };
+      const runtimeId = await options.runtimeId?.();
+      generateCommand = { commandId: crypto.randomUUID(), message, mode: state.snapshot.project.mode, expectedDraftVersion: queue!.getState().version, ...(runtimeId ? { runtimeId } : {}) };
       publish({ pendingGenerate: message });
     } else if (generateCommand.message !== message) throw new Error('Önce önceki gönderimi yeniden deneyin.');
     try {
@@ -150,6 +165,10 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       throw error;
     }
   }
+  async function knowledge() {
+    try { publish({ knowledge: await api.knowledge(), knowledgeError: null }); }
+    catch { publish({ knowledgeError: 'Kaynak ve kapsam bilgisine ulaşılamadı.' }); }
+  }
   return {
     getState: () => state,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -158,6 +177,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       const projects = await api.list(); publish({ projects });
       const id = projects.find(item => item.id === selected)?.id ?? projects[0]?.id;
       if (id) install(await api.get(id));
+      await knowledge();
     }),
     open: (id: string) => action(async () => {
       await leaveProject(); install(await api.get(id)); restoreCommand = null;
@@ -172,9 +192,9 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
     edit(code: string) { if (!state.busy && !state.pendingRestore && !state.pendingDecision) queue?.edit(code); },
     editCandidate(code: string) { if (!state.busy && !state.pendingDecision) { options.candidateChanged?.(); candidateQueue?.edit(code); } },
     flushCandidate: () => action(async () => { await candidateQueue?.flush(); }),
-    reconnect: () => action(async () => { const result = await api.status(); publish({ provider: result.status }); await refresh(true); }),
+    reconnect: () => action(async () => { const result = await api.status(); publish({ provider: result.status }); await refresh(true); await knowledge(); }),
     generate: (message: string) => action(() => generate(message)),
-    cancel: () => action(async () => { const run = state.snapshot?.runs.find(activeRun); if (run) await cancelRun(run.id); }),
+    cancel: () => action(async () => { const id = cancelCommand?.id ?? state.snapshot?.runs.find(activeRun)?.id; if (id) await cancelRun(id); }),
     cancelAndSend: (message: string) => action(async () => { const run = state.snapshot?.runs.find(activeRun); if (run) await cancelRun(run.id); await generate(message); }),
     input: (requestId: string, response: unknown) => action(async () => {
       const run = state.snapshot?.runs.find(item => activeRun(item) && item.inputRequest?.requestId === requestId);
@@ -243,7 +263,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       publish({ snapshot }); return true;
     },
     refresh: () => refresh(true),
-    dispose() { ++streamSerial; closeStream?.(); queue?.dispose(); candidateQueue?.dispose(); },
+    dispose() { ++streamSerial; clearTimeout(reconnectTimer); closeStream?.(); queue?.dispose(); candidateQueue?.dispose(); },
   };
 }
 export type ProjectState = ReturnType<typeof createProjectState>;

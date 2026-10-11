@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { ProjectSnapshot, StudioApi } from './api';
 import { ApiFailure, createApi } from './api';
 import { createProjectState } from './project-state';
-import type { AppEvent } from '../shared/types';
+import type { AppEvent, Run } from '../shared/types';
 
 function snapshot(id: string): ProjectSnapshot {
   return {
@@ -16,6 +16,7 @@ function fixture() {
   const api: StudioApi = {
     ...createApi(),
     status: async () => ({ status: { connected: true, authMethod: 'chatgpt', features: [] } }),
+    knowledge: async () => ({ corpusVersion: null, sources: [], coverage: [], gaps: [] }),
     events: () => () => {},
     list: async () => Object.values(projects).map(item => item.project),
     get: async id => structuredClone(projects[id as keyof typeof projects]),
@@ -32,6 +33,7 @@ function fixture() {
   };
   return { api, projects };
 }
+function running(): Run { return { id: 'run', projectId: 'a', mode: 'standard', status: 'running', deadline: '', providerIds: {}, inputSnapshot: { code: '', codeHash: '', draftVersion: 0, message: 'tempo', brief: '', sourceIds: [] } }; }
 
 test('project switch is blocked by failed flush until local text is saved', async () => {
   const { api, projects } = fixture();
@@ -163,4 +165,43 @@ test('SSE receipt during uncertain restore updates metadata but preserves the lo
   receive({ seq: 1, projectId: 'a', at: '', type: 'draft.updated', data: { projectId: 'a', code: 'restored', codeHash: 'restored-hash', version: 2, updatedAt: '' } });
   expect(studio.getState().save?.code).toBe('saved work');
   expect(studio.getState().snapshot?.lastSeq).toBe(1);
+});
+
+test('lost cancellation response retries the same command after SSE already terminalized the run', async () => {
+  const { api, projects } = fixture(); projects.a.runs = [running()];
+  let receive!: (event: AppEvent) => void; const commands: string[] = [];
+  api.events = (_id, _seq, listener) => { receive = listener; return () => {}; };
+  api.cancel = async (_id, command) => {
+    commands.push(command.commandId);
+    const run: Run = { ...running(), status: 'cancelled' }; projects.a.runs = [run]; projects.a.lastSeq = 1;
+    if (commands.length === 1) { receive({ seq: 1, projectId: 'a', runId: 'run', at: '', type: 'run.finished', data: run }); throw new Error('lost cancel'); }
+    return { run };
+  };
+  const studio = createProjectState(api); await studio.initialize('a');
+  await expect(studio.cancel()).rejects.toThrow('lost cancel');
+  await studio.cancel();
+  expect(commands).toHaveLength(2); expect(new Set(commands).size).toBe(1);
+  studio.dispose();
+});
+
+test('dirty local draft survives SSE metadata while old stream events after project switch are ignored', async () => {
+  const { api } = fixture(); let receive!: (event: AppEvent) => void; const streams: ((event: AppEvent) => void)[] = [];
+  api.events = (_id, _seq, listener) => { streams.push(listener); receive = listener; return () => {}; };
+  const studio = createProjectState(api); await studio.initialize('a'); studio.edit('manual text');
+  receive({ seq: 1, projectId: 'a', at: '', type: 'message.created', data: { id: 'm', projectId: 'a', role: 'assistant', content: 'public message', sourceIds: [], createdAt: '' } });
+  receive({ seq: 2, projectId: 'a', at: '', type: 'draft.updated', data: { projectId: 'a', code: 'external', codeHash: 'hash', version: 2, updatedAt: '' } });
+  expect(studio.getState().save?.code).toBe('manual text'); expect(studio.getState().snapshot?.messages[0].content).toBe('public message');
+  await studio.open('b');
+  streams[0]({ seq: 3, projectId: 'a', at: '', type: 'draft.updated', data: { projectId: 'a', code: 'late', codeHash: 'hash', version: 3, updatedAt: '' } });
+  expect(studio.getState().snapshot?.project.id).toBe('b'); expect(studio.getState().save?.code).toBe(''); studio.dispose();
+});
+
+test('atomic snapshot recovers real task and validation history without restarting generation', async () => {
+  const { api, projects } = fixture();
+  projects.a.tasks = [{ seq: 3, type: 'task.updated', projectId: 'a', runId: 'run', at: '', data: { taskId: 'research', name: 'Araştırma', status: 'completed', result: 'Kaynaklar bulundu' } }];
+  projects.a.validations = [{ id: 'v', codeHash: 'h', engineVersion: 'e', sampleManifestVersion: 's', createdAt: '', checks: { syntax: { status: 'passed' }, runtime: { status: 'not_run' }, sample: { status: 'not_run' }, audioHealth: { status: 'not_run' } } }];
+  let starts = 0; api.generate = async () => { starts++; return { runId: 'run', run: running() }; };
+  const studio = createProjectState(api); await studio.initialize('a');
+  expect(studio.getState().tasks[0].data).toMatchObject({ name: 'Araştırma', status: 'completed' });
+  expect(studio.getState().validations[0].checks.runtime.status).toBe('not_run'); expect(starts).toBe(0); studio.dispose();
 });

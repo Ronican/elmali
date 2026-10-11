@@ -43,7 +43,7 @@ export default function App() {
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       const current = studio.getState();
-      if ((current.save && current.save.status !== 'saved') || current.pendingMode || current.pendingRestore || current.busy) event.preventDefault();
+      if ((current.save && current.save.status !== 'saved') || (current.candidateSave && current.candidateSave.status !== 'saved') || current.pendingMode || current.pendingRestore || current.pendingDecision || current.pendingGenerate || current.pendingCancel || current.busy) event.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
@@ -62,7 +62,7 @@ export default function App() {
         <label className="project-picker">Proje<select aria-label="Proje seçimi" value={project?.id ?? ''} disabled={state.busy || !state.projects.length} onChange={event => run(studio.open(event.target.value))}>
           {!project && <option value="">Proje seçin</option>}{state.projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
-        <span className="connection" role="status" aria-label="Codex bağlantısı"><span aria-hidden="true" className="status-dot" />{state.provider?.connected ? 'Codex bağlı · ChatGPT' : state.provider?.authMethod === 'none' ? 'Codex girişi gerekiyor' : 'Codex bağlı değil'}<button disabled={state.busy} onClick={() => run(studio.reconnect())}>Bağlantıyı yeniden dene</button></span>
+        <span className="connection" role="status" aria-label="Codex bağlantısı"><span aria-hidden="true" className="status-dot" />{state.provider?.authMethod === 'none' ? 'Codex girişi gerekiyor' : state.provider?.connected ? `Codex bağlı · ${state.provider.authMethod === 'chatgpt' ? 'ChatGPT' : 'giriş doğrulanmadı'}` : 'Codex bağlı değil'}<button disabled={state.busy} onClick={() => run(studio.reconnect())}>Bağlantıyı yeniden dene</button></span>
         <div className="mode-control" role="group" aria-label="Üretim modu">
           {(['fast', 'standard'] as const).map(mode => <button key={mode} aria-pressed={project?.mode === mode} disabled={!project || state.busy || !!state.pendingMode || !!state.pendingRestore} onClick={() => run(studio.setMode(mode))}>{mode === 'fast' ? 'Fast' : 'Standard'}</button>)}
           <span role="status" aria-label="Mod kayıt durumu">{state.pendingMode ? 'Mod kaydedilmedi' : project ? `${project.mode === 'fast' ? 'Fast' : 'Standard'} kaydedildi` : 'Proje seçin'}</span>

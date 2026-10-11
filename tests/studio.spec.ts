@@ -131,3 +131,62 @@ test('failed autosave prevents generation and keeps the message and draft', asyn
   expect(starts).toBe(0); await expect(page.getByLabel('Mesajınız')).toHaveValue('mesajı koru');
   await expect(editor).toHaveText('yerel kaydedilemeyen kod');
 });
+
+test.describe('actual UI audio @audio', () => {
+  test.skip(process.env.ELMALI_UI_AUDIO !== '1', 'Exclusive real audio grant and explicit UI audio test opt-in required.');
+  test('first Play flushes, measures real output; Apply captures immutable queue and Stop clears it', async ({ page }) => {
+    await page.addInitScript(() => {
+      const Native = window.AudioContext; const contexts: AudioContext[] = [];
+      Object.assign(window, { studioContexts: contexts });
+      window.AudioContext = class extends Native { constructor(options?: AudioContextOptions) { super(options); contexts.push(this); } };
+    });
+    await project(page, 'Gerçek ses ilk Play');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const status = page.getByRole('status', { name: 'Ses durumu', exact: true });
+    await expect(status).toContainText('Ses çalıyor'); await expect(status).toContainText('BPM 120');
+    const frame = page.frames().find(item => item.url().endsWith('/audio/runtime.html'))!;
+    expect(await frame.evaluate(() => (window as unknown as { studioContexts: AudioContext[] }).studioContexts.some(context => context.state === 'running'))).toBe(true);
+    await page.locator('.checks > summary').click();
+    await expect(page.locator('.checks')).toContainText('Gerçek kaynak çıkışı:', { timeout: 8000 });
+    await expect(page.locator('.checks')).toContainText('Kaynak ses sağlığı: Geçti', { timeout: 8000 });
+    const editor = page.getByRole('textbox', { name: 'Çalışma kodu', exact: true }); await editor.fill(base.replace('120', '128'));
+    await page.getByRole('button', { name: 'Çalışma kodunu kontrol et', exact: true }).click();
+    await page.getByRole('button', { name: 'Uygula', exact: true }).click();
+    await expect(status).toContainText('Bekleyen sürüm Taslak v2');
+    await editor.fill(base.replace('120', '144'));
+    await expect(status).toContainText('Bekleyen sürüm Taslak v2');
+    await expect(status).toContainText('BPM 128', { timeout: 5000 });
+    await page.getByRole('button', { name: 'Çalışma kodunu kontrol et', exact: true }).click();
+    await page.getByRole('button', { name: 'Uygula', exact: true }).click();
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(status).toContainText('Ses duruyor'); await expect(status).toContainText('Bekleyen sürüm —');
+    expect(frame.isDetached()).toBe(true);
+    await page.reload(); await expect(status).toContainText('Ses duruyor');
+  });
+
+  test('candidate Preview stops main, edits invalidate it and exit never resumes main', async ({ page }) => {
+    await project(page, 'Gerçek önizleme');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const status = page.getByRole('status', { name: 'Ses durumu', exact: true }); await expect(status).toContainText('Ses çalıyor');
+    await send(page); await page.getByRole('button', { name: 'Önizleme', exact: true }).click();
+    await expect(status).toContainText('Öneri önizlemesi çalıyor'); await expect(status).toContainText('Bekleyen sürüm —');
+    await page.getByRole('button', { name: 'Önizlemeyi kapat', exact: true }).click();
+    await expect(status).toContainText('Ses duruyor');
+    await page.getByRole('button', { name: 'Önizleme', exact: true }).click(); await expect(status).toContainText('Öneri önizlemesi çalıyor');
+    await page.getByRole('textbox', { name: 'Önerilen kod', exact: true }).fill('setcps(130/60/4)\nnote("eb3").s("sine")');
+    await expect(status).toContainText('Ses duruyor');
+    await expect(page.getByRole('textbox', { name: 'Çalışma kodu', exact: true })).toContainText('120');
+  });
+
+  test('other tab reports audio ownership and project change stops and releases it', async ({ page, context }) => {
+    await project(page, 'Ses sahibi'); await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses çalıyor');
+    const id = await page.getByLabel('Proje seçimi').inputValue(); const other = await context.newPage(); await other.goto('/'); await other.getByLabel('Proje seçimi').selectOption(id);
+    await other.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(other.getByRole('alert')).toContainText('Başka bir sekme ses sahibi');
+    await page.getByLabel('Yeni proje adı').fill('Sessiz yeni proje'); await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
+    await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
+    await other.getByRole('button', { name: 'Play', exact: true }).click(); await expect(other.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses çalıyor');
+    await other.getByRole('button', { name: 'Stop', exact: true }).click(); await other.close();
+  });
+});

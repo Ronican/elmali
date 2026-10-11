@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { createTransport, validFor } from './transport';
 import { ENGINE_VERSION, SAMPLE_MANIFEST_VERSION } from './audio/events';
 import type { AudioSnapshot, AudioValidation, createAudioController } from './audio/controller';
+import type { ValidationChecks } from '../shared/types';
 
 const code = 'setcps(120/60/4)\nnote("c3").s("sine")';
 async function identity(): Promise<AudioValidation> {
@@ -14,6 +15,9 @@ test('validation requires exact hash, engine, samples, epoch and mandatory check
   expect(validFor(value, snapshot, 1)).toBe(false);
   for (const key of ['codeHash', 'engineVersion', 'sampleManifestVersion'] as const) expect(validFor({ ...value, [key]: 'other' }, snapshot, 0)).toBe(false);
   expect(validFor({ ...value, checks: { ...value.checks, runtime: { status: 'stale' } } }, snapshot, 0)).toBe(false);
+  expect(validFor(value, { ...snapshot, durationSeconds: 30 }, 0)).toBe(false);
+  const rounded = { ...value, bpm: 128, loopCycles: 17, durationSeconds: 17 * 240 / 128 };
+  expect(validFor(rounded, { ...snapshot, durationSeconds: 31 }, 0)).toBe(true);
 });
 test('failed flush prevents controller creation and no preparation or playback occurs', async () => {
   let mounts = 0;
@@ -34,4 +38,18 @@ test('native event survives awaited flush; selected immutable snapshot is valida
   await transport.play(event, async () => { await Promise.resolve(); return { code, label: 'Taslak v1' }; });
   expect(played).toBe(event);
   expect(prepared?.code).toBe(code); expect(Object.isFrozen(prepared)).toBe(true);
+});
+
+test('failed evaluation exposes a failed check for exact selected code while active sound remains unchanged', async () => {
+  const value = await identity();
+  const factory: typeof createAudioController = () => ({
+    state: 'playing', validation: null, active: value, queued: null, runtimeEpoch: 0, volume: 0.5, health: null,
+    prepare: async () => { throw new Error('EVALUATION_FAILED'); }, play: async () => {}, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+  });
+  const transport = createTransport(factory);
+  await expect(transport.check(async () => ({ code: 'note(', label: 'Invalid draft' }))).rejects.toThrow('EVALUATION_FAILED');
+  const state = transport.getState() as ReturnType<typeof transport.getState> & { failure?: { checks: ValidationChecks } };
+  expect(state.failure?.checks.runtime.status).toBe('failed');
+  expect(state.failure?.checks.audioHealth.status).toBe('not_run');
+  expect(state.status).toBe('playing'); expect(state.active?.codeHash).toBe(value.codeHash);
 });

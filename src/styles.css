@@ -128,6 +128,11 @@ summary span { float: right; color: var(--muted); }
 .transport { flex-wrap: wrap; }
 .audio-error { width: 100%; color: var(--error); }
 .checks ul { padding-left: 16px; margin: 8px 0; }
+.knowledge, .sources { margin: 12px 0; font-size: 12px; }
+.knowledge p, .sources p { margin: 8px 0; color: var(--muted); }
+.knowledge ul, .sources ul { padding-left: 16px; }
+.knowledge li, .sources li { margin: 8px 0; }
+.sources a { color: var(--accent); }
 @media (max-width: 1100px) {
   .topbar { gap: 16px; padding: 12px 16px; flex-wrap: wrap; }
   .brand { margin-right: auto; }

@@ -1,8 +1,6 @@
-import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, ProposalDecisionCommand, ProviderStatus, Revision, Run } from '../shared/types';
+import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, KnowledgeSummary, Project, ProjectSnapshot as SharedProjectSnapshot, Proposal, ProposalDecisionCommand, ProviderStatus, Revision, Run, Validation, ValidationResultCommand, ValidationRuntime } from '../shared/types';
 
-export interface ProjectSnapshot {
-  project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[]; lastSeq: number;
-}
+export type ProjectSnapshot = Omit<SharedProjectSnapshot, 'tasks' | 'validations' | 'validationRequests'> & Partial<Pick<SharedProjectSnapshot, 'tasks' | 'validations' | 'validationRequests'>>;
 export interface SettingsCommand { commandId: string; mode: GenerationMode; expectedSettingsVersion: number }
 export interface RestoreCommand { commandId: string; revisionId: string; expectedDraftVersion: number }
 export class ApiFailure extends Error {
@@ -42,13 +40,17 @@ export function createApi(fetcher: typeof fetch = fetch) {
   const path = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
   return {
     status: () => request<{ status: ProviderStatus }>('/api/status'),
+    knowledge: () => request<KnowledgeSummary>('/api/knowledge'),
+    registerRuntime: (command: { commandId: string; runtimeEpoch: number; engineVersion: string; sampleManifestVersion: string }) => request<ValidationRuntime>('/api/runtimes', 'POST', command),
+    renewRuntime: (id: string, command: { commandId: string; runtimeEpoch: number }) => request<ValidationRuntime>(`/api/runtimes/${encodeURIComponent(id)}`, 'PATCH', command),
+    validationResult: (id: string, command: ValidationResultCommand) => request<Validation>(`/api/validations/${encodeURIComponent(id)}/result`, 'POST', command),
     list: () => request<Project[]>('/api/projects'),
     get: (id: string) => request<ProjectSnapshot>(path(id)),
     create: (command: { commandId: string; name: string }) => request<ProjectSnapshot>('/api/projects', 'POST', command),
     write: (id: string, command: DraftWriteCommand) => request<Draft>(`${path(id)}/draft`, 'PATCH', command),
     settings: (id: string, command: SettingsCommand) => request<Project>(path(id), 'PATCH', command),
     restore: (id: string, command: RestoreCommand) => request<ProjectSnapshot>(`${path(id)}/restore`, 'POST', command),
-    generate: (id: string, command: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number }) => request<{ run: Run; runId: string }>(`${path(id)}/runs`, 'POST', command),
+    generate: (id: string, command: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string }) => request<{ run: Run; runId: string }>(`${path(id)}/runs`, 'POST', command),
     cancel: (id: string, command: { commandId: string }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/cancel`, 'POST', command),
     input: (id: string, command: { commandId: string; requestId: string; response: unknown }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/input`, 'POST', command),
     candidate: (id: string, command: { commandId: string; candidateCode: string; expectedProposalVersion: number }) => request<{ proposal: Proposal }>(`/api/proposals/${encodeURIComponent(id)}`, 'PATCH', command),
