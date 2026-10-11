@@ -22,6 +22,8 @@ G01 kurulu CLI'nin şemasını, giriş tipini ve etkin ayarlarını doğrular. R
 
 Uygulama Codex auth dosyasını parse edip token almaz. Giriş gerekiyorsa Codex'in resmi giriş akışı kullanıcıya açılır. App-server hata ve kullanım durumu hassas alanlardan temizlenir. Model adı hardcode edilmez; erişilebilir modellerden desteklenen ayarlar seçilir. Yerel ayarlar kimlik bilgilerini miras alma ile gereksiz araç/hook miras almayı aynı şey saymaz.
 
+Varsayılan model seçiminde resmi etkin config'in model değeri katalogda doğrulanıp korunur; config model belirtmiyorsa katalog varsayılanı kullanılır. Yapılandırılmış model erişilebilir katalogda yoksa sessizce başka modele geçilmez. Çağıranın açık seçimi yine katalogla doğrulanır; uygulama eforu kendiliğinden değiştirmez.
+
 ## Önerilen ilk bütçeler
 
 | Politika | Fast | Standard |

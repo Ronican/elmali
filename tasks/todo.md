@@ -2,7 +2,7 @@
 
 [Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Teknik kontrol noktası 1 geçti; bağımsız review kapalı. Güncel tamamlanma kanıtları aşağıda, aktif Orca sahiplikleri [devam kaydında](../docs/orchestration.md). Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
-Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root c82427c:447/447 unit/HTTP, typecheck/lint/build; önceki aynı audio/UI kodunda56/56 Chromium ve son backend sonrası studio18/18 geçti. T05–T14 uygulama dilimleri entegre; R02 bağımsız review ve T15 gerçek40 istek kabulü açık. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
+Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root04e9849:515/515 unit/HTTP, typecheck/lint/build; önceki audio/UI kodunda56/56 Chromium, son backend sonrası studio18/18 ve restore düzeltmesi sonrası recovery6/6 geçti. T01–T14 uygulama dilimleri entegre; R02 Required bulguları kapandı. T15 canlı kabul sürüyor; ilk iki timeout ve sonraki model-default düzeltmesi ayrı kanıtlanmıştır. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
 
 ## Faz 1 — Teknik doğrulama
 
@@ -22,12 +22,12 @@ Kabul: tek komutla boş stüdyo açılır; çalışma ve doğrulama komutları t
 
 Doğrulama: kurulum, typecheck/lint/build ve tarayıcıda açılış. Henüz olmayan ürün davranışlarını taklit eden test yazılmaz.
 
-### [ ] T02 — Codex ile bir konuşma turu
+### [x] T02 — Codex ile bir konuşma turu
 
 Sözleşme: AGT-01/02/08; G01; E01.
 
 - [x] T02.1 — T01 backend kabuğuna bağlanacak app-server initialize/status şema eşlemesi ve stdio süreç yaşam döngüsü; HTTP composition koordinatörde, loopback/Host/session sınırı T04'ün route/security diliminde.
-- [ ] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri. T15 gerçek keşfinde yapılandırılmış model yerine katalog varsayılanı seçildiği doğrulandı; default seçimi regression düzeltmesi bekliyor.
+- [x] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri. T15 default-model bulgusu04aad21 → root04e9849 ile kapandı: yapılandırılmış geçerli model korunur, erişilemeyen modele sessiz fallback yok. RED2fail/7pass → ilgili Codex35/35; root515/515, typecheck/lint/build geçti. Gerçek sıfır-turn thread/start Astra/xhigh doğruladı; boş thread resume denemesi başarısız ve ayrı kayıtlıdır, başarılı gerçek resume kanıtı diye sunulmaz.
 - [x] T02.3 — Cancel/timeout ve eski olayları reddetme; parent bağlantısı kapanınca süreçlerin sahipliğini koruma.
 - [x] T02.4 — G01 gerçek abonelik ve etkin config/araç/hook izolasyonu deneyi; auth/limit hatasında API fallback olmadığının kanıtı.
 

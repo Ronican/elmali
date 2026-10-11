@@ -6,7 +6,7 @@ Türkçe chat ile Strudel kodu üretmek, düzenlemek ve çalmak için tek kullan
 
 Node **22.23.1** ve npm kullanılır. Doğrudan bağımlılıklar kesin sürümlerle, geçişli bağımlılıklar `package-lock.json` ile kilitlidir.
 
-Resmi `codex` executable'ı PATH üzerinde bulunmalı ve ChatGPT hesabıyla giriş yapılmış olmalı. G01, Codex **0.162.1** ile doğrulandı; uygulama hesabın token'ını okumaz/kopyalamaz. Giriş yoksa resmi `codex login` akışını kullan. Model listesi mevcut abonelikten keşfedilir; Fast/Standard süreleri sağlayıcı garantisi değildir.
+Resmi `codex` executable'ı PATH üzerinde bulunmalı ve ChatGPT hesabıyla giriş yapılmış olmalı. G01, Codex **0.162.1** ile doğrulandı; uygulama hesabın token'ını okumaz/kopyalamaz. Giriş yoksa resmi `codex login` akışını kullan. Yapılandırılmış model resmi katalogda doğrulanarak kullanılır; model belirtilmemişse katalog varsayılanı seçilir. Yapılandırılmış model bulunamazsa sessiz model değişimi yapılmaz. Efor ayarı korunur; Fast/Standard süreleri sağlayıcı garantisi değildir.
 
 ```sh
 npm ci
