@@ -32,6 +32,7 @@ test('two tabs conflict preserves both documents until explicit local recovery',
   await expect(page.getByLabel('Proje seçimi').locator('option:checked')).toHaveText('İki sekme');
   const projectId = await page.getByLabel('Proje seçimi').inputValue();
   const other = await context.newPage();
+  await other.route('**/api/projects/*/events*', route => route.abort());
   await other.goto('/');
   await other.getByLabel('Proje seçimi').selectOption(projectId);
   const editor = page.getByRole('textbox', { name: 'Çalışma kodu', exact: true });
@@ -49,7 +50,8 @@ test('two tabs conflict preserves both documents until explicit local recovery',
   await expect(other.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
   await other.reload();
   await expect(otherEditor).toHaveText('s("hh*8")');
-  await expect(other.getByRole('button', { name: 'Play', exact: true })).toBeDisabled();
+  await expect(other.getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
+  await expect(other.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
   await other.close();
 });
 
@@ -87,7 +89,7 @@ test('lost draft response retries its receipt before saving newer local text', a
   await editor.fill('s("bd*4, hh*8")');
   await page.getByRole('button', { name: 'Kaydı yeniden dene' }).click();
   await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
-  await expect(page.locator('.editor-footer')).toContainText('Taslak v2');
+  await expect(page.locator('.editor-footer')).toContainText('Çalışma taslağı v2');
   await page.reload();
   await expect(editor).toHaveText('s("bd*4, hh*8")');
 });

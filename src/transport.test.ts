@@ -1,0 +1,37 @@
+import { expect, test } from 'vitest';
+import { createTransport, validFor } from './transport';
+import { ENGINE_VERSION, SAMPLE_MANIFEST_VERSION } from './audio/events';
+import type { AudioSnapshot, AudioValidation, createAudioController } from './audio/controller';
+
+const code = 'setcps(120/60/4)\nnote("c3").s("sine")';
+async function identity(): Promise<AudioValidation> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+  return { codeHash: [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, '0')).join(''), engineVersion: ENGINE_VERSION, sampleManifestVersion: SAMPLE_MANIFEST_VERSION, runtimeEpoch: 0, bpm: 120, durationSeconds: 60, loopCycles: 30, checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } };
+}
+test('validation requires exact hash, engine, samples, epoch and mandatory checks; not_run health is legitimate', async () => {
+  const value = await identity(); const snapshot = { code, ...value };
+  expect(validFor(value, snapshot, 0)).toBe(true);
+  expect(validFor(value, snapshot, 1)).toBe(false);
+  for (const key of ['codeHash', 'engineVersion', 'sampleManifestVersion'] as const) expect(validFor({ ...value, [key]: 'other' }, snapshot, 0)).toBe(false);
+  expect(validFor({ ...value, checks: { ...value.checks, runtime: { status: 'stale' } } }, snapshot, 0)).toBe(false);
+});
+test('failed flush prevents controller creation and no preparation or playback occurs', async () => {
+  let mounts = 0;
+  const transport = createTransport(() => { mounts++; throw new Error('must not mount'); });
+  await expect(transport.play(new Event('click'), async () => { throw new Error('save failed'); })).rejects.toThrow('save failed');
+  await expect(transport.apply(async () => { throw new Error('save failed'); })).rejects.toThrow('save failed');
+  expect(mounts).toBe(0); expect(transport.getState().status).toBe('stopped');
+});
+test('native event survives awaited flush; selected immutable snapshot is validated before playback', async () => {
+  const value = await identity(); let prepared: AudioSnapshot | undefined; let played: Event | undefined;
+  let validation: AudioValidation | null = null;
+  const factory: typeof createAudioController = () => ({
+    state: 'stopped', get validation() { return validation; }, active: null, queued: null, runtimeEpoch: 0, volume: 0.5, health: null,
+    prepare: async snapshot => { prepared = snapshot as AudioSnapshot; validation = value; return value; },
+    play: async event => { played = event; }, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+  });
+  const transport = createTransport(factory); const event = new Event('click');
+  await transport.play(event, async () => { await Promise.resolve(); return { code, label: 'Taslak v1' }; });
+  expect(played).toBe(event);
+  expect(prepared?.code).toBe(code); expect(Object.isFrozen(prepared)).toBe(true);
+});

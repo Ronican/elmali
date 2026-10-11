@@ -1,18 +1,22 @@
 import { expect, test } from 'vitest';
 import type { ProjectSnapshot, StudioApi } from './api';
-import { ApiFailure } from './api';
+import { ApiFailure, createApi } from './api';
 import { createProjectState } from './project-state';
+import type { AppEvent } from '../shared/types';
 
 function snapshot(id: string): ProjectSnapshot {
   return {
     project: { id, name: id, mode: 'standard', settingsVersion: 0, brief: '', activeRevisionId: null, createdAt: '', updatedAt: '' },
     draft: { projectId: id, code: '', version: 0, codeHash: '', updatedAt: '' },
-    revisions: [], messages: [], proposals: [], runs: [],
+    revisions: [], messages: [], proposals: [], runs: [], lastSeq: 0,
   };
 }
 function fixture() {
   const projects = { a: snapshot('a'), b: snapshot('b') };
   const api: StudioApi = {
+    ...createApi(),
+    status: async () => ({ status: { connected: true, authMethod: 'chatgpt', features: [] } }),
+    events: () => () => {},
     list: async () => Object.values(projects).map(item => item.project),
     get: async id => structuredClone(projects[id as keyof typeof projects]),
     create: async () => snapshot('new'),
@@ -147,4 +151,16 @@ test('after flush snapshot exposes the saved draft version and hash from the API
   await studio.initialize('a'); studio.edit('new code');
   await studio.flush();
   expect(studio.getState().snapshot?.draft).toMatchObject({ code: 'new code', version: 1, codeHash: 'server-computed-hash', updatedAt: 'saved-at' });
+});
+
+test('SSE receipt during uncertain restore updates metadata but preserves the locked local document', async () => {
+  const { api } = fixture(); let receive!: (event: AppEvent) => void;
+  api.events = (_id, _seq, listener) => { receive = listener; return () => {}; };
+  api.restore = async () => { throw new Error('lost restore'); };
+  const studio = createProjectState(api);
+  await studio.initialize('a'); studio.edit('saved work'); await studio.flush();
+  await expect(studio.restore('r')).rejects.toThrow('lost restore');
+  receive({ seq: 1, projectId: 'a', at: '', type: 'draft.updated', data: { projectId: 'a', code: 'restored', codeHash: 'restored-hash', version: 2, updatedAt: '' } });
+  expect(studio.getState().save?.code).toBe('saved work');
+  expect(studio.getState().snapshot?.lastSeq).toBe(1);
 });

@@ -1,0 +1,14 @@
+import { Text } from '@codemirror/state';
+import { Chunk } from '@codemirror/merge';
+export interface Hunk { fromA: number; toA: number; fromB: number; toB: number }
+export function proposalHunks(base: string, candidate: string): Hunk[] {
+  return Chunk.build(Text.of(base.split('\n')), Text.of(candidate.split('\n'))).map(chunk => ({
+    fromA: chunk.fromA + chunk.changes[0].fromA, toA: chunk.fromA + chunk.changes.at(-1)!.toA,
+    fromB: chunk.fromB + chunk.changes[0].fromB, toB: chunk.fromB + chunk.changes.at(-1)!.toB,
+  }));
+}
+export function decideHunk(base: string, candidate: string, hunk: Hunk, action: 'accept' | 'reject') {
+  return action === 'accept'
+    ? { resolvedCode: base.slice(0, hunk.fromA) + candidate.slice(hunk.fromB, hunk.toB) + base.slice(hunk.toA), nextCandidateCode: candidate }
+    : { nextCandidateCode: candidate.slice(0, hunk.fromB) + base.slice(hunk.fromA, hunk.toA) + candidate.slice(hunk.toB) };
+}

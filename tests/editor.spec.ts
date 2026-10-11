@@ -27,6 +27,7 @@ test('mode persists on selection without generation and survives reload', async 
   await expect(page.getByRole('status', { name: 'Mod kayıt durumu' })).toContainText('Fast kaydedildi');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Fast', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Gönder', exact: true })).toBeDisabled();
+  await page.getByLabel('Mesajınız').fill('Fast bir ritim');
+  await expect(page.getByRole('button', { name: 'Gönder', exact: true })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeDisabled();
 });

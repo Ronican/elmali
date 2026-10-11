@@ -1,7 +1,7 @@
-import type { ApiError, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run } from '../shared/types';
+import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, ProposalDecisionCommand, ProviderStatus, Revision, Run } from '../shared/types';
 
 export interface ProjectSnapshot {
-  project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[];
+  project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[]; lastSeq: number;
 }
 export interface SettingsCommand { commandId: string; mode: GenerationMode; expectedSettingsVersion: number }
 export interface RestoreCommand { commandId: string; revisionId: string; expectedDraftVersion: number }
@@ -41,12 +41,31 @@ export function createApi(fetcher: typeof fetch = fetch) {
   }
   const path = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
   return {
+    status: () => request<{ status: ProviderStatus }>('/api/status'),
     list: () => request<Project[]>('/api/projects'),
     get: (id: string) => request<ProjectSnapshot>(path(id)),
     create: (command: { commandId: string; name: string }) => request<ProjectSnapshot>('/api/projects', 'POST', command),
     write: (id: string, command: DraftWriteCommand) => request<Draft>(`${path(id)}/draft`, 'PATCH', command),
     settings: (id: string, command: SettingsCommand) => request<Project>(path(id), 'PATCH', command),
     restore: (id: string, command: RestoreCommand) => request<ProjectSnapshot>(`${path(id)}/restore`, 'POST', command),
+    generate: (id: string, command: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number }) => request<{ run: Run; runId: string }>(`${path(id)}/runs`, 'POST', command),
+    cancel: (id: string, command: { commandId: string }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/cancel`, 'POST', command),
+    input: (id: string, command: { commandId: string; requestId: string; response: unknown }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/input`, 'POST', command),
+    candidate: (id: string, command: { commandId: string; candidateCode: string; expectedProposalVersion: number }) => request<{ proposal: Proposal }>(`/api/proposals/${encodeURIComponent(id)}`, 'PATCH', command),
+    decide: (id: string, command: ProposalDecisionCommand) => request<{ proposal: Proposal; draft: Draft; revision?: Revision }>(`/api/proposals/${encodeURIComponent(id)}/decisions`, 'POST', command),
+    events(id: string, after: number, receive: (event: AppEvent) => void, connection: (connected: boolean) => void) {
+      const source = new EventSource(`${path(id)}/events?after=${after}`, { withCredentials: true });
+      source.onopen = () => connection(true);
+      source.onerror = () => connection(false);
+      source.onmessage = message => {
+        try {
+          const event: AppEvent = JSON.parse(message.data);
+          if (!Number.isSafeInteger(event.seq) || event.seq < 1 || event.projectId !== id || typeof event.type !== 'string' || !event.data) throw new Error('Invalid event');
+          receive(event);
+        } catch { connection(false); source.close(); }
+      };
+      return () => source.close();
+    },
   };
 }
 export type StudioApi = ReturnType<typeof createApi>;

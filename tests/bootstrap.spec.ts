@@ -35,7 +35,7 @@ test('keyboard resize and narrow tabs keep editor and transport accessible', asy
   await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
   await editor.press('Tab');
   await expect(editor).not.toBeFocused();
-  for (const size of [1440, 1024, 768, 320]) {
+  for (const size of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width: size, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(editor).toBeVisible();
