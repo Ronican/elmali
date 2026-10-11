@@ -87,6 +87,8 @@ export interface Run {
   finishReason?: string;
   providerIds: ProviderIds;
   deadline: string;
+  durationSeconds?: number;
+  metrics?: { wallMs: number; waitingMs: number; activeMs: number };
   inputRequest?: InputRequest;
   usage?: { inputTokens: number; outputTokens: number };
 }
@@ -205,7 +207,7 @@ export interface EventData {
   'message.created': Message;
   'run.started': Run;
   'message.delta': { messageId: string; delta: string };
-  'task.updated': { taskId: string; name: string; status: RunStatus; result?: string };
+  'task.updated': { taskId: string; name: string; status: RunStatus; threadId?: string; turnId?: string; result?: string };
   'input.requested': InputRequest;
   'validation.requested': ValidationRequest;
   'validation.updated': Validation;

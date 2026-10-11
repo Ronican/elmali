@@ -18,7 +18,7 @@ Başlangıç giriş sınırları: chat 32 KiB, kod 256 KiB, açılan araştırma
 | Draft | projectId, code, version, codeHash, updatedAt | Proje başına bir tane; beklenen version ile yazılır. |
 | Revision | id, projectId, parentId, code, codeHash, origin, createdAt | Değişmez; geri dönüş yeni revision/draft oluşturur. |
 | Message | id, projectId, runId?, role, content, sourceIds, createdAt | Kabul/ret olayları model anlatısından ayrı saklanır. |
-| Run | id, projectId, mode, inputSnapshot, status, finishReason?, providerIds, deadline, usage? | Bir aktif foreground run; terminal iş yeniden açılmaz. |
+| Run | id, projectId, mode, inputSnapshot, status, finishReason?, providerIds, deadline, durationSeconds?, metrics?, usage? | Bir aktif foreground run; terminal iş yeniden açılmaz. Eski kayıtlarda olmayan metrik ölçülmüş sayılmaz. |
 | Proposal | id, runId, baseCode, baseDraftVersion, baseCodeHash, candidateCode, version, status | Aday editi version artırır ve kontrolleri eskir. |
 | Validation | id, codeHash, engineVersion, sampleManifestVersion, checks, createdAt | Sonuç yalnız aynı içerik/sürümler için kullanılabilir. |
 | Source/Recipe/Preference | türüne özgü metadata, provenance, validation, project scope | Kaynak bilgisi, kod güveni ve kişisel tercih ayrıdır. |
@@ -62,6 +62,8 @@ Proje modu üretim yapılmasını beklemeden ayar komutuyla kaydedilir; varsayı
 Hata biçimi: `{ error: { code, message, retryable, details? } }`. Temel kodlar: `VERSION_CONFLICT`, `PROPOSAL_STALE`, `RUN_ACTIVE`, `AUTH_REQUIRED`, `RATE_LIMITED`, `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `AUDIO_UNAVAILABLE`, `BUDGET_EXCEEDED`. Ham stack/secret son kullanıcı yanıtına eklenmez.
 
 ## Event ve run sözleşmesi
+
+`Run.metrics = { wallMs, waitingMs, activeMs }`: duvar süresi, kullanıcı girdisini bekleyen birleşik süre ve aktif süre; `wallMs = waitingMs + activeMs`. Eşzamanlı soruların süreleri iki kez toplanmaz. Parent ve bütün child deadline'ları aynı global aktif bütçeyi kullanır. `durationSeconds` istenen destekli 30–90 saniyelik jam süresidir; üretim gecikmesi değildir. `task.updated` gerçek provider işi için varsa `threadId/turnId`, görünür kısa `result` taşır; gizli muhakeme içermez.
 
 SSE zarfı: `{ seq, type, projectId, runId?, at, data }`. Türler: `run.started`, `message.delta`, `task.updated`, `input.requested`, `validation.requested`, `validation.updated`, `proposal.ready`, `proposal.updated`, `revision.created`, `run.finished`. Her delta için yeni DB transaction zorunlu değildir; metin parçaları sıralı gruplanabilir ama terminal snapshot kalıcı olmalıdır.
 
