@@ -16,16 +16,21 @@ async function setup(behavior: 'success' | 'failed' | 'pending' = 'success') {
   const directory = await mkdtemp(join(tmpdir(), 'elmali-t15-fixture-'));
   cleanups.push(() => rm(directory, { recursive: true, force: true }));
   const provider = new FixtureProvider();
+  const startTurn = provider.startTurn.bind(provider);
   provider.startTurn = async (input) => {
-    provider.starts++; provider.prompts.push(input.input);
+    const ids = await startTurn(input);
     const number = provider.starts;
     if (behavior !== 'pending') setTimeout(() => {
-      if (behavior === 'failed') provider.emit({ type: 'delta', itemId: 'fixture-item', text: 'partial fixture output' });
+      const text = JSON.stringify({ code: `setcps(128/60/4); note("${number === 1 ? 'c2' : 'e2'}").s("sine").gain(0.2)`,
+        explanation: behavior === 'failed' ? 'partial fixture output' : 'Explicit fixture response; not musical evaluation.', sourceIds: [], samples: [] });
+      if (behavior === 'failed') for (const chunk of text.match(/.{1,7}/gs)!) {
+        provider.emit({ type: 'delta', itemId: 'fixture-item', text: chunk }, ids.threadId, ids.turnId);
+      }
       provider.emit(behavior === 'failed'
-        ? { type: 'finished', status: 'failed', text: 'partial fixture output', reason: 'RATE_LIMITED' }
-        : { type: 'finished', status: 'completed', text: JSON.stringify({ code: `setcps(128/60/4); note("${number === 1 ? 'c2' : 'e2'}").s("sine").gain(0.2)`, explanation: 'Explicit fixture response; not musical evaluation.', sourceIds: [], samples: [] }) });
+        ? { type: 'finished', status: 'failed', text, reason: 'RATE_LIMITED' }
+        : { type: 'finished', status: 'completed', text }, ids.threadId, ids.turnId);
     }, 5);
-    return { threadId: 'thread', turnId: 'turn' };
+    return ids;
   };
   const app = await createApp({ port: 4318, dataDir: join(directory, 'data'), provider });
   await app.listen({ host: '127.0.0.1', port: 4318 });
@@ -41,6 +46,9 @@ test('completed phases resume without another generation and edit uses the accep
   expect(Object.values(first.records).map((record: unknown) => (record as { status: string }).status)).toEqual(['completed', 'completed']);
   await runEvaluation(options);
   expect(provider.starts).toBe(2);
+  expect(provider.turns.map(({ threadId, turnId }) => ({ threadId, turnId }))).toEqual([
+    { threadId: 'thread', turnId: 'turn' }, { threadId: 'thread-2', turnId: 'turn-2' },
+  ]);
   const initial = first.records['detroit-techno:fast:initial'];
   const edit = first.records['detroit-techno:fast:edit'];
   expect(edit.run.inputSnapshot).toMatchObject({ code: initial.accepted.code, codeHash: initial.accepted.codeHash, draftVersion: initial.accepted.version });
@@ -69,6 +77,8 @@ test('rate blocker stops the remaining suite and retains partial output without 
   const failed = state.records['detroit-techno:fast:initial'];
   expect(failed.reason).toBe('RATE_LIMITED');
   expect(failed.outputs.at(-1).messages.some((message: { content: string }) => message.content === 'partial fixture output')).toBe(true);
+  expect(failed.artifacts.events.filter((event: { type: string }) => event.type === 'message.delta')
+    .map((event: { data: { delta: string } }) => event.data.delta).join('')).toBe('partial fixture output');
   expect(provider.starts).toBe(1);
   const summary = summarize(state, options.fixture, ['fast', 'standard']);
   expect(summary.generation.failed).toBe(1);
