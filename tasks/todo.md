@@ -39,13 +39,15 @@ Kabul: resmi app-server initialize/start/resume akışıyla abonelik oturumundan
 
 Doğrulama: sahte protokol akışıyla test; sınırlı gerçek Codex turu, iptal ve resume kanıtı. Kurulu şema ve alt görev yetenekleri not edilir. Oturum yoksa kendi resmi login akışı kullanılır; token kopyalanmaz.
 
-### [ ] T03 — İzole Strudel ses deneyi
+### [x] T03 — İzole Strudel ses deneyi
 
 Sözleşme: AUD-01/07/08/09; G02; E02.
 
-- [ ] T03.1 — Sürümü sabitlenmiş motor, synth ve lisansı kayıtlı küçük sample envanteriyle bilinen pattern.
-- [ ] T03.2 — Runtime–UI dar mesaj köprüsü, kullanıcı hareketiyle Play/Stop, ilk Play'den itibaren exclusive Web Lock ses sahipliği, sample hata raporu. T14.1'in hash/sürüm validation temeli bu aşamada kurulur.
-- [ ] T03.3 — G02 ağ/veri izolasyonu, sonsuz döngü kurtarma ve eval içinden sahte validation/applied mesajı deneyi; sonuçla worker/süreç ve güvenilir controller sınırını seç ve belgeye yaz.
+- [x] T03.1 — Sürümü sabitlenmiş motor, synth ve lisansı kayıtlı küçük sample envanteriyle bilinen pattern.
+- [x] T03.2 — Runtime–UI dar mesaj köprüsü, kullanıcı hareketiyle Play/Stop, ilk Play'den itibaren exclusive Web Lock ses sahipliği, sample hata raporu. T14.1'in hash/sürüm validation temeli bu aşamada kurulur.
+- [x] T03.3 — G02 ağ/veri izolasyonu, sonsuz döngü kurtarma ve eval içinden sahte validation/applied mesajı deneyi; sonuçla worker/süreç ve güvenilir controller sınırını seç ve belgeye yaz.
+
+Kanıt: [T03](../docs/reports/T03-audio.md), [G02](../docs/experiments/G02-audio-isolation.md), [G03](../docs/experiments/G03-audio-clock.md). Kaynak e39c662/6d4016c/78d69f8/caf0486 → integration 17b2f6c/01a9e30/4101678/8379d60. Root fresh full171/171 unit/integration, typecheck/lint/build ve Chromium14/14 (32s) geçti. Sonsuz eval/query Stop74ms, 14 saldırıda ağ isteği yok; gerçek sample/synth çıkışı, exclusive lock, hash/epoch,30–90s derleme ve reload/gesture kontrolü. OS heap containment kanıtlanmadı; onApplied pre-roll görünümü T07, sağlık/preview T14. Dinleme beğenisi değerlendirilmedi.
 
 Bağımlılık: T01. Boyut: M. Muhtemel yollar: `src/audio/runtime.ts`, `src/audio/frame.html`, `src/audio/bridge.ts`, `tests/audio-smoke.spec.ts`.
 
@@ -53,7 +55,7 @@ Kabul: bilinen pattern kullanıcı hareketiyle çalar/durur; runtime ana uygulam
 
 Doğrulama: gerçek Chromium'da ses çıkışı, Stop, bozuk pattern, engellenmiş sample, sınırlandırılmış kontrol mesajları. Sonsuz döngü deneyi kontrollü ayrı browser sürecinde yapılır; iframe tek başına çözüm sayılmaz.
 
-**[ ] Kontrol noktası 1:** T01–T03 kanıtları mevcut; build/typecheck/lint geçer. Codex ve Strudel entegrasyon engelleri çözülmüş veya somut alternatifle plan güncellenmiş.
+**[x] Kontrol noktası 1:** T01–T03 kanıtları mevcut; build/typecheck/lint ve root171test/14Chromium geçti. G01 ayrı kontrollü Codex thread, G02 sonlandırılabilir Worker + opaque frame/güvenilir audio controller seçildi. Tam ürün/UI akışı sonraki kontrol noktasındadır.
 
 ## Faz 2 — İlk çalışan ürün akışı
 
@@ -110,7 +112,7 @@ Doğrulama: üretim sırasında manuel edit, karışık kabul/ret, hatalı birle
 Sözleşme: AUD-02/03/04/09; UI-05; G03; E05.
 
 - [ ] T07.1 — Hazırlanmış kod hash'i, queued snapshot ve runtime epoch durumları; UI çalan/bekleyen sürüm göstergesi.
-- [ ] T07.2 — G03 gerçek Strudel clock'uyla ölçü geçişi ve tek tempo otoritesi; 120→128 BPM/efekt kuyruğu deneyi.
+- [x] T07.2 — G03 gerçek Strudel clock'uyla ölçü geçişi ve tek tempo otoritesi; 120→128 BPM/efekt kuyruğu deneyi. Root Chromium: eski120 dörtlük0.5s → yeni128 dörtlük0.46875s, eski cycle2@4.205805s sınırı; kaçırılan sınır sonraki ölçüye ertelendi, sessiz adaya geçiş sonrası doğal delay kuyruğu ölçüldü ve Stop kapattı. UI aktif sürüm bildirimi T07.1'de tamamlanır.
 - [ ] T07.3 — Sonradan edit, ikinci Uygula, Stop, sınır kaçırma ve hazırlık hatası testleri; canonical origin'de Web Lock ile iki sekmede tek ses sahibi ve açık eylemle sahiplik geçişi.
 
 Bağımlılık: T06. Boyut: M. Muhtemel yollar: `src/audio/transport.ts`, `src/transport.tsx`, `src/audio/transport.test.ts`, `tests/transport.spec.ts`.
