@@ -216,6 +216,14 @@ it('Standard starts distinct actual review thread and merges bounded review befo
   expect(run.providerIds.childThreadIds).toHaveLength(1);
   expect(f.provider.turns[1].threadId).not.toBe(f.provider.turns[0].threadId);
   expect(f.provider.prompts[1]).toContain('independent');
+  const reviewInput = JSON.parse(f.provider.prompts[1]);
+  expect(reviewInput.stage).toBe('PREPARE_ONLY');
+  expect(reviewInput.instruction).toContain('before any user-authorized Play or musical listening');
+  expect(reviewInput.instruction).toContain('Missing audioHealth or musical listening is expected at this stage and must not itself trigger code repair');
+  expect(reviewInput.instruction).toContain('Candidate explanation was authored before these preparation checks');
+  expect(reviewInput.instruction).toContain('Concrete code or user-request violations remain blocking');
+  expect(reviewInput.instruction).toContain('Do not claim musical quality');
+  expect(reviewInput.validation.checks.audioHealth.status).toBe('not_run');
   expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
   f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ summary: 'İstek ve katman kısıtları karşılandı.', issues: [] }) }, run.providerIds.childThreadIds![0]);
   await new Promise(resolve => setImmediate(resolve));
@@ -374,6 +382,11 @@ it.each([true, false])('deadline during review offers only previously browser-va
       await new Promise(resolve => setImmediate(resolve));
     }
     expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(1);
+    const reviewInput = JSON.parse(f.provider.prompts[1]);
+    expect(reviewInput.stage).toBe('PREPARE_ONLY');
+    expect(reviewInput.validation.checks.audioHealth.status).toBe('not_run');
+    if (validated) for (const check of ['syntax','runtime','sample']) expect(reviewInput.validation.checks[check].status).toBe('passed');
+    expect(reviewInput.candidate.explanation).toBe(JSON.parse(candidate).explanation);
     let finishCancel!: () => void;
     f.provider.cancelGate = new Promise(resolve => { finishCancel = resolve; });
     const childId = f.service.state.get(id).providerIds.childThreadIds![0];
@@ -408,11 +421,17 @@ it('Standard review issues use at most two children and two repair turns', async
     f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"Constraint missing","issues":["Preserve kick layer"]}' }, childId);
     await new Promise(resolve => setImmediate(resolve));
     expect(f.provider.prompts.at(-1)).toContain('Preserve kick layer');
+    expect(f.store.events(f.projectId).filter(event => event.type === 'task.updated' && event.data.threadId === childId).at(-1)).toMatchObject({ data: { status: 'completed', result: 'Constraint missing\nPreserve kick layer' } });
   }
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
   expect(f.service.state.get(id).status).toBe('completed');
   expect(f.service.state.get(id).providerIds.childThreadIds).toHaveLength(2);
   expect(f.provider.starts).toBe(5); expect(f.provider.threadCount).toBe(3);
+  const reopened = createStore({ dataDir: f.dataDir });
+  try {
+    expect(reopened.getProject(f.projectId).tasks.filter(event => event.data.taskId !== id)).toHaveLength(2);
+    expect(reopened.getProject(f.projectId).tasks.filter(event => event.data.taskId !== id).map(event => event.data.result)).toEqual(['Constraint missing\nPreserve kick layer', 'Constraint missing\nPreserve kick layer']);
+  } finally { reopened.close(); }
 });
 it('completed first child survives native cancellation of a later review', async () => {
   const f = await fixture(); const started = await f.start({ mode: 'standard' }); const id = started.json().runId;

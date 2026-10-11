@@ -26,10 +26,24 @@ Tests cover validated completed/budget parent with native child interruption; ra
 
 `ELMALI_TEST_PORT=4316 npm test -- tests/runs-http.test.ts server/store.test.ts server/orchestrator.test.ts src/project-state.test.ts src/events.test.ts --no-file-parallelism` → exit0, **91/91 tests,5 files**,7.46s. `npm run typecheck` and `npm run lint` → exit0. `git diff --check` required before commit.
 
-Lifecycle changed files: `server/runs.ts`, `server/store.ts`, `tests/runs-http.test.ts`, `server/store.test.ts`, `src/project-state.ts`, `src/project-state.test.ts`, this report. Commit SHA will be recorded after creation; root independently integrates and verifies.
+Lifecycle changed files: `server/runs.ts`, `server/store.ts`, `tests/runs-http.test.ts`, `server/store.test.ts`, `src/project-state.ts`, `src/project-state.test.ts`, this report. Lifecycle commit: `3cd510a` (`fix: persist interrupted child outcomes after budget cleanup`); root independently integrates and verifies.
+
+## Authorized review-stage RED/GREEN
+
+Coordinator supplied sanitized real-review evidence in `msg_3d9a7d60c97b`: issues treated missing audioHealth/listening as a defect and called the candidate explanation outdated despite being authored before preparation validation. The worker did not access the live evaluation directory or provider. Ownership explicitly extended to a separate existing review-input/result correction, without ignoring arbitrary issues or relaxing validation.
+
+`ELMALI_TEST_PORT=4316 npm test -- tests/runs-http.test.ts -t 'Standard starts distinct|Standard review issues' --no-file-parallelism` → RED exit1, **2 failed /40 skipped**: expected `stage: PREPARE_ONLY`, received undefined; expected public result `Constraint missing\nPreserve kick layer`, received only `Constraint missing`.
+
+Minimal GREEN in `server/runs.ts`: existing review payload identifies `PREPARE_ONLY`, before user-authorized Play/listening; missing health/listening is expected and not itself a repair reason; explain that candidate explanation predates preparation checks; keep concrete code/request violations blocking; prohibit musical-quality claims. Already-validated summary and ≤8 issues of ≤512 bytes each are joined into existing `task.updated.result`; summary retains2048-byte bound and review output retains32-KiB bound. Schema, repair limits, candidate invalidation and validation gates are unchanged.
+
+Same targeted command → exit0, **2 passed /40 skipped**. Tests verify the exact sent stage/instruction, passed syntax/runtime/sample alongside audioHealth not_run for a prepared fixture, unchanged original candidate explanation, concrete issue still reaching repairs, and both rejection reasons surviving raw durable events and independent SQLite reload. This establishes the request contract and persistence, **not LLM compliance**.
+
+Final `ELMALI_TEST_PORT=4316 npm test -- --no-file-parallelism` → exit0, **523/523 tests,38 files**,21.84s. `npm run typecheck`, `npm run lint`, `npm run build` → exit0. Build emits existing >500-KiB client chunk advisory; Node emits experimental SQLite warning. No browser or audio execution was performed. Coordinator reported another worker's temporary accidental4316 fixture invocation had ended; this worker observed no EADDRINUSE or connection anomaly, and did not count any environment failure as RED.
+
+Review-stage changed files: `server/runs.ts`, `tests/runs-http.test.ts`, this report. Stage commit SHA recorded after creation in final evidence checkpoint.
 
 ## Remaining scope and risks
 
-Adjacent review persisted only summary despite issues driving repair. Proposed bounded summary+issues result was escalated in `msg_d5756ad65779`; coordinator approved separate review-stage commit in `msg_3d9a7d60c97b`/`msg_ebf63fafbedf`. That implementation and its RED/GREEN evidence follow separately.
+Adjacent review correction was escalated in `msg_d5756ad65779`, approved in `msg_3d9a7d60c97b`/`msg_ebf63fafbedf`, and completed above. Root must independently integrate and run its checks; next real evaluation remains owned by T15 after root's grant.
 
 Historical raw events remain historical; projection cannot prove their original provider outcome. No real native-provider, browser, musical listening or evaluation proof is claimed. Fixture cancellation promises represent the existing provider's confirmation boundary; if provider cancellation and close both fail, foreground remains held and no confirmed terminal child event is emitted. No model, effort, budget, validation gate, shared schema, dependency, migration, plan, UI rendering or audio changes.
