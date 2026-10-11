@@ -97,3 +97,13 @@ Shared c278c55 Run süre metrikleri/native task kimliği ve bc643c6 Revision.dur
 T13 erken checkpoint88453fe/8d64c9d→rootf28efd2/fdb9c4d: Fast onarım ve mounted knowledge/runtime/validation API, immutable context snapshot. Root44/44 hedef test+typecheck, build ve dev/start lifecycle geçti. UI'a yalnız exactfdb9c4d merge yetkisi verildi; eksik prereq cherry-pick listeleri yerine bütün doğrulanmış temel taşınır, kendi değişiklikleri korunur. Global bütçe/child ve duration migration henüz bu checkpoint'te yok.
 
 Hazır olmayan sonraki runtime görevleri: R02 `task_252ba0e99006`, T15-B `task_5f86e4be84c4`; her ikisi T13/T06/T15-A'ya bağımlı pending. R02 salt-okur; T15-B gerçek model/audio için ayrıca coordinator grant ve R02 değerlendirme aracı kontrolünü bekler.12:55 üç aktif dispatch'in exact worker-show gözlemi live/addressable; projection missing_status nedeniyle yeniden başlatma yapılmadı.
+
+## 13:03 UTC devam checkpoint'i
+
+T13 kaynak234e32b→root2af2562: gerçek ayrı review thread, global aktif süre/pause, explanation-only stream; root57 hedef test/type/lint geçti. Kaynak997d534→rootc55f943: migration003, kabul/manuel/restore duration ve aynı kodla süre değişimi; root26 store/proposal testi/typecheck geçti. Bu checkpoint'te tam araştırma/hostile cleanup devam ediyor; gerçek Codex henüz verilmedi. Root8288435 projects/validation test listener'larını ELMALI_TEST_PORT'a taşıdı,26 hedef test4310'da sırayla geçti; T13 run listener'larını aynı sözleşmeye taşıyor. Ortak port atanırsa tam unit suite `--no-file-parallelism` ile çalışır.
+
+T15-A prep succeeded/released;7f5fdc9/a9fdbb9/e15e000/d64d2ee/4499762→rootb5b0de2/bcf69b8/aab5cf2/7c5eb1d/cb3fcb1. Root birleşiminde10 testin4'ü fail: eski fake sabit thread/turn kimliği ve ham text streaming varsayımı yeni gerçek sözleşmeyle uyuşmuyor. Bu sonuç düzeltilmeden canlı değerlendirmeye geçilmez.
+
+T15-A düzeltme `task_7fff0e2d3fe8 / ctx_ac938d6fef95`, child elmali-t15-harness-fix, exactbasecb3fcb1c34afba279ad9857d4e2b87ac16276e08 temiz HEAD doğrulandı; handle structworker_9f0b2aed-d986-44b3-b6a8-a52b6770032a, effectiveSol6.1/high. Yalnız harness/test/rapor;4318 fixture; gerçek Codex/audio yok. Ayrıca canlı technical not_run sonucunun exit0 vermemesini RED/GREEN ile kapatır; pending müzikal dinleme ayrı kalır.
+
+UI c6b90f7 checkpoint'i kendi branch'inde; root'a henüz alınmadı. Exactfdb9c4d merge efe5978 ile, native orchestration db75630 ve duration5705989 ile taşındı; lease/duration/fixture review çıktısı bağlantısı sürüyor. Gerçek audio sahibi hâlâ UI. Root çalışma ağacı ürün bakımından tamamlandı sayılmaz; son bağımsız review ve40gerçekistek açık.
