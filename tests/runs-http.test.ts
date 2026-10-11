@@ -1,6 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import type { AppEvent } from '../shared/types.ts';
 import { candidate, host, origin, runsFixture } from './runs-fixture.ts';
+import { CodexError } from '../server/codex-transport.ts';
+import { StoreError } from '../server/store.ts';
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -133,4 +135,17 @@ it('malformed provider question fails safely without persisting unbounded public
   await new Promise(resolve => setImmediate(resolve));
   expect(f.store.getProject(f.projectId).runs[0]).toMatchObject({ status: 'failed', finishReason: 'VALIDATION_FAILED' });
   expect(f.store.getProject(f.projectId).runs[0].inputRequest).toBeUndefined(); expect(f.provider.answers).toHaveLength(0);
+});
+it.each(['connect','start'] as const)('preserves sanitized typed %s failure code and releases foreground', async phase => {
+  for (const code of ['RATE_LIMITED','BUDGET_EXCEEDED','AUTH_REQUIRED','VALIDATION_FAILED'] as const) {
+    const f = await fixture();
+    const error = code === 'VALIDATION_FAILED' ? new StoreError(400, code, 'Private context detail') : new CodexError(code);
+    if (phase === 'connect') f.provider.connectError = error;
+    else f.provider.startError = error;
+    await f.start();
+    expect(f.store.getProject(f.projectId).runs[0]).toMatchObject({ status: 'failed', finishReason: code, foregroundHeld: false });
+    expect(JSON.stringify(f.store.getProject(f.projectId))).not.toContain('Private context detail');
+    f.provider.connectError = undefined; f.provider.startError = undefined;
+    expect((await f.start({ commandId: 'retry' })).statusCode).toBe(202);
+  }
 });

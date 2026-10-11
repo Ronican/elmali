@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { InputRequest, Proposal, ProviderStatus } from '../shared/types.ts';
 import type { createCodexProvider } from './codex.ts';
 import type { CodexEvent } from './provider-codex.ts';
+import { CodexError, failureCode } from './codex-transport.ts';
 import { activeRun, createRunState, requestBody, routeErrors, type RunRecord, type StartRunCommand } from './run-state.ts';
 import { assertId, assertText, StoreError, type Store } from './store.ts';
 
@@ -124,7 +125,7 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
   async function launch(id: string) {
     try {
       const connection = await provider.connect(); providerStatus = connection.status;
-      if (!connection.status.connected) throw new Error(connection.status.authMethod === 'none' ? 'AUTH_REQUIRED' : 'PROVIDER_UNAVAILABLE');
+      if (!connection.status.connected) throw new CodexError(connection.status.authMethod === 'none' ? 'AUTH_REQUIRED' : 'PROVIDER_UNAVAILABLE');
       let run = state.get(id); if (!activeRun(run) || closing) return;
       const threadId = await provider.startThread();
       threads.set(threadId, id);
@@ -142,7 +143,7 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
       if (!activeRun(run)) await provider.cancel(threadId);
     } catch (error) {
       const run = state.get(id);
-      terminal(run, 'failed', error instanceof Error && error.message === 'AUTH_REQUIRED' ? 'AUTH_REQUIRED' : 'PROVIDER_UNAVAILABLE');
+      terminal(run, 'failed', error instanceof StoreError && error.code === 'VALIDATION_FAILED' ? 'VALIDATION_FAILED' : failureCode(error));
       // Ambiguous start errors require provider teardown before another foreground is allowed.
       await provider.close(); providerStatus = { connected: false, authMethod: 'unknown', features: [] }; release(id);
     }

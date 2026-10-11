@@ -35,7 +35,11 @@ Provider/HTTP/SSE/product composition slice: `e3f3305`.
 
 Additional RED: `npm test -- tests/runs-http.test.ts -t 'malformed provider question'` expected `failed/VALIDATION_FAILED`, received `waiting_input` for oversize Unicode question. GREEN bounds entire public request, question count/IDs/options/text, rejects duplicate/prototype IDs, and preserves only public fields. Other supplemental HTTP/manual-stale/resource/secret tests were already GREEN; they are coverage, not fabricated RED evidence.
 
-Final `npm test` → **149/149, 15 files**; `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check` passed. No package/lock changes. Existing restore and store regression callers still pass. Real localhost listener/SSE test uses assigned 4311; SQLite tests use fresh OS temp directories.
+Provider question hardening and supplemental boundaries commit: `644a6c3`.
+
+Coordinator review follow-up RED: `npm test -- tests/runs-http.test.ts -t 'preserves sanitized typed'` → 2 failures, connect/start `RATE_LIMITED` incorrectly became `PROVIDER_UNAVAILABLE`. GREEN preserves existing adapter `failureCode`/`CodexError` whitelist plus local `StoreError/VALIDATION_FAILED`; no raw message is persisted. Two tests cover connect/start × rate/budget/auth/local-context failures and foreground release/retry, all passing.
+
+Final `npm test` → **151/151, 15 files**; `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check` passed. No package/lock changes. Existing restore and store regression callers still pass. Real localhost listener/SSE test uses assigned 4311; SQLite tests use fresh OS temp directories.
 
 `ELMALI_CODEX_SMOKE=1 node tests/runs-codex-smoke.mjs` → **passed** through actual product HTTP + SQLite + official Codex adapter, using ChatGPT subscription and 7 available models. One actual full candidate was persisted as a proposal, draft stayed empty/version0, persisted thread resumed in a new provider process, and a second bounded turn cancelled with native confirmation. No permission/question was default-approved. Resource released to coordinator after smoke; no further real calls performed.
 

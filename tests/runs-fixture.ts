@@ -17,10 +17,12 @@ export class FixtureProvider implements RunProvider {
   listeners = new Set<(event: CodexEvent) => void>();
   starts = 0; connections = 0; cancelled: string[] = []; answers: unknown[] = []; prompts: string[] = [];
   startGate?: Promise<void>; cancelGate?: Promise<void>;
-  async connect() { this.connections++; return { status: { connected: true, authMethod: 'chatgpt' as const, features: [] }, models: [] }; }
+  connectError?: Error; startError?: Error;
+  async connect() { this.connections++; if (this.connectError) throw this.connectError; return { status: { connected: true, authMethod: 'chatgpt' as const, features: [] }, models: [] }; }
   async startThread() { return 'thread'; }
   async startTurn(options: Parameters<RunProvider['startTurn']>[0]) {
     this.starts++; this.prompts.push(options.input); await this.startGate;
+    if (this.startError) throw this.startError;
     return { threadId: 'thread', turnId: 'turn' };
   }
   subscribe(listener: (event: CodexEvent) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
