@@ -1,11 +1,12 @@
 import { afterEach, expect, test } from 'vitest';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile, realpath } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { FixtureProvider } from './runs-fixture.ts';
 // @ts-expect-error Standalone Node harness has no declaration file.
-import { runEvaluation, createHttpDriver, summarize } from '../scripts/music-evaluate.mjs';
+import { runEvaluation, createHttpDriver, summarize, readUiChecks, readUiHealth, readUiDuration, validateFixture } from '../scripts/music-evaluate.mjs';
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/music-requests.json', import.meta.url), 'utf8'));
 const cleanups: (() => Promise<void>)[] = [];
@@ -72,6 +73,12 @@ test('rate blocker stops the remaining suite and retains partial output without 
   const summary = summarize(state, options.fixture, ['fast', 'standard']);
   expect(summary.generation.failed).toBe(1);
   expect(summary.remaining).toEqual(['detroit-techno:fast:edit', 'detroit-techno:standard:initial', 'detroit-techno:standard:edit']);
+  await runEvaluation({ ...options, modes: ['fast', 'standard'] });
+  expect(provider.starts).toBe(1);
+  const resumed = await runEvaluation({ ...options, modes: ['fast', 'standard'], resumeAfterStop: true });
+  expect(provider.starts).toBe(2);
+  expect(resumed.records['detroit-techno:fast:initial'].runId).toBe(failed.runId);
+  expect(resumed.stopHistory).toMatchObject([{ reason: 'RATE_LIMITED' }]);
 });
 
 test('summary separates completion, not_run checks, latency observations and pending listening', async () => {
@@ -84,4 +91,76 @@ test('summary separates completion, not_run checks, latency observations and pen
   expect(summary.listening).toBe('pending_human_listening');
   expect(summary.latency.targetsGuaranteed).toBe(false);
   expect(summary.genreCoverage[0]).toMatchObject({ genre: 'Detroit techno', musicalJudgment: 'pending' });
+});
+
+test('resume recovers committed generation and decision receipts after interrupted checkpoint bookkeeping', async () => {
+  const { options, provider, directory } = await setup();
+  const state = await runEvaluation(options);
+  const edit = state.records['detroit-techno:fast:edit'];
+  edit.status = 'running'; delete edit.runId; delete edit.accepted;
+  await writeFile(join(directory, 'checkpoint.json'), JSON.stringify(state));
+  const resumed = await runEvaluation(options);
+  expect(provider.starts).toBe(2);
+  expect(resumed.records['detroit-techno:fast:edit'].reason).toBeUndefined();
+  expect(resumed.records['detroit-techno:fast:edit'].status).toBe('completed');
+  expect(resumed.records['detroit-techno:fast:edit'].accepted.version).toBe(2);
+});
+
+test('fixture identity mismatch and malformed input cannot start more calls', async () => {
+  const { options, provider } = await setup();
+  await runEvaluation(options);
+  await expect(runEvaluation({ ...options, fixture: { ...options.fixture, version: 'different-fixture' } })).rejects.toThrow('CHECKPOINT_IDENTITY_MISMATCH');
+  expect(provider.starts).toBe(2);
+  expect(() => validateFixture({ ...fixture, cases: [{ ...fixture.cases[0], meter: '7/8' }] })).toThrow('INVALID_FIXTURE');
+});
+
+test('lost generation HTTP response still records and cancels exactly the run in its SQLite receipt', async () => {
+  const { options, driver, provider } = await setup('pending');
+  const call = driver.call;
+  driver.call = async (...args: unknown[]) => {
+    const response = await call(...args);
+    if (String(args[0]).endsWith('/runs')) throw new Error('CONNECTION_FAILED');
+    return response;
+  };
+  const state = await runEvaluation(options);
+  const initial = state.records['detroit-techno:fast:initial'];
+  expect(initial.status).toBe('failed'); expect(initial.reason).toBe('CONNECTION_FAILED');
+  expect(initial.runId).toBe(initial.cleanup.run.id);
+  expect(initial.cleanup.run.status).toBe('cancelled');
+  expect(provider.cancelled).toEqual(['thread']); expect(provider.starts).toBe(1);
+  expect(state.stop).toBe('CONNECTION_FAILED');
+});
+
+test('UI response parser retains not_run and requires a complete measured health window', () => {
+  const checks = readUiChecks(['Sözdizimi: Geçti', 'Motor: Geçti', 'Sample: Geçti', 'Kaynak ses sağlığı: Çalıştırılmadı']);
+  expect(checks.audioHealth.status).toBe('not_run');
+  expect(readUiHealth('Gerçek kaynak çıkışı: peak 0.1000 · RMS 0.0500 · clipping 0/100 · 0.50 s. Geçti.')).toBeNull();
+  expect(readUiHealth('Gerçek kaynak çıkışı: peak 0.1000 · RMS 0.0500 · clipping 0/358400 · 4.06 s. Geçti.')).toMatchObject({ sampleCount: 358400, measuredSeconds: 4.06, status: 'passed' });
+  expect(readUiHealth('syntax passed')).toBeNull();
+  expect(readUiDuration('76,00 s', 75, 120)).toMatchObject({ status: 'passed', observedSeconds: 76 });
+  expect(readUiDuration('91.00 s', 90, 120).status).toBe('failed');
+  expect(readUiDuration(null, 75, 120)).toMatchObject({ status: 'not_run', observedSeconds: null });
+});
+
+test('CLI plan stays offline even with gates set and run refuses missing exclusive gates', () => {
+  const script = new URL('../scripts/music-evaluate.mjs', import.meta.url).pathname;
+  const plan = spawnSync(process.execPath, [script, '--plan'], { encoding: 'utf8', env: { ...process.env, ELMALI_CODEX_EVAL: '1', ELMALI_AUDIO_EVAL: '1' } });
+  expect(plan.status).toBe(0);
+  expect(JSON.parse(plan.stdout)).toMatchObject({ codeGeneration: 'not_run', audio: 'not_run', listening: 'pending_human_listening' });
+  const denied = spawnSync(process.execPath, [script, '--run'], { encoding: 'utf8', env: { ...process.env, ELMALI_CODEX_EVAL: '0', ELMALI_AUDIO_EVAL: '0' } });
+  expect(denied.status).toBe(1);
+  expect(denied.stderr).toContain('EXCLUSIVE_CODEX_AUDIO_GATE_REQUIRED');
+});
+
+test('CLI duplicate resume cannot open product SQLite while an owned evaluation lock exists', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'elmali-t15-lock-')));
+  cleanups.push(() => rm(directory, { recursive: true, force: true }));
+  await writeFile(join(directory, 'owned-session.json'), JSON.stringify({ version: 1, kind: 'product', port: 4318, dataDir: join(directory, 'data') }));
+  const lock = JSON.stringify({ pid: process.pid, directory, port: 4318 });
+  await writeFile(join(directory, 'evaluation.lock'), lock);
+  const script = new URL('../scripts/music-evaluate.mjs', import.meta.url).pathname;
+  const duplicate = spawnSync(process.execPath, [script, '--resume', directory], { encoding: 'utf8', env: { ...process.env, ELMALI_CODEX_EVAL: '1', ELMALI_AUDIO_EVAL: '1' } });
+  expect(duplicate.status).toBe(1); expect(duplicate.stderr).toContain('EEXIST');
+  expect(await readFile(join(directory, 'evaluation.lock'), 'utf8')).toBe(lock);
+  await expect(readFile(join(directory, 'data/elmali.sqlite'))).rejects.toMatchObject({ code: 'ENOENT' });
 });
