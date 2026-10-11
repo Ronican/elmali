@@ -20,3 +20,11 @@ Real Codex resource transferred exclusively after fixture verification; no audio
 Atomic `ProjectSnapshot.lastSeq` added. Manual write/restore marks pending proposals stale durably. Existing restore creates a new revision without deleting history.
 
 `npm test -- server/runs.test.ts server/proposals.test.ts tests/runs-http.test.ts`: 19/19 GREEN, including real port4311 SSE abort/resume, strict increasing seq, no restart, terminal late/duplicate suppression, input timeout/provider loss, live answer validation, and cancel-during-start keeping foreground until native cleanup. `npm run typecheck` and `npm run lint` pass.
+
+Foreground slice `cd2ed65`; coordinator shared input types cherry-pick `d98758c` (source `fed26cf`); proposal/recovery slice `911c2ed`.
+
+Full suite at first composition checkpoint: `npm test` → 139/139 (14 files). `npm test -- server/app.test.ts` → 4/4 real SQLite reopen/product routing/revision restore/three startup states; provider connect/start counters remain zero on reopen. `npm run build` passed.
+
+Own partial acceptance event regression RED: received `['stale','pending']` instead of `['pending']`. `commitRevision` checks accepting proposal ownership and skips only that proposal when marking other pending proposals stale. GREEN: `npm test -- server/proposals.test.ts server/app.test.ts tests/runs-http.test.ts` → 20/20, typecheck/lint passed.
+
+Canonical output `{code,explanation,sourceIds,samples}`: sources not selected in T05 means `sourceIds:[]`, named samples must exist in shipped manifest. This verifies schema/resource metadata only; browser/audio validation remains `not_run`.

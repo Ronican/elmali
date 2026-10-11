@@ -150,7 +150,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
     if (current.version !== expected) throw new StoreError(409, 'VERSION_CONFLICT', 'Taslak sürümü değişti.', { currentVersion: current.version, draft: current });
     return current;
   }
-  function write(id: string, code: string, expectedVersion: number): Draft {
+  function write(id: string, code: string, expectedVersion: number, acceptingProposalId?: string): Draft {
     assertText(code, 256 * 1024); checkDraft(id, expectedVersion);
     const now = new Date().toISOString();
     db.prepare('UPDATE drafts SET code = ?, version = version + 1, codeHash = ?, updatedAt = ? WHERE projectId = ? AND version = ?').run(code, codeHash(code), now, id, expectedVersion);
@@ -158,6 +158,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
     const updated = draft(id);
     for (const row of db.prepare("SELECT proposals.id,proposals.data FROM proposals JOIN runs ON proposals.runId = runs.id WHERE runs.projectId = ? AND json_extract(proposals.data,'$.status') = 'pending'").all(id)) {
       const proposal = JSON.parse(row.data as string) as Proposal;
+      if (proposal.id === acceptingProposalId) continue;
       if (proposal.baseDraftVersion !== updated.version || proposal.baseCodeHash !== updated.codeHash || proposal.baseCode !== updated.code) {
         proposal.status = 'stale';
         db.prepare('UPDATE proposals SET data = ? WHERE id = ?').run(JSON.stringify(proposal), proposal.id);
@@ -204,11 +205,15 @@ export function createStore({ dataDir }: { dataDir: string }) {
         const updated = project(id); appendEvent({ type: 'project.updated', projectId: id, data: updated }); return updated;
       });
     },
-    commitRevision(id: string, input: { commandId: string; code: string; expectedVersion: number; origin: 'manual' | 'proposal'; decision?: Record<string, unknown> }) {
+    commitRevision(id: string, input: { commandId: string; code: string; expectedVersion: number; origin: 'manual' | 'proposal'; decision?: Record<string, unknown>; proposalId?: string }) {
       assertId(id); assertText(input.code, 256 * 1024); assertVersion(input.expectedVersion);
       if (input.origin !== 'manual' && input.origin !== 'proposal') throw new StoreError(400, 'VALIDATION_FAILED', 'Geçersiz revizyon kaynağı.');
       return command(input.commandId, { operation: 'commitRevision', projectId: id, ...input }, () => {
-        write(id, input.code, input.expectedVersion);
+        if (input.proposalId !== undefined) {
+          assertId(input.proposalId);
+          if (input.origin !== 'proposal' || !db.prepare('SELECT proposals.id FROM proposals JOIN runs ON proposals.runId = runs.id WHERE proposals.id = ? AND runs.projectId = ?').get(input.proposalId, id)) throw new StoreError(400, 'VALIDATION_FAILED', 'Öneri aidiyeti geçersiz.');
+        }
+        write(id, input.code, input.expectedVersion, input.proposalId);
         const created = revision(id, input.code, input.origin);
         if (input.decision) db.prepare('INSERT INTO decisions VALUES (?,?,?,?,?)').run(randomUUID(), id, created.id, input.commandId, JSON.stringify(input.decision));
         return getProject(id);

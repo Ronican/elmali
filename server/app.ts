@@ -1,17 +1,23 @@
 import Fastify from 'fastify';
 import staticFiles from '@fastify/static';
 import { access } from 'node:fs/promises';
-import { join } from 'node:path';
+import { lstatSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { createStore } from './store.ts';
 import { registerLocalSession } from './local-session.ts';
 import { registerProjectRoutes } from './projects.ts';
 import type { ApiError, HealthResponse } from '../shared/types.ts';
+import { createCodexProvider } from './codex.ts';
+import { createRunService, registerRunRoutes, type RunProvider } from './runs.ts';
+import { registerProposalRoutes } from './proposals.ts';
+import { registerEventRoutes } from './events.ts';
 
 export interface AppOptions {
   dev?: boolean;
   uiRoot?: string;
   port?: number;
   dataDir?: string;
+  provider?: RunProvider;
 }
 
 export async function createApp(options: AppOptions = {}) {
@@ -44,6 +50,15 @@ export async function createApp(options: AppOptions = {}) {
       app.addHook('onClose', async () => { store.close(); });
       registerLocalSession(app, { origin });
       registerProjectRoutes(app, { store });
+      const workspaceDir = join(dirname(store.path), 'codex-workspace');
+      mkdirSync(workspaceDir, { recursive: true, mode: 0o700 });
+      if (lstatSync(workspaceDir).isSymbolicLink() || !lstatSync(workspaceDir).isDirectory()) throw new Error('Invalid Codex workspace');
+      const provider = options.provider ?? createCodexProvider({ workspaceDir });
+      const manifestRoot = options.dev ? resolve('public') : options.uiRoot ?? resolve('public');
+      const manifest = JSON.parse(readFileSync(join(manifestRoot, 'audio/manifest.json'), 'utf8')) as { samples: { name: string }[] };
+      const service = createRunService({ store, provider, sampleNames: manifest.samples.map(sample => sample.name) });
+      app.addHook('preClose', async () => { await service.close(); });
+      registerRunRoutes(app, { service }); registerProposalRoutes(app, { store }); registerEventRoutes(app, { store });
     }
     if (options.dev) {
       const { createServer } = await import('vite');

@@ -75,3 +75,9 @@ it('transaction failure after revision write rolls back base, draft, history, ev
   expect(f.store.getProject(f.projectId)).toEqual(before);
   f.store.transaction(db => db.exec('DROP TRIGGER fail_decision')); expect(f.proposals.decide('proposal', input).draft.version).toBe(2);
 });
+it('partial acceptance never emits stale for its own remaining proposal', () => {
+  const f = fixture(); const after = f.store.getProject(f.projectId).lastSeq;
+  f.proposals.decide('proposal', { commandId: 'accept-a', action: 'accept', resolvedCode: 'A\nb', nextCandidateCode: 'A\nB', expectedDraftVersion: 1, expectedProposalVersion: 0 });
+  const updates = f.store.events(f.projectId, after).filter(event => event.type === 'proposal.updated');
+  expect(updates.map(event => event.data.status)).toEqual(['pending']);
+});
