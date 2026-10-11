@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, realpathSync, existsSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run } from '../shared/types.ts';
 import { sql, version as schemaVersion } from './migrations/001.ts';
@@ -37,7 +37,7 @@ function contained(root: string, path: string) {
 }
 function freshDirectory(path: string, sourceDir: string) {
   const parent = realpathSync(dirname(resolve(path)));
-  const target = join(parent, resolve(path).split('/').at(-1)!);
+  const target = join(parent, basename(resolve(path)));
   if (contained(sourceDir, target) || contained(target, sourceDir)) throw new StoreError(400, 'VALIDATION_FAILED', 'Ayrı veri dizini gerekli.');
   mkdirSync(target, { mode: 0o700 }); // Exclusive creation prevents replacing existing data or following target symlinks.
   return target;
@@ -81,7 +81,6 @@ export function createStore({ dataDir }: { dataDir: string }) {
     } finally { depth--; }
   }
   try {
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
     transaction(() => {
       const current = Number(db.prepare('PRAGMA user_version').get()?.user_version);
       if (current > schemaVersion) throw new StoreError(400, 'VALIDATION_FAILED', 'DB şeması uygulamadan yeni.');
@@ -92,9 +91,11 @@ export function createStore({ dataDir }: { dataDir: string }) {
         db.exec(`PRAGMA user_version = ${schemaVersion}`);
       }
     });
+    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;');
   } catch (error) { db.close(); throw error; }
   function command<T>(id: string, payload: unknown, work: (db: DatabaseSync) => T): T {
     assertId(id);
+    if (work.constructor.name === 'AsyncFunction') throw new StoreError(400, 'VALIDATION_FAILED', 'Komut senkron olmalı.');
     return transaction(() => {
       const content = canonical(payload);
       const previous = db.prepare('SELECT payload, result FROM commands WHERE id = ?').get(id);
