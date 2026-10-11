@@ -7,6 +7,20 @@ import { StoreError } from '../server/store.ts';
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 async function fixture(timeout?: number) { const f = await runsFixture(timeout); cleanups.push(() => f.close()); return f; }
+it('Fast repairs one invalid candidate through SQLite without children or draft changes', async () => {
+  const f = await fixture(); const response = await f.start();
+  const draft = f.store.getProject(f.projectId).draft;
+  f.provider.emit({ type: 'finished', status: 'completed', text: 'invalid JSON' });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.provider.starts).toBe(2);
+  expect(f.service.state.get(response.json().runId).providerIds.childThreadIds ?? []).toHaveLength(0);
+  expect(f.provider.prompts[1]).toContain('Aday JSON geçersiz');
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.store.getProject(f.projectId).runs[0].status).toBe('completed');
+  expect(f.store.getProject(f.projectId).draft).toEqual(draft);
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(1);
+});
 it('HTTP generation captures latest saved draft, retry starts once, candidate never writes draft and terminal snapshot persists', async () => {
   const f = await fixture(); const draft = f.store.writeDraft(f.projectId, { commandId: 'd', code: 'manual', expectedVersion: 0 });
   expect((await f.start()).statusCode).toBe(409); expect(f.provider.starts).toBe(0);
@@ -25,6 +39,9 @@ it('HTTP generation captures latest saved draft, retry starts once, candidate ne
 });
 it.each(['bad JSON', '{"code":"x","explanation":"ok","secret":"token"}', '{"code":"","explanation":"ok"}', JSON.stringify({ code: 'ş'.repeat(131073), explanation: 'ok' })])('invalid candidate fails safely without draft or proposal write', async text => {
   const f = await fixture(); const response = await f.start();
+  f.provider.emit({ type: 'finished', status: 'completed', text });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.provider.starts).toBe(2);
   f.provider.emit({ type: 'finished', status: 'completed', text });
   await new Promise(resolve => setImmediate(resolve));
   const snapshot = f.store.getProject(f.projectId);
