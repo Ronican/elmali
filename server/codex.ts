@@ -140,6 +140,8 @@ export function createCodexProvider(options: CodexOptions) {
   }
   return {
     connect, startThread, resumeThread,
+    pauseDeadline(threadId: string) { owned(threadId); ready().session.pauseDeadline(threadId); },
+    resumeDeadline(threadId: string, remainingMs?: number) { owned(threadId); ready().session.resumeDeadline(threadId, remainingMs); },
     subscribe(listener: (event: CodexEvent) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     startTurn(options: TurnOptions & { threadId: string }) {
       owned(options.threadId);

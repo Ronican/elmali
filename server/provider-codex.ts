@@ -15,6 +15,21 @@ interface ActiveTurn {
 }
 
 export class CodexSession {
+  private pausedDeadlines = new Set<string>();
+  pauseDeadline(threadId: string): void {
+    this.pausedDeadlines.add(threadId);
+    const turn = this.active.get(threadId);
+    if (turn?.timer) { clearTimeout(turn.timer); turn.timer = undefined; turn.remainingMs = Math.max(1, turn.remainingMs - (Date.now() - turn.startedAt)); }
+  }
+  resumeDeadline(threadId: string, remainingMs?: number): void {
+    this.pausedDeadlines.delete(threadId);
+    const turn = this.active.get(threadId); if (!turn) return;
+    if (remainingMs !== undefined) {
+      if (!Number.isFinite(remainingMs) || remainingMs <= 0 || remainingMs > 180_000) throw new Error('Invalid shared remaining budget');
+      turn.remainingMs = remainingMs;
+    }
+    if (turn.status !== 'waiting_input') this.armDeadline(threadId, turn);
+  }
   private active = new Map<string, ActiveTurn>();
   private startingThreads = new Set<string>();
   private cancellationWaiters = new Map<string, () => void>();
@@ -66,6 +81,8 @@ export class CodexSession {
   }
 
   private armDeadline(threadId: string, turn: ActiveTurn) {
+    clearTimeout(turn.timer); turn.timer = undefined;
+    if (this.pausedDeadlines.has(threadId)) return;
     turn.startedAt = Date.now();
     turn.timer = setTimeout(() => { void this.cancel(threadId, 'BUDGET_EXCEEDED'); }, turn.remainingMs);
   }
@@ -218,7 +235,7 @@ export class CodexSession {
         return { id: q.id, question: q.question, options: Array.isArray(q.options) ? q.options.map(record).map((option) => String(option.label)) : [] };
       }) : [];
       turn.inputs.set(requestId, { id: message.id, method: message.method, questionIds: questions.map((q) => q.id) });
-      if (turn.status !== 'waiting_input') { clearTimeout(turn.timer); turn.remainingMs = Math.max(1, turn.remainingMs - (Date.now() - turn.startedAt)); }
+      if (turn.timer) { clearTimeout(turn.timer); turn.timer = undefined; turn.remainingMs = Math.max(1, turn.remainingMs - (Date.now() - turn.startedAt)); }
       turn.status = 'waiting_input';
       this.emit({ type: 'input', threadId, turnId: turn.id,
         request: { requestId, kind: question ? 'question' : 'permission', prompt: question ? questions.map((q) => q.question).join('\n') : 'Codex tool permission', ...(permission ? { options: ['decline', 'cancel'] } : {}) },

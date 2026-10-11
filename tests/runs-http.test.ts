@@ -170,3 +170,49 @@ it.each(['connect','start'] as const)('preserves sanitized typed %s failure code
     expect((await f.start({ commandId: 'retry' })).statusCode).toBe(202);
   }
 });
+it('streams only public explanation and reconciles final explanation and citations', async () => {
+  const f = await fixture(); await f.start();
+  const raw = JSON.stringify({ code: 'SECRET_CODE', explanation: 'Parça "hazır"\nş', sourceIds: [], samples: [] });
+  for (const text of raw.match(/.{1,3}/gs)!) f.provider.emit({ type: 'delta', itemId: 'item', text });
+  const streamed = f.store.getProject(f.projectId).messages.at(-1)!.content;
+  expect(streamed).toBe('Parça "hazır"\nş');
+  expect(streamed).not.toContain('SECRET_CODE');
+  f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ ...JSON.parse(raw), explanation: 'Son açıklama' }) });
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.store.getProject(f.projectId).messages.at(-1)!.content).toBe('Son açıklama');
+});
+it('one Fast active budget includes connect and repair; waiting input globally extends deadline', async () => {
+  const { vi } = await import('vitest');
+  vi.useFakeTimers({ toFake: ['Date','setTimeout','clearTimeout'] });
+  const f = await fixture();
+  try {
+    const response = await f.start(); const id = response.json().runId;
+    await vi.advanceTimersByTimeAsync(59_000);
+    f.provider.emit({ type: 'input', request: { requestId: 'pause', kind: 'question', prompt: 'tempo?' }, questions: [{ id: 'tempo', question: 'tempo?', options: [] }] });
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(f.service.state.get(id).status).toBe('waiting_input');
+    f.service.input(id, { commandId: 'answer-pause', requestId: 'pause', response: { tempo: ['120'] } });
+    f.provider.emit({ type: 'finished', status: 'completed', text: 'invalid' });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(f.provider.starts).toBe(2);
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(f.service.state.get(id)).toMatchObject({ status: 'failed', finishReason: 'BUDGET_EXCEEDED', metrics: { waitingMs: 120_000, activeMs: 60_000, wallMs: 180_000 } });
+    expect(f.provider.starts).toBe(2);
+  } finally { vi.useRealTimers(); }
+});
+it('Standard starts distinct actual review thread and merges bounded review before saving candidate', async () => {
+  const f = await fixture(); const response = await f.start({ mode: 'standard' });
+  f.provider.emit({ type: 'finished', status: 'completed', text: candidate });
+  await new Promise(resolve => setImmediate(resolve));
+  const run = f.service.state.get(response.json().runId);
+  expect(run.providerIds.childThreadIds).toHaveLength(1);
+  expect(f.provider.turns[1].threadId).not.toBe(f.provider.turns[0].threadId);
+  expect(f.provider.prompts[1]).toContain('independent');
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(0);
+  f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ summary: 'İstek ve katman kısıtları karşılandı.', issues: [] }) }, run.providerIds.childThreadIds![0]);
+  await new Promise(resolve => setImmediate(resolve));
+  const snapshot = f.store.getProject(f.projectId);
+  expect(snapshot.runs[0].status).toBe('completed');
+  expect(snapshot.proposals).toHaveLength(1);
+  expect(snapshot.tasks).toContainEqual(expect.objectContaining({ data: expect.objectContaining({ name: 'Bağımsız inceleme', status: 'completed', threadId: 'thread-2', turnId: 'turn-2', result: 'İstek ve katman kısıtları karşılandı.' }) }));
+});

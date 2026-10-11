@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, realpathSync, existsSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { backup, DatabaseSync } from 'node:sqlite';
-import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run } from '../shared/types.ts';
+import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run, ProjectSnapshot } from '../shared/types.ts';
 import { sql as initialSql, version as initialVersion } from './migrations/001.ts';
 import { sql as knowledgeSql, version as schemaVersion } from './migrations/002.ts';
 
@@ -24,10 +24,7 @@ export function assertVersion(value: unknown): asserts value is number {
   if (!Number.isSafeInteger(value) || (value as number) < 0) throw new StoreError(400, 'VALIDATION_FAILED', 'Geçersiz sürüm.');
 }
 export const codeHash = (code: string) => createHash('sha256').update(code, 'utf8').digest('hex');
-export interface ProjectSnapshot {
-  project: Project; draft: Draft; revisions: Revision[]; messages: Message[]; proposals: Proposal[]; runs: Run[];
-  lastSeq: number;
-}
+export type { ProjectSnapshot } from '../shared/types.ts';
 type EventInput = AppEvent extends infer E ? E extends AppEvent ? Omit<E, 'seq' | 'at'> : never : never;
 function canonical(value: unknown): string {
   return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)

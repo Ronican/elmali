@@ -149,3 +149,14 @@ it('provider terminal rate limit remains typed and removes raw error text', asyn
   expect(events.find((event)=>event.type==='finished')).toMatchObject({status:'failed',reason:'RATE_LIMITED'});
   expect(JSON.stringify(events)).not.toContain('PRIVATE-secret');
 });
+it('backend global pause suspends another native turn timer and resume uses shared remaining budget', async () => {
+  vi.useFakeTimers(); const { session, events } = fixture();
+  await session.startTurn('t', { input: 'bounded', deadlineMs: 1000 });
+  await vi.advanceTimersByTimeAsync(900);
+  session.pauseDeadline('t');
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(events.filter(event => event.type === 'finished')).toHaveLength(0);
+  session.resumeDeadline('t', 100);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(events).toContainEqual(expect.objectContaining({ type: 'finished', reason: 'BUDGET_EXCEEDED' }));
+});
