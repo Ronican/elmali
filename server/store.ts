@@ -4,7 +4,8 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { backup, DatabaseSync } from 'node:sqlite';
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run, ProjectSnapshot } from '../shared/types.ts';
 import { sql as initialSql, version as initialVersion } from './migrations/001.ts';
-import { sql as knowledgeSql, version as schemaVersion } from './migrations/002.ts';
+import { sql as knowledgeSql, version as knowledgeVersion } from './migrations/002.ts';
+import { sql as durationSql, version as schemaVersion } from './migrations/003.ts';
 
 export class StoreError extends Error {
   readonly code: ApiError['error']['code'];
@@ -49,7 +50,7 @@ export async function restoreBackup({ backupPath, dataDir }: { backupPath: strin
   const source = new DatabaseSync(sourcePath, { readOnly: true });
   try {
     if (source.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
-        ![initialVersion, schemaVersion].includes(Number(source.prepare('PRAGMA user_version').get()?.user_version))) {
+        ![initialVersion, knowledgeVersion, schemaVersion].includes(Number(source.prepare('PRAGMA user_version').get()?.user_version))) {
       throw new StoreError(400, 'VALIDATION_FAILED', 'Yedek şeması veya bütünlüğü geçersiz.');
     }
     const target = freshDirectory(dataDir, dirname(sourcePath));
@@ -83,9 +84,9 @@ export function createStore({ dataDir }: { dataDir: string }) {
   }
   try {
     const originalVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-    if (originalVersion === initialVersion) {
+    if ([initialVersion, knowledgeVersion].includes(originalVersion)) {
       // VACUUM INTO includes committed WAL pages in a consistent SQLite snapshot.
-      db.prepare('VACUUM INTO ?').run(join(root, `pre-migration-v1-${randomUUID()}.sqlite`));
+      db.prepare('VACUUM INTO ?').run(join(root, `pre-migration-v${originalVersion}-${randomUUID()}.sqlite`));
     }
     transaction(() => {
       const current = Number(db.prepare('PRAGMA user_version').get()?.user_version);
@@ -95,8 +96,12 @@ export function createStore({ dataDir }: { dataDir: string }) {
         db.exec(initialSql);
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(initialVersion, new Date().toISOString());
       }
-      if (current < schemaVersion) {
+      if (current < knowledgeVersion) {
         db.exec(knowledgeSql);
+        db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(knowledgeVersion, new Date().toISOString());
+      }
+      if (current < schemaVersion) {
+        db.exec(durationSql);
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(schemaVersion, new Date().toISOString());
         db.exec(`PRAGMA user_version = ${schemaVersion}`);
       }
@@ -149,7 +154,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
       tasks: [...tasks.values()], validations: [...validations.values()],
       validationRequests: [...requests.values()].filter(event => runs.some(run => run.id === event.runId && ['queued','running','waiting_input'].includes(run.status))),
       lastSeq: Number(db.prepare('SELECT COALESCE(MAX(seq),0) AS seq FROM events WHERE projectId = ?').get(id)?.seq),
-      revisions: db.prepare('SELECT * FROM revisions WHERE projectId = ? ORDER BY rowid').all(id) as unknown as Revision[],
+      revisions: db.prepare('SELECT id,projectId,parentId,code,codeHash,origin,createdAt,COALESCE(durationSeconds,60) AS durationSeconds FROM revisions WHERE projectId = ? ORDER BY rowid').all(id) as unknown as Revision[],
       messages: db.prepare('SELECT data FROM messages WHERE projectId = ? ORDER BY rowid').all(id).map(row => JSON.parse(row.data as string) as Message),
       runs,
       proposals: db.prepare('SELECT proposals.data FROM proposals JOIN runs ON proposals.runId = runs.id WHERE runs.projectId = ? ORDER BY proposals.rowid').all(id).map(row => JSON.parse(row.data as string) as Proposal),
@@ -185,9 +190,11 @@ export function createStore({ dataDir }: { dataDir: string }) {
     appendEvent({ type: 'draft.updated', projectId: id, data: updated });
     return updated;
   }
-  function revision(id: string, code: string, origin: Revision['origin']): Revision {
-    const value: Revision = { id: randomUUID(), projectId: id, parentId: project(id).activeRevisionId, code, codeHash: codeHash(code), origin, createdAt: new Date().toISOString() };
-    db.prepare('INSERT INTO revisions VALUES (?,?,?,?,?,?,?)').run(value.id, id, value.parentId, code, value.codeHash, origin, value.createdAt);
+  function revision(id: string, code: string, origin: Revision['origin'], durationSeconds?: number): Revision {
+    durationSeconds ??= Number(db.prepare('SELECT COALESCE(durationSeconds,60) AS duration FROM revisions WHERE id=?').get(project(id).activeRevisionId)?.duration ?? 60);
+    if (!Number.isFinite(durationSeconds) || durationSeconds < 30 || durationSeconds > 90) throw new StoreError(400, 'VALIDATION_FAILED', 'Revizyon süresi geçersiz.');
+    const value: Revision = { id: randomUUID(), projectId: id, parentId: project(id).activeRevisionId, code, codeHash: codeHash(code), origin, durationSeconds, createdAt: new Date().toISOString() };
+    db.prepare('INSERT INTO revisions VALUES (?,?,?,?,?,?,?,?)').run(value.id, id, value.parentId, code, value.codeHash, origin, value.createdAt, durationSeconds);
     db.prepare('UPDATE projects SET activeRevisionId = ?, updatedAt = ? WHERE id = ?').run(value.id, value.createdAt, id);
     appendEvent({ type: 'revision.created', projectId: id, data: value });
     return value;
@@ -222,7 +229,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
         const updated = project(id); appendEvent({ type: 'project.updated', projectId: id, data: updated }); return updated;
       });
     },
-    commitRevision(id: string, input: { commandId: string; code: string; expectedVersion: number; origin: 'manual' | 'proposal'; decision?: Record<string, unknown>; proposalId?: string }) {
+    commitRevision(id: string, input: { commandId: string; code: string; expectedVersion: number; origin: 'manual' | 'proposal'; decision?: Record<string, unknown>; proposalId?: string; durationSeconds?: number }) {
       assertId(id); assertText(input.code, 256 * 1024); assertVersion(input.expectedVersion);
       if (input.origin !== 'manual' && input.origin !== 'proposal') throw new StoreError(400, 'VALIDATION_FAILED', 'Geçersiz revizyon kaynağı.');
       return command(input.commandId, { operation: 'commitRevision', projectId: id, ...input }, () => {
@@ -231,7 +238,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
           if (input.origin !== 'proposal' || !db.prepare('SELECT proposals.id FROM proposals JOIN runs ON proposals.runId = runs.id WHERE proposals.id = ? AND runs.projectId = ?').get(input.proposalId, id)) throw new StoreError(400, 'VALIDATION_FAILED', 'Öneri aidiyeti geçersiz.');
         }
         write(id, input.code, input.expectedVersion, input.proposalId);
-        const created = revision(id, input.code, input.origin);
+        const created = revision(id, input.code, input.origin, input.durationSeconds);
         if (input.decision) db.prepare('INSERT INTO decisions VALUES (?,?,?,?,?)').run(randomUUID(), id, created.id, input.commandId, JSON.stringify(input.decision));
         return getProject(id);
       });
@@ -242,7 +249,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
         project(id);
         const old = db.prepare('SELECT * FROM revisions WHERE id = ? AND projectId = ?').get(input.revisionId, id) as unknown as Revision | undefined;
         if (!old) throw new StoreError(404, 'VALIDATION_FAILED', 'Revizyon bulunamadı.');
-        write(id, old.code, input.expectedDraftVersion); revision(id, old.code, 'restore'); return getProject(id);
+        write(id, old.code, input.expectedDraftVersion); revision(id, old.code, 'restore', old.durationSeconds ?? 60); return getProject(id);
       });
     },
     appendMessage(id: string, input: { commandId: string; role: Message['role']; content: string; sourceIds: string[]; runId?: string }) {

@@ -49,8 +49,11 @@ export function createProposals(store: Store) {
         let revision: Revision | undefined;
         let draft = snapshot.draft;
         if (input.action === 'accept' || input.action === 'accept_all') {
-          if (input.resolvedCode === draft.code) throw new StoreError(400, 'VALIDATION_FAILED', 'Kabul kodu değiştirmeli.');
-          const committed = store.commitRevision(projectId, { commandId: randomUUID(), code: input.resolvedCode, expectedVersion: draft.version, origin: 'proposal', proposalId: id });
+          const run = snapshot.runs.find(run => run.id === proposal.runId)!;
+          const durationSeconds = run.durationSeconds ?? 60;
+          const currentDuration = snapshot.revisions.find(revision => revision.id === snapshot.project.activeRevisionId)?.durationSeconds ?? 60;
+          if (input.resolvedCode === draft.code && durationSeconds === currentDuration) throw new StoreError(400, 'VALIDATION_FAILED', 'Kabul kodu değiştirmeli.');
+          const committed = store.commitRevision(projectId, { commandId: randomUUID(), code: input.resolvedCode, expectedVersion: draft.version, origin: 'proposal', proposalId: id, durationSeconds });
           draft = committed.draft; revision = committed.revisions.at(-1)!;
           proposal.baseCode = draft.code; proposal.baseDraftVersion = draft.version; proposal.baseCodeHash = draft.codeHash;
           proposal.candidateCode = input.action === 'accept' ? input.nextCandidateCode : input.resolvedCode;

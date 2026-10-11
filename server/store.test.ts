@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { join, relative, basename } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createStore } from './store.ts';
 
@@ -30,8 +30,8 @@ it('reopens the real file, preserves schema migration and indexes persisted mess
   const reopened = createStore({ dataDir }); cleanups.push(() => reopened.close());
   expect(reopened.getProject(project.id).messages[0].content).toBe('techno house ritim');
   reopened.transaction(db => {
-    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(2);
-    expect(db.prepare('SELECT count(*) AS n FROM schema_migrations').get()?.n).toBe(2);
+    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
+    expect(db.prepare('SELECT count(*) AS n FROM schema_migrations').get()?.n).toBe(3);
     expect(db.prepare('SELECT content FROM message_search WHERE message_search MATCH ? AND projectId = ?').get('techno AND house', project.id)?.content).toBe('techno house ritim');
   });
 });
@@ -134,4 +134,29 @@ it('rejects relative backup destinations before creating any directory', async (
   const { store } = fixture();
   const root = mkdtempSync(join(tmpdir(), 'elmali-relative-')); cleanups.push(() => rmSync(root, { recursive: true, force: true }));
   await expect(store.backupTo(relative(process.cwd(), join(root, 'backup')))).rejects.toMatchObject({ statusCode: 400, code: 'VALIDATION_FAILED' });
+});
+it('v2 duration migration preserves revisions and creates recoverable pre-migration backup', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readdirSync } = await import('node:fs');
+  const { sql: initial } = await import('./migrations/001.ts');
+  const { sql: knowledge } = await import('./migrations/002.ts');
+  const { restoreBackup } = await import('./store.ts');
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-migrate-duration-')); cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+  const db = new DatabaseSync(join(dir, 'elmali.sqlite'));
+  db.exec(initial); db.exec(knowledge); db.exec('PRAGMA user_version=2');
+  db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(1, '2026-10-11'); db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(2, '2026-10-11');
+  db.prepare('INSERT INTO projects VALUES (?,?,?,?,?,?,?,?)').run('p', 'before', '2026-10-11', '2026-10-11', 'fast', 0, null, '');
+  db.prepare('INSERT INTO drafts VALUES (?,?,?,?,?)').run('p', 'old', 0, 'hash', '2026-10-11');
+  db.prepare('INSERT INTO revisions VALUES (?,?,?,?,?,?,?)').run('r', 'p', null, 'old', 'hash', 'manual', '2026-10-11'); db.close();
+  const migrated = createStore({ dataDir: dir }); cleanups.push(() => migrated.close());
+  expect(migrated.getProject('p').revisions[0]).toMatchObject({ code: 'old', durationSeconds: 60 });
+  const backup = readdirSync(dir).find(name => name.startsWith('pre-migration-v2-'))!;
+  const restoredDir = join(tmpdir(), `${basename(dir)}-restored`); cleanups.push(() => rmSync(restoredDir, { recursive: true, force: true }));
+  const restored = await restoreBackup({ backupPath: join(dir, backup), dataDir: restoredDir }); cleanups.push(() => restored.close());
+  expect(restored.getProject('p').revisions[0]).toMatchObject({ code: 'old', durationSeconds: 60 });
+  const backupDir = join(tmpdir(), `${basename(dir)}-current-backup`); cleanups.push(() => rmSync(backupDir, { recursive: true, force: true }));
+  const currentBackup = await migrated.backupTo(backupDir);
+  const currentDir = join(tmpdir(), `${basename(dir)}-current-restored`); cleanups.push(() => rmSync(currentDir, { recursive: true, force: true }));
+  const current = await restoreBackup({ backupPath: currentBackup, dataDir: currentDir }); cleanups.push(() => current.close());
+  expect(current.getProject('p').revisions).toEqual(migrated.getProject('p').revisions);
 });

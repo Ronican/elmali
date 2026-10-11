@@ -81,3 +81,15 @@ it('partial acceptance never emits stale for its own remaining proposal', () => 
   const updates = f.store.events(f.projectId, after).filter(event => event.type === 'proposal.updated');
   expect(updates.map(event => event.data.status)).toEqual(['pending']);
 });
+it('duration-only acceptance persists run duration and manual/restore revisions inherit exact accepted duration', () => {
+  const f = fixture(); const state = createRunState(f.store); const run = state.get(f.store.getProject(f.projectId).runs[0].id);
+  run.durationSeconds = 30; state.save(run);
+  const result = f.proposals.decide('proposal', { commandId: 'duration-only', action: 'accept_all', resolvedCode: 'a\nb', expectedDraftVersion: 1, expectedProposalVersion: 0 });
+  expect(result.revision?.durationSeconds).toBe(30);
+  const manual = f.store.commitRevision(f.projectId, { commandId: 'manual-after-duration', code: 'manual', origin: 'manual', expectedVersion: 2 });
+  expect(manual.revisions.at(-1)?.durationSeconds).toBe(30);
+  const original = manual.revisions[0];
+  const restored = f.store.restoreRevision(f.projectId, { commandId: 'restore-duration', revisionId: original.id, expectedDraftVersion: 3 });
+  expect(restored.revisions.at(-1)?.durationSeconds).toBe(60);
+  f.reload(); expect(f.store.getProject(f.projectId).revisions.find(revision => revision.id === result.revision?.id)?.durationSeconds).toBe(30);
+});
