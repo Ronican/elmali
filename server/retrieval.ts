@@ -58,7 +58,7 @@ function status(value: Record<string, unknown>, recipe = false) {
   if (!['candidate', 'sourced', 'stale', 'rejected', ...(recipe ? ['runtime_verified'] : [])].includes(value.status as string)) throw invalid();
   if (value.status === 'stale' || value.status === 'rejected') text(value.reason);
 }
-function validateCorpus(value: unknown): asserts value is KnowledgeCorpus {
+export function validateCorpus(value: unknown): asserts value is KnowledgeCorpus {
   object(value); text(value.version, 128);
   for (const key of ['sources', 'cards', 'recipes']) if (!Array.isArray(value[key]) || value[key].length > 1000) throw invalid();
   const corpus = value as unknown as KnowledgeCorpus;
@@ -109,10 +109,10 @@ function validateCorpus(value: unknown): asserts value is KnowledgeCorpus {
     }
   }
 }
-export function loadCatalog(root: string): KnowledgeCorpus {
+export function loadCatalog(root: string, recipes: Recipe[] = []): KnowledgeCorpus {
   const sources = JSON.parse(readFileSync(join(root, 'sources.json'), 'utf8')) as { version: string; sources: KnowledgeSource[] };
   const cards = ['techno', 'house'].flatMap(family => JSON.parse(readFileSync(join(root, 'genres', `${family}.json`), 'utf8')) as GenreCard[]);
-  const corpus = { version: sources.version, sources: sources.sources, cards, recipes: [] };
+  const corpus = { version: sources.version, sources: sources.sources, cards, recipes };
   validateCorpus(corpus); return corpus;
 }
 export function createRetrieval(store: ReturnType<typeof createStore>) {
