@@ -53,3 +53,12 @@ T02 succeeded/released; 20 Codex testi root'ta geçti, kaynak commit'leri ac0e61
 T10 succeeded/released; katalog/report 770cdb5/c864cf8/07e93a7, root retrieval74/74. Store/migrations erken açık devirle bırakıldı, store artık T05'te; migrations koordinatörde. T11/T12 context/bilgi temeli `task_de726a45bca5` hazır, T05/T09 üretim bağlantısını beklemeden yalnız bağımsız context/research/preference katmanını kuracak. T07/T09/T14 audio devamı `task_c69ecc07a6d6`, T03'e bağımlı pending.
 
 Audio kaynak dilimleri e39c662/6d4016c → 17b2f6c/01a9e30, build/dev wiring 0edabf5; root27 audio unit/typecheck/lint/build geçti. Gerçek audio kaynak sahibi T03 bitene kadar değişmez. Sonraki audio diliminde onApplied pre-roll göstergesi ve aktif playback runtimeError kimliğinin tüketilmiş prepare isteğine bağlanması incelenmeli; bu not kapanış kanıtı değildir.
+
+## Teknik kapı sonrası aktif dalga
+
+T03 succeeded/released, son kaynak78d69f8/caf0486 →4101678/8379d60. Root fresh171/171 test +14/14 Chromium (32s), typecheck/lint/build, dev/start lifecycle geçti. Ses kaynağı coordinator sweep sonrası devredildi. T02/T03/T10 worker branch/worktree kanıtları korundu; agent kaynakları kapalı.
+
+- T07/T14/T09: `task_c69ecc07a6d6 / ctx_c986926197ca`, child `/Users/ronican/orca/workspaces/elmali/elmali-t07-audio-controls`, exact base `6b83d513ad2b838927d470a000a15c945c1d6403`, handle `structworker_f2e9abe9-21e3-4f58-9376-823bfdb1c11d`, effective gpt-6.1-sol/high, port4312. Yalnız audio kaynak/test/skill/recipe; gerçek audio sahibi. UI dışı hiçbir dosyada yazar değil.
+- T11/T12 temeli: `task_de726a45bca5 / ctx_75806c629623`, child `/Users/ronican/orca/workspaces/elmali/elmali-t11-context`, exact base `f3cdcfceb0e50bba8ceb0172e497294291a4089e`, handle `structworker_4da96da7-016c-4ccd-adbe-91890dc0f0cd`, effective gpt-6.1-sol/high, port4314. Brief/compose/knowledge/preference/research/retrieval sahibi; store/app/run/audio yazmaz, gerçek Codex/audio kullanmaz. T05 karar JSON sözleşmesini koordinatör üzerinden bekliyor; diğer bağımsız işi sürdürür.
+
+Diğer aktifler: T05 backend ctx_0c9a95e73468 (gerçek Codex4311), T06 UI temeli ctx_fe65bb2bfeba (4315, gerçek ses/model yok). Tam üretim/context/mode/UI bağlantısı ve T15 kabul paketi bekliyor; teknik kapı tam ürün teslimi değildir.
