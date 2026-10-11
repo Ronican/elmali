@@ -225,7 +225,7 @@ Doğrulama: tekrarlı/çelişen kaynak, bozuk örnek, sürümü eskimiş tarif v
 
 ## Faz 5 — Modlar ve kalite
 
-### [ ] T13 — Fast/Standard orkestrasyonu
+### [x] T13 — Fast/Standard orkestrasyonu
 
 Kanıt: [T13 raporu](../docs/reports/T13-production-orchestration.md), root447/447 ve studio18/18. Fast60s/0child/1repair, Standard180s/≤2child/≤2repair, ortak waiting-input pause ve geç olay/native cleanup. Gerçek Fast33.157s, Standard111.561s/2review ve üçüncü run’da gerçek child interruption. Bunlar süre garantisi değil.
 
@@ -233,13 +233,15 @@ Sözleşme: AGT-05/06/07/08; G04; E09.
 
 - [x] T13.1 — G04 native alt görev/ayrı thread karşılaştırması; durum ve toplu iptal kanıtıyla tek yol seç. Kanıt: [G04](../docs/experiments/G04-codex-threads.md); backend'in sahip olduğu ayrı thread yolu, gerçek started/completed-interrupted kimlikleri. Tam Standard bütçeleri/araştırma raporları henüz T13.2–3'te.
 - [x] T13.2 — Fast 0 child/1 onarım; Standard en çok 2 child/2 onarım ve araştırma bütçeleri; UI mod/görev durumları. Mod seç → üretmeden reload/proje değiştir testinde seçim korunur; aktif run modu sonradan değişmez.
-- [ ] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
+- [x] T13.3 — Deadline, waiting-input, rate limit, geç sonuç ve iptal testleri; aynı isteklerde toplam/bekleme sürelerini ölç.
 
 T15 gerçek kanıtıyla yeniden açıldı: completed/budget ana run, iptal edilen review child'ı store projection'da hatalı completed gösteriyor. Ayrı Orca T13.3-R worker'ı SQLite/fixture RED→GREEN ile kalıcı child lifecycle ve reload/SSE sonucunu düzeltiyor. Aynı alanda ayrı commit: PREPARE_ONLY inceleme aşamasında beklenen audioHealth/listening not_run kod hatası sayılmamalı; public review issues özete eklenerek onarım gerekçesi saklanmalı. Model/efor/bütçe veya gerçek validation kapısı değişmez. Root entegrasyon kanıtı gelmeden kapanmaz.
 
 T13.3-R kapanış: kaynak3cd510a/ae7ce20 → root1b88e2b/ae8ea1b; [rapor](../docs/reports/T13-child-outcome-fix.md). Root91/91 hedef test, ardından harness b03bc94 ile tam524/524 (21.66s), typecheck/lint/build ve Chromium28/28 (44.9s) geçti. Child native cleanup beklerken aktif kalır, doğrulanmış kapanıştan sonra kalıcı interrupted/cancelled olayı UI/reload'a ulaşır; tamamlanmış child korunur. PREPARE_ONLY istek sınırı ve public issue kalıcılığı test edildi; gerçek modelin bu talimata uyumu sonraki T15 denemelerinde ölçülür. Worker completed/released; tarihi event'ler değiştirilmedi.
 
 T13.3-R2 yeniden açıldı: gerçek Minimal Standard edit'inde tarayıcıdan geçmiş aday vardı; native child BUDGET_EXCEEDED, global saat callback'inden önce geldiğinde catch yolu failed dönüp mevcut completed/budget politikasını atladı. `task_9b3864856801 / ctx_77a52ad8ffc7` bu olay sırasını fixture/SQLite RED→GREEN ile düzeltiyor. Önceki yanlış ses aşaması gerekçesi değildir; yeni, ayrı deadline sıralama kusurudur. Eski başarısız run değiştirilmez, süre/model ayarı değişmez; entegrasyon kanıtı beklenir.
+
+T13.3-R2 kapanış: kaynak62f270d/08af5dc/d39348f → rootf408f23/7b71184/021136d; [rapor](../docs/reports/T13-native-deadline-fix.md). Root542/542 (38 dosya,21.69s), typecheck/lint/build geçti. Beş expiry sırası, eksik/invalidated aday, auth/rate/provider hatası, tek proposal, geç/duplicate olay, SQLite yeniden açılışı ve doğrulanmış cleanup sınırları test edildi. Türkçe budget açıklaması yalnız kod hazırlığına atıf yapar. Worker completed/released; gerçek eski Minimal edit failure değiştirilmedi. Yeni gerçek çağrı doğrulaması T15 kapsamında ayrı kalır.
 
 Bağımlılık: T13.1/G04 keşfi T02'den sonra; T13.2–3 üretim entegrasyonu T11/T12'den sonra. Boyut: M. Muhtemel yollar: `server/orchestrator.ts`, `server/modes.ts`, `src/mode-picker.tsx`, `server/orchestrator.test.ts`.
 
