@@ -1,10 +1,9 @@
 export const ENGINE_VERSION = 'core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0';
 export const SAMPLE_MANIFEST_VERSION = 'elmali-cc0-kick-v1';
 export const MAX_EVENTS = 2048;
-export const LOOP_CYCLES = 32;
 export type SoundValue = Record<string, string | number> & { s: string };
 export type AudioEvent = { begin: number; end: number; value: SoundValue };
-export type PreparedPattern = { bpm: number; events: AudioEvent[] };
+export type PreparedPattern = { bpm: number; loopCycles: number; events: AudioEvent[] };
 
 const ranges: Record<string, [number, number]> = {
   gain: [0, 0.6], pan: [0, 1], speed: [0.25, 4], n: [0, 0],
@@ -18,8 +17,10 @@ const sounds = ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick'];
 export function validatePattern(input: unknown): PreparedPattern {
   if (!input || typeof input !== 'object') throw new Error('INVALID_EVENT_BATCH');
   const data = input as Record<string, unknown>;
-  if (Object.keys(data).sort().join() !== 'bpm,events') throw new Error('INVALID_EVENT_BATCH');
+  if (Object.keys(data).sort().join() !== 'bpm,events,loopCycles') throw new Error('INVALID_EVENT_BATCH');
   if (typeof data.bpm !== 'number' || !Number.isFinite(data.bpm) || data.bpm < 40 || data.bpm > 240) throw new Error('UNSUPPORTED_TEMPO');
+  if (typeof data.loopCycles !== 'number' || !Number.isSafeInteger(data.loopCycles) || data.loopCycles < 1 || data.loopCycles > 90 || data.loopCycles * 240 / data.bpm < 30 || data.loopCycles * 240 / data.bpm > 90) throw new Error('UNSUPPORTED_DURATION');
+  const loopCycles = data.loopCycles;
   if (!Array.isArray(data.events) || data.events.length > MAX_EVENTS) throw new Error('EVENT_LIMIT');
   if (JSON.stringify(data).length > 256 * 1024) throw new Error('MESSAGE_LIMIT');
   const events: AudioEvent[] = data.events.map((item: unknown) => {
@@ -27,7 +28,7 @@ export function validatePattern(input: unknown): PreparedPattern {
     const event = item as Record<string, unknown>;
     if (Object.keys(event).sort().join() !== 'begin,end,value') throw new Error('INVALID_EVENT');
     const { begin, end, value } = event;
-    if (typeof begin !== 'number' || typeof end !== 'number' || !Number.isFinite(begin) || !Number.isFinite(end) || begin < 0 || begin >= LOOP_CYCLES || end <= begin || end > LOOP_CYCLES + 4) throw new Error('INVALID_EVENT_TIME');
+    if (typeof begin !== 'number' || typeof end !== 'number' || !Number.isFinite(begin) || !Number.isFinite(end) || begin < 0 || begin >= loopCycles || end <= begin || end > loopCycles + 4) throw new Error('INVALID_EVENT_TIME');
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('INVALID_SOUND');
     const result: SoundValue = { s: '' };
     for (const [key, entry] of Object.entries(value)) {
@@ -44,5 +45,5 @@ export function validatePattern(input: unknown): PreparedPattern {
     if (!result.s) throw new Error('MISSING_SAMPLE');
     return { begin, end, value: result };
   });
-  return { bpm: data.bpm, events: events.sort((a, b) => a.begin - b.begin) };
+  return { bpm: data.bpm, loopCycles, events: events.sort((a, b) => a.begin - b.begin) };
 }

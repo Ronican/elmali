@@ -3,10 +3,10 @@ import {
   getAudioContext, initAudio, registerSynthSounds, registerSound,
   superdough, getSuperdoughAudioController,
 } from '@strudel/webaudio';
-import { validatePattern, LOOP_CYCLES, type PreparedPattern } from './events.ts';
+import { validatePattern, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
 
-type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer };
+type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer; durationSeconds?: number };
 let port: MessagePort;
 let epoch = 0;
 let prepareSerial = 0;
@@ -68,8 +68,12 @@ async function prepare(data: Command) {
     worker.onmessage = ({ data: result }) => {
       if (!ready && result?.ready === true && Object.keys(result).length === 1) {
         ready = true;
-        worker.postMessage({ code: data.code });
-      } else if (ready) finish(result);
+        worker.postMessage({ code: data.code, durationSeconds: data.durationSeconds });
+      } else if (ready) {
+        const errors = ['EVENT_LIMIT', 'UNSUPPORTED_TEMPO', 'UNSUPPORTED_DURATION', 'AMBIGUOUS_TEMPO', 'DYNAMIC_TEMPO_UNSUPPORTED', 'NOT_A_PATTERN', 'EVALUATION_FAILED'];
+        if (result && Object.keys(result).length === 1 && typeof result.error === 'string' && errors.includes(result.error)) finish(null, result.error);
+        else finish(result);
+      }
       else finish(null, 'INVALID_EVAL_MESSAGE');
     };
     worker.onerror = () => finish(null, 'EVALUATION_FAILED');
@@ -89,7 +93,7 @@ async function prepare(data: Command) {
   }
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
   prepared = { identity: data, pattern };
-  reply(data, 'validationResult');
+  reply(data, 'validationResult', { bpm: pattern.bpm, loopCycles: pattern.loopCycles, durationSeconds: pattern.loopCycles * 240 / pattern.bpm });
 }
 
 function schedule(data: Command) {
@@ -152,11 +156,11 @@ async function play(data: Command) {
 function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number) {
   const ctx: AudioContext = getAudioContext();
   const secondsPerCycle = 240 / pattern.bpm;
-  const first = Math.max(0, Math.floor((begin - anchor) / (secondsPerCycle * LOOP_CYCLES)));
-  const last = Math.max(0, Math.floor((end - anchor) / (secondsPerCycle * LOOP_CYCLES)));
+  const first = Math.max(0, Math.floor((begin - anchor) / (secondsPerCycle * pattern.loopCycles)));
+  const last = Math.max(0, Math.floor((end - anchor) / (secondsPerCycle * pattern.loopCycles)));
   for (let loop = first; loop <= last; loop++) {
     for (const event of pattern.events) {
-      const cycle = event.begin + loop * LOOP_CYCLES;
+      const cycle = event.begin + loop * pattern.loopCycles;
       const time = anchor + cycle * secondsPerCycle;
       if (time < begin || time >= end || time < ctx.currentTime + 0.01) continue;
       evidence.push({ cycle, time, bpm: pattern.bpm, sound: event.value.s });

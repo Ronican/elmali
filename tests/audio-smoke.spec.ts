@@ -154,6 +154,55 @@ test('validation is hash/version/epoch-bound, audio-health not_run, and autoplay
   expect(after.runtimeEpoch).toBe(1);
 });
 
+test('explicit 30–90s duration compiles whole bars from executed tempo without truncation', async ({ page }) => {
+  await open(page);
+  const results = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { prepare(value: unknown): Promise<{ bpm: number; loopCycles: number; durationSeconds: number }> } } }).audioTest.controller;
+    const result = [];
+    for (const durationSeconds of [30, 60, 90]) result.push(await controller.prepare({ code: 'setcpm(30); s("elmali_kick*4").gain(0.3)', durationSeconds }));
+    return result;
+  });
+  expect(results.map((value) => value.durationSeconds)).toEqual([30, 60, 90]);
+  expect(results.map((value) => value.loopCycles)).toEqual([15, 30, 45]);
+  expect(results.every((value) => value.bpm === 120)).toBe(true);
+  const more = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { prepare(value: unknown): Promise<{ bpm: number; loopCycles: number; durationSeconds: number }> } } }).audioTest.controller;
+    const constantControl = await controller.prepare({ code: 's("elmali_kick*4").gain(0.3).cps(128/240)', durationSeconds: 90 });
+    const errors: string[] = [];
+    for (const input of [
+      { code: 's("sine")', durationSeconds: 29 },
+      { code: 's("sine")', durationSeconds: 91 },
+      { code: 's("sine").fast(1000)', durationSeconds: 60 },
+      { code: 's("sine").cps("<0.5 0.5333333333333333>")', durationSeconds: 60 },
+      { code: 'setcpm(30); s("sine").cps(128/240)', durationSeconds: 60 },
+    ]) { try { await controller.prepare(input); } catch (cause) { errors.push((cause as Error).message); } }
+    return { constantControl, errors };
+  });
+  expect(more.constantControl.bpm).toBe(128);
+  expect(more.constantControl.loopCycles).toBe(48);
+  expect(more.constantControl.durationSeconds).toBe(90);
+  expect(more.errors).toEqual(['UNSUPPORTED_DURATION', 'UNSUPPORTED_DURATION', 'EVENT_LIMIT', 'DYNAMIC_TEMPO_UNSUPPORTED', 'AMBIGUOUS_TEMPO']);
+  console.log('G02 duration normalization', JSON.stringify({ durations: results.map(({ bpm, loopCycles, durationSeconds }) => ({ bpm, loopCycles, durationSeconds })), constantControl: more.constantControl, errors: more.errors }));
+});
+
+test('prepare captures snapshot before async hashing and overlapping Stop is idempotent', async ({ page }) => {
+  await open(page);
+  const validation = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { prepare(value: unknown): Promise<{ bpm: number; codeHash: string }> } } }).audioTest.controller;
+    const snapshot = { code: 'setcpm(30); s("elmali_kick*4").gain(0.3)' };
+    const pending = controller.prepare(snapshot);
+    snapshot.code = 'setcpm(32); s("elmali_kick*4").gain(0.3)';
+    return pending;
+  });
+  expect(validation.bpm).toBe(120);
+  const stopped = await page.evaluate(async () => {
+    const controller = (window as unknown as { audioTest: { controller: { stop(): Promise<void>; state: string; validation: unknown } } }).audioTest.controller;
+    const results = await Promise.allSettled([controller.stop(), controller.stop()]);
+    return { results: results.map((result) => result.status), state: controller.state, validation: controller.validation };
+  });
+  expect(stopped).toEqual({ results: ['fulfilled', 'fulfilled'], state: 'stopped', validation: null });
+});
+
 test('first Play owns exclusive lock; losing tab needs a new explicit Play', async ({ page, context }) => {
   await open(page);
   const second = await context.newPage();
