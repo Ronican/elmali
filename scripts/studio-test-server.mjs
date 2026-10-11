@@ -35,7 +35,7 @@ provider.answerInput = (_thread, _request, response) => {
 };
 const dataDir = await mkdtemp(join(tmpdir(), 'elmali-studio-e2e-'));
 const port = Number(process.env.ELMALI_TEST_PORT ?? process.env.PORT ?? 4315);
-const app = await createApp({ port, dataDir, provider, uiRoot: resolve('dist/client') });
+const app = await createApp({ port, dataDir, provider, uiRoot: resolve(process.env.ELMALI_TEST_UI_ROOT ?? 'dist/client') });
 const streams = new Set();
 app.addHook('onRequest', async (request, reply) => {
   if (request.url.includes('/events?')) { streams.add(reply.raw); reply.raw.once('close', () => streams.delete(reply.raw)); }

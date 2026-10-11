@@ -1,18 +1,21 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
 test('default E2E host uses explicit fixture and cannot launch official Codex', async () => {
   const blockedPath = await mkdtemp(join(tmpdir(), 'elmali-test-host-path-'));
+  const uiRoot = join(blockedPath, 'ui'); await mkdir(uiRoot);
+  await writeFile(join(uiRoot, 'index.html'), '<!doctype html><title>Explicit test-only UI root</title>');
   await writeFile(join(blockedPath, 'codex'), '#!/bin/sh\necho TEST_ONLY_CODEX_BLOCKED >&2\nexit 98\n', { mode: 0o700 });
-  const env: NodeJS.ProcessEnv = { ...process.env, PATH: blockedPath, ELMALI_TEST_PORT: '4315' }; delete env.ELMALI_STUDIO_FIXTURE;
+  const port = Number(process.env.ELMALI_TEST_PORT ?? 4315);
+  const env: NodeJS.ProcessEnv = { ...process.env, PATH: blockedPath, ELMALI_TEST_PORT: String(port), ELMALI_TEST_UI_ROOT: uiRoot }; delete env.ELMALI_STUDIO_FIXTURE;
   const child = spawn(process.execPath, ['scripts/test-server.mjs'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = ''; child.stdout.on('data', bytes => { output += String(bytes); }); child.stderr.on('data', bytes => { output += String(bytes); });
   try {
-    const origin = 'http://127.0.0.1:4315';
+    const origin = `http://127.0.0.1:${port}`;
     let ready = false;
     for (let attempt = 0; attempt < 100; attempt++) {
       if (child.exitCode !== null) throw new Error(output);
@@ -20,6 +23,7 @@ test('default E2E host uses explicit fixture and cannot launch official Codex', 
       await new Promise(resolve => setTimeout(resolve, 20));
     }
     expect(ready, output).toBe(true);
+    expect(await fetch(origin).then(response => response.text())).toContain('Explicit test-only UI root');
     const session = await fetch(`${origin}/api/session`);
     const cookie = session.headers.get('set-cookie')!.split(';')[0]; const { csrfToken } = await session.json();
     const headers = { Cookie: cookie, Origin: origin, 'X-CSRF-Token': csrfToken, 'Content-Type': 'application/json' };
