@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { rolldown } from 'rolldown';
+import type { BoundaryUpdate } from '../src/audio/controller.ts';
 
 let demo = '';
 test.beforeAll(async () => {
@@ -25,7 +26,7 @@ async function readEvidence(page: Page) {
     evidence: { peak: number; outputPeak: number; audioTime: number; evidence: { time: number; cycle: number; bpm: number; sound: string }[] };
     applied: { targetCycle: number; targetTime: number }[];
     queued: { targetCycle: number; targetTime: number }[];
-    missed: { targetCycle: number; targetTime: number }[];
+    missed: BoundaryUpdate[];
     meters: { peak: number; time: number }[];
   } }).audioTest);
 }
@@ -557,8 +558,8 @@ test('T07 inside final20ms guard reports committed transition and defers latest 
   const observed = await readEvidence(page);
   expect(observed.applied[0].targetTime).toBe(original.targetTime);
   expect(observed.applied[1].targetTime).toBeGreaterThan(original.targetTime);
-  const missed = observed.missed[0] as { targetTime: number; requestedAt: number; priorCommitted: { targetTime: number } };
-  expect(missed.priorCommitted.targetTime).toBe(original.targetTime);
+  const missed = observed.missed[0];
+  expect(missed.priorCommitted?.targetTime).toBe(original.targetTime);
   expect(missed.requestedAt).toBeGreaterThanOrEqual(original.targetTime - 0.02);
   expect(missed.requestedAt).toBeLessThan(original.targetTime);
   console.log('T07 guard deferral', JSON.stringify({ original, missed, applied: observed.applied }));
