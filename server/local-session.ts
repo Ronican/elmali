@@ -1,6 +1,7 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ApiError } from '../shared/types.ts';
+import { StoreError } from './store.ts';
 
 const cookieName = 'elmali-session';
 const lifetime = 12 * 60 * 60 * 1000;
@@ -11,7 +12,9 @@ function sessionCookie(request: FastifyRequest) {
 export function registerLocalSession(app: FastifyInstance, { origin }: { origin: string }) {
   const url = new URL(origin);
   if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || url.origin !== origin) throw new Error('Canonical loopback HTTP origin required');
-  const sessions = new Map<string, { csrfToken: string; expires: number }>();
+  type Session = { owner: string; csrfToken: string; expires: number };
+  const sessions = new Map<string, Session>();
+  const authorized = new WeakMap<FastifyRequest, { key: string; session: Session }>();
   app.addHook('onClose', async () => { sessions.clear(); });
   app.addHook('onRequest', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -34,6 +37,7 @@ export function registerLocalSession(app: FastifyInstance, { origin }: { origin:
         return reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'CSRF doğrulaması gerekli.', retryable: false } } satisfies ApiError);
       }
     }
+    authorized.set(request, { key: key!, session });
   });
   app.get('/api/session', async (request, reply) => {
     const now = Date.now();
@@ -43,9 +47,14 @@ export function registerLocalSession(app: FastifyInstance, { origin }: { origin:
     if (!key) {
       if (sessions.size >= 1024) sessions.delete(sessions.keys().next().value!);
       key = randomBytes(32).toString('base64url');
-      sessions.set(key, { csrfToken: randomBytes(32).toString('base64url'), expires: now + lifetime });
+      sessions.set(key, { owner: randomUUID(), csrfToken: randomBytes(32).toString('base64url'), expires: now + lifetime });
     }
     reply.header('Set-Cookie', `${cookieName}=${key}; Path=/; HttpOnly; SameSite=Strict`);
     return { csrfToken: sessions.get(key)!.csrfToken };
   });
+  return { getSessionOwner(request: FastifyRequest): string {
+    const proof = authorized.get(request);
+    if (!proof || sessions.get(proof.key) !== proof.session || proof.session.expires <= Date.now()) throw new StoreError(401, 'AUTH_REQUIRED', 'Yerel oturum gerekli.');
+    return proof.session.owner;
+  } };
 }
