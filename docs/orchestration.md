@@ -18,6 +18,9 @@ Plan/SPEC/contracts/todo ve entegrasyon koordinatörde. T01 boyunca package/lock
 |---|---|---|---|---|
 | R00 plan review | task_0486b92114b5 / ctx_6625fd8b0b39 | /Users/ronican/orca/workspaces/elmali/elmali-r00-review | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_873fd8d9-daa0-4b83-9ecd-75d36a1f4914 |
 | T01 temel | task_9b5b4582f5f9 / ctx_7702c25d372c | /Users/ronican/orca/workspaces/elmali/elmali-t01-bootstrap | 0e2a8f596a5517d64ce2a6b69754370fab07443d | structworker_8e947607-2ebe-4dd5-9c5d-0f31fa89d19f |
+| T02/G01/G04 | task_d4cc224d125a / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
+| T03/G02/G03 | task_f16e9f06f2d6 / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
+| T04 | task_c137b99f6235 / henüz dispatch yok | R00 ve T01 bağımlılığı | Entegre temel sonrası sabitlenecek | — |
 
 İki başlangıç receipt'i `ready`, `turnStart: observed`; requested/effective model `gpt-6.1-sol`, effort `high`. Setup hook bulunmadı; child oluşturma başarılı. Her iki child HEAD ayrıca Git ile doğrulandı.
 

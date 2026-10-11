@@ -10,7 +10,7 @@ Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; ka
 
 Sözleşme: SPEC komut/yapı bölümü, UI-01.
 
-- [ ] T01.1 — Paket/TypeScript/Vite tabanı ve boş React ekranı; `npm run dev` ile localhost açılışı.
+- [ ] T01.1 — Paket/TypeScript/Vite + Fastify localhost kabuğu, boş React ekranı ve ortak sınır tipleri; `npm run dev` ile localhost açılışı. `server/app.ts`/`server/index.ts` ilk sahibi bootstrap, sonrasında yalnız koordinatör.
 - [ ] T01.2 — Lint/tip/build/test araç yapılandırması; kilitli bağımlılıklar. İlk davranış testinden önce boş test paketine başarı kanıtı uydurma.
 - [ ] T01.3 — Production build + yerel start ve çalışma talimatı; tek komuttan süreçlerin temiz kapanışı için başlangıç düzeni.
 
@@ -24,7 +24,7 @@ Doğrulama: kurulum, typecheck/lint/build ve tarayıcıda açılış. Henüz olm
 
 Sözleşme: AGT-01/02/08; G01; E01.
 
-- [ ] T02.1 — Backend kabuğu ve app-server initialize/status şema eşlemesi; loopback/Host sınırı, stdio süreç yaşam döngüsü.
+- [ ] T02.1 — T01 backend kabuğuna bağlanacak app-server initialize/status şema eşlemesi ve stdio süreç yaşam döngüsü; HTTP composition koordinatörde, loopback/Host/session sınırı T04'ün route/security diliminde.
 - [ ] T02.2 — Start/resume, parçalı streaming ve izin/soru olayları; sahte adapter testleri.
 - [ ] T02.3 — Cancel/timeout ve eski olayları reddetme; parent bağlantısı kapanınca süreçlerin sahipliğini koruma.
 - [ ] T02.4 — G01 gerçek abonelik ve etkin config/araç/hook izolasyonu deneyi; auth/limit hatasında API fallback olmadığının kanıtı.
