@@ -43,6 +43,8 @@ Hedef seçimi: `npm test -- tests/bootstrap.test.ts` ve `npm run test:e2e -- tes
 
 Paralel worktree'lerde `ELMALI_TEST_PORT=4314 npm run test:e2e` ile koordinatörün ayırdığı portu seç. Unit/HTTP suite için `ELMALI_TEST_PORT=4314 npm test -- --no-file-parallelism` kullan: ortak atanmış portu kullanan dosyalar sırayla çalışır. `check:lifecycle` daima4310 kullanır ve diğer4310 kontrolleriyle seri yürütülür. E2E ve lifecycle başlatıcıları ayrı geçici SQLite veri dizinini temizler; kullanıcı verisini fixture yapmaz. Gerçek Codex smoke normal suite içinde kendiliğinden çalışmaz.
 
+İstisna: müzik değerlendirme harness'inin unit/browser fixture'ı ayrıca4318 kullanır. Tam suite sırasında4318'i başka worktree veya canlı değerlendirmeyle paylaşma.
+
 `check:lifecycle`, macOS/Linux üzerinde gerçek npm dev/start süreçlerini başlatır; health/UI yanıtını, SIGINT/SIGTERM sonrası process group'un tamamen kapanmasını ve 4310 portunun tekrar kullanılmasını doğrular. Ayrı geçici veri dizini temizlenir. SQLite kontrolü yalnız bellekte TEMP FTS5 probe'u oluşturur; uygulama schema'sı veya kullanıcı DB'si oluşturmaz. Node'un SQLite API'si bu sürümde experimental; sürücü kararı ve migration/transaction/backup kanıtı T04'e aittir.
 
 ## Veri ve çalışma sınırları
