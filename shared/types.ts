@@ -87,7 +87,7 @@ export interface Proposal {
   status: 'pending' | 'stale' | 'accepted' | 'rejected' | 'closed';
 }
 
-export type CheckStatus = 'not_run' | 'waiting_audio' | 'passed' | 'failed' | 'stale';
+export type CheckStatus = 'not_run' | 'waiting_audio' | 'passed' | 'failed' | 'stale' | 'unavailable';
 export interface ValidationCheck {
   status: CheckStatus;
   message?: string;
@@ -154,6 +154,10 @@ export interface InputRequest {
 }
 
 export interface EventData {
+  'project.created': Project;
+  'project.updated': Project;
+  'draft.updated': Draft;
+  'message.created': Message;
   'run.started': Run;
   'message.delta': { messageId: string; delta: string };
   'task.updated': { taskId: string; name: string; status: RunStatus; result?: string };
