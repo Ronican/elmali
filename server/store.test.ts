@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { createStore } from './store.ts';
 
@@ -128,4 +128,10 @@ it('serializes two actual process writers so exactly one version-zero write wins
   const results = await Promise.all([run('writer_a'), run('writer_b')]);
   expect(results.map(result => result.stdout.trim()).sort()).toEqual(['VERSION_CONFLICT', 'saved']);
   expect(store.getProject(project.id).draft.version).toBe(1);
+});
+
+it('rejects relative backup destinations before creating any directory', async () => {
+  const { store } = fixture();
+  const root = mkdtempSync(join(tmpdir(), 'elmali-relative-')); cleanups.push(() => rmSync(root, { recursive: true, force: true }));
+  await expect(store.backupTo(relative(process.cwd(), join(root, 'backup')))).rejects.toMatchObject({ statusCode: 400, code: 'VALIDATION_FAILED' });
 });

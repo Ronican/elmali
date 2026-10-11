@@ -36,6 +36,7 @@ function contained(root: string, path: string) {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 function freshDirectory(path: string, sourceDir: string) {
+  if (!isAbsolute(path) || path.includes('\0')) throw new StoreError(400, 'VALIDATION_FAILED', 'Mutlak yedek dizini gerekli.');
   const parent = realpathSync(dirname(resolve(path)));
   const target = join(parent, basename(resolve(path)));
   if (contained(sourceDir, target) || contained(target, sourceDir)) throw new StoreError(400, 'VALIDATION_FAILED', 'Ayrı veri dizini gerekli.');
@@ -43,6 +44,7 @@ function freshDirectory(path: string, sourceDir: string) {
   return target;
 }
 export async function restoreBackup({ backupPath, dataDir }: { backupPath: string; dataDir: string }) {
+  if (!isAbsolute(backupPath) || backupPath.includes('\0')) throw new StoreError(400, 'VALIDATION_FAILED', 'Mutlak yedek yolu gerekli.');
   if (lstatSync(backupPath).isSymbolicLink()) throw new StoreError(400, 'VALIDATION_FAILED', 'Yedek symlink olamaz.');
   const sourcePath = realpathSync(backupPath);
   const source = new DatabaseSync(sourcePath, { readOnly: true });
