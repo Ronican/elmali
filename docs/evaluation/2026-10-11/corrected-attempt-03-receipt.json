@@ -1,0 +1,90 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 21779,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:24:54.904Z",
+  "latestRecord": {
+    "caseId": "minimal-techno",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "0edef518-f28c-4cb7-ad57-9fbb0b5a3549",
+    "providerIds": {
+      "threadId": "01a12b59-22d6-7c72-92e3-909a5e25082c",
+      "turnId": "01a12b59-22ff-74f2-a7df-b0da7cdfc3ac"
+    },
+    "commands": {
+      "project": "f3d6e3b5-f01a-46f6-a8a5-b728716afbb8",
+      "generate": "655a6f3c-66a8-4344-908b-81633dd9875b",
+      "accept": "91776e86-d151-4121-8789-485ffbd6a9ea",
+      "cancel": "78b4a1ce-3b92-4137-bb56-a469e777b40d"
+    },
+    "timing": {
+      "totalMs": 61156,
+      "waitingMs": 0,
+      "activeMs": 60001,
+      "providerMetrics": {
+        "wallMs": 60001,
+        "waitingMs": 0,
+        "activeMs": 60001
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "126 BPM, 4/4, yaklaşık 45 saniyelik minimal techno jam üret. elmali_kick, kısa sine bas ve çok kısa square/triangle zarfından seyrek tıklar kullan; küçük aksan kaymalarıyla hareket kur, geniş pad/lead ekleme. Az katmanla negatif alan duyulsun. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 3,
+    "blocked": 2
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

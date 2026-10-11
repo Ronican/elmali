@@ -1,0 +1,23 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --run",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 5805,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [],
+  "outcomeRecordedAt": "2026-10-11T14:21:48.074Z",
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

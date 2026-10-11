@@ -1,0 +1,42 @@
+
+> elmali@0.1.0 test
+> vitest run tests/music-evaluation.test.ts -t remaining-only resume captures
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+(node:45905) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/music-evaluation.test.ts (67 tests | 1 failed | 66 skipped) 170ms
+   × remaining-only resume captures new record and attempt provenance without relabeling old records 169ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/music-evaluation.test.ts > remaining-only resume captures new record and attempt provenance without relabeling old records
+AssertionError: expected undefined to deeply equal { gitHead: 'old-source', model: null }
+
+- Expected:
+{
+  "gitHead": "old-source",
+  "model": null,
+}
+
++ Received:
+undefined
+
+ ❯ tests/music-evaluation.test.ts:111:26
+    109|   const first = await runEvaluation({ ...options, modes: ['fast', 'sta…
+    110|   const old = first.records['detroit-techno:fast:initial'];
+    111|   expect(old.provenance).toEqual({ gitHead: 'old-source', model: null …
+       |                          ^
+    112|   expect(old.attempts[0].provenance).toEqual(old.provenance);
+    113|   delete old.provenance; delete old.attempts[0].provenance;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 66 skipped (67)
+   Start at  17:55:03
+   Duration  450ms (tests 44%, transform 31%, import 24%, worker 1%)
+

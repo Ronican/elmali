@@ -1,0 +1,129 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 66363,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:32:57.864Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:34:17.595Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:35:49.535Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:39:24.732Z",
+  "latestRecord": {
+    "caseId": "detroit-techno",
+    "mode": "standard",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "3a38354a-fdf3-47d9-b470-d138c3364bd5",
+    "providerIds": {
+      "threadId": "01a12b64-3768-73d3-bc5a-9a9cc3521a69",
+      "childThreadIds": [
+        "01a12b66-4cab-7331-9256-9247e467a433"
+      ],
+      "turnId": "01a12b66-f4bd-70b2-9419-a4b2bcb9dae9"
+    },
+    "commands": {
+      "project": "bc2b3b50-9cdd-4e31-97e3-eac476929ae2",
+      "generate": "ba3a6f9d-9a5c-433b-ae27-2084006acf1f",
+      "accept": "3230bc27-d6a4-4228-a667-67f9e52493de",
+      "cancel": "e4ee4602-e10f-4e3f-b1e5-e02eb8bbf454"
+    },
+    "timing": {
+      "totalMs": 181040,
+      "waitingMs": 0,
+      "activeMs": 180001,
+      "providerMetrics": {
+        "wallMs": 180001,
+        "waitingMs": 0,
+        "activeMs": 180001
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "128 BPM, 4/4, yaklaşık 60 saniyelik Detroit techno jam kur. Sıcak triangle bas, birbirine cevap veren kısa sawtooth motifleri ve elmali_kick ile dört vuruş; 16 ölçüde küçük armonik açılma olsun. Kalabalık festival drop yerine mekanik ama umutlu bir hareket istiyorum. Perküsyonu izinli synthlerle tasarla; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 5,
+      "message.delta": 112,
+      "validation.requested": 1,
+      "validation.updated": 1,
+      "message.created": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 11,
+    "blocked": 10
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

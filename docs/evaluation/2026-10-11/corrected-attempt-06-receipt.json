@@ -1,0 +1,102 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 37178,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:28:51.965Z",
+  "latestRecord": {
+    "caseId": "chicago-house",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "e55b0503-dcb6-4ef7-82ea-c821baa96f1b",
+    "providerIds": {
+      "threadId": "01a12b5c-db61-76a1-87fd-547201ba9d7d",
+      "turnId": "01a12b5c-db91-7c02-ac70-99386ac49a5e"
+    },
+    "commands": {
+      "project": "cec5f3b7-66bc-433e-bd01-57e136163397",
+      "generate": "fb38a838-28d1-4f62-96c8-c7ed9f021dec",
+      "accept": "6adb8bbe-a639-4f09-8ba3-73f8de623363",
+      "cancel": "cd299e09-8b35-41d1-b7e8-841d661b7ecb"
+    },
+    "timing": {
+      "totalMs": 61001,
+      "waitingMs": 0,
+      "activeMs": 60000,
+      "providerMetrics": {
+        "wallMs": 60000,
+        "waitingMs": 0,
+        "activeMs": 60000
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "122 BPM, 4/4, yaklaşık 60 saniyelik Chicago house jam üret. elmali_kick dört vuruş, hareketli kısa triangle bas, offbeat kısa synth aksanı ve square/triangle akor stab'ları olsun. Akor-bas konuşması dans ettirsin; techno gibi tek nota mekanik bas istemiyorum. Vokal/piyano sample'ı taklit ettiğini iddia etme; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 6,
+    "blocked": 5
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

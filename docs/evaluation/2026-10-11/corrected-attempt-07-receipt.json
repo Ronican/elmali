@@ -1,0 +1,106 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 41670,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:30:11.559Z",
+  "latestRecord": {
+    "caseId": "deep-house",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "5e8be987-a49d-4bf6-9b3b-79fa0f781a30",
+    "providerIds": {
+      "threadId": "01a12b5e-03d9-7c33-8ebc-1d2843ba534e",
+      "turnId": "01a12b5e-040a-7702-b353-59b1958a6cf6"
+    },
+    "commands": {
+      "project": "f9453748-e613-4318-a021-e02b08f857fc",
+      "generate": "373f825a-3b9c-4134-a94b-c0b1d3929be9",
+      "accept": "dd68cef2-2587-4d74-b1fd-4af16a2a45d0",
+      "cancel": "1131dac4-3cb2-4f52-807a-af4760b33ef9"
+    },
+    "timing": {
+      "totalMs": 61338,
+      "waitingMs": 0,
+      "activeMs": 60000,
+      "providerMetrics": {
+        "wallMs": 60000,
+        "waitingMs": 0,
+        "activeMs": 60000
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "118 BPM, 4/4, yaklaşık 90 saniyelik deep house jam kur. Yumuşak triangle yedili akor renkleri, sine sub-bas, elmali_kick ve seyrek kısa synth üst aksanları kullan. Armoni nefes alsın; agresif lead ve keskin build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle yap.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 7,
+    "blocked": 6
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

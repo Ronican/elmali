@@ -1,0 +1,110 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 50737,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:32:38.087Z",
+  "latestRecord": {
+    "caseId": "acid-house",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "c712acc5-4b8b-488c-a657-d77e52ab0f2a",
+    "providerIds": {
+      "threadId": "01a12b60-4886-7b42-89ac-2797a6fd2e84",
+      "turnId": "01a12b60-48b2-7c52-a446-d5c02b5bc7ce"
+    },
+    "commands": {
+      "project": "651685ab-d87b-4cd6-9c19-26c227d936ad",
+      "generate": "ee702536-c6d7-4c95-bf60-0174ff8abf5c",
+      "accept": "815401c9-0635-4ba5-b12a-403c8cad5b49",
+      "cancel": "aa8bf3db-2346-4138-bcce-1084ff92fc73"
+    },
+    "timing": {
+      "totalMs": 61250,
+      "waitingMs": 0,
+      "activeMs": 60000,
+      "providerMetrics": {
+        "wallMs": 60000,
+        "waitingMs": 0,
+        "activeMs": 60000
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "126 BPM, 4/4, yaklaşık 45 saniyelik acid house jam üret. Kısa sawtooth bas cümlesi, izinli cutoff/resonance hareketi ve elmali_kick ile kıvrılan bir groove kur; kısa square üst aksanlar desteklesin. Gerçek TB-303 donanımı/slide birebirliği iddiası yok. Yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 8,
+    "blocked": 7
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

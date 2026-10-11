@@ -1,0 +1,13 @@
+
+> elmali@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+/Users/ronican/orca/workspaces/elmali/elmali-t15-live/docs/evaluation/2026-10-11/quota-probe.mjs
+  21:3  error  Unexpected aliasing of 'this' to local variable  @typescript-eslint/no-this-alias
+
+/Users/ronican/orca/workspaces/elmali/elmali-t15-live/docs/evaluation/2026-10-11/read-detroit-public-review.mjs
+  16:3  error  Unexpected aliasing of 'this' to local variable  @typescript-eslint/no-this-alias
+
+✖ 2 problems (2 errors, 0 warnings)
+

@@ -1,0 +1,31 @@
+{
+  "kind": "supplemental accepted-snapshot inspection only",
+  "attempt": "red",
+  "at": "2026-10-11T14:48:01.028Z",
+  "grant": "msg_5359b01307d3",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-inspect-p9LGnn",
+  "originalRunId": "6b7b1092-9a88-405b-aa4f-5dcbd763282b",
+  "acceptedHash": "aa71dd4ce90693b7a7ee786032078dec5c007a93907d36b7a9012cca0910dd7c",
+  "turnStarts": 0,
+  "status": "failed",
+  "ownedDriverClosed": true,
+  "publicBrowserError": "expect(received).toBe(expected) // Object.is equality\n\n- Expected  - 0\n+ Received  + 4\n\n  setcpm(120 / 4);\n\n+\n  const drums = s(\"elmali_kick*4\").gain(0.26);\n\n+\n  const bass = note(\"~ c2 ~ ~ ~ c2 ~ bb1\")\n    .s(\"sine\")\n    .attack(0.012).decay(0.16).sustain(0.25).release(0.14)\n    .gain(0.18);\n\n+\n  const stabs = note(\"~ [c3,eb3,g3,bb3] ~ ~\")\n    .s(\"triangle\")\n    .cutoff(900).resonance(0.7)\n    .attack(0.008).decay(0.12).sustain(0).release(0.12)\n    .gain(0.065)\n    .delay(0.32).delaytime(0.375).delayfeedback(0.45)\n    .room(0.18).roomsize(1.4);\n\n+\n  stack(drums, bass, stabs)\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+  "validation": {
+    "checks": {
+      "syntax": {
+        "status": "not_run"
+      },
+      "runtime": {
+        "status": "not_run"
+      },
+      "sample": {
+        "status": "not_run"
+      },
+      "audioHealth": {
+        "status": "not_run"
+      }
+    },
+    "health": null
+  },
+  "note": "Original cohort checkpoint/outcome unchanged. Copied owned SQLite, fresh Chromium context, exact existing public product inspection; generation forbidden and no private browser/controller fields used."
+}

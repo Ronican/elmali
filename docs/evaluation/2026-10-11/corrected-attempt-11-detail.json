@@ -1,0 +1,98 @@
+{
+  "caseId": "detroit-techno",
+  "mode": "standard",
+  "runId": "3a38354a-fdf3-47d9-b470-d138c3364bd5",
+  "observedInitialParentIds": {
+    "threadId": "01a12b64-3768-73d3-bc5a-9a9cc3521a69",
+    "turnId": "01a12b64-3791-7f63-8410-c86f1d8f237b",
+    "basis": "public checkpoint observation during active evaluation"
+  },
+  "finalProviderIds": {
+    "threadId": "01a12b64-3768-73d3-bc5a-9a9cc3521a69",
+    "childThreadIds": [
+      "01a12b66-4cab-7331-9256-9247e467a433"
+    ],
+    "turnId": "01a12b66-f4bd-70b2-9419-a4b2bcb9dae9"
+  },
+  "firstDeltaAt": "2026-10-11T14:38:01.864Z",
+  "firstValidProposalMs": null,
+  "validations": [
+    {
+      "at": "2026-10-11T14:38:07.014Z",
+      "elapsedFromRunStartedMs": 136515,
+      "data": {
+        "id": "12fb0895-f8b4-4c52-abe6-c8259fbbe29d",
+        "assignedRuntimeId": "d4d31e0d-baca-4014-a959-736a2d470d1f",
+        "runtimeEpoch": 0,
+        "codeHash": "37dd6183781bff7dd12931606ee481badca4259ddf7029439adc120bffa19bcf",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-kick-v1",
+        "checks": {
+          "syntax": {
+            "status": "passed"
+          },
+          "runtime": {
+            "status": "passed"
+          },
+          "sample": {
+            "status": "passed"
+          },
+          "audioHealth": {
+            "status": "not_run",
+            "message": "PREPARE_ONLY"
+          }
+        },
+        "createdAt": "2026-10-11T14:38:06.807Z"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "at": "2026-10-11T14:35:50.539Z",
+      "data": {
+        "taskId": "3a38354a-fdf3-47d9-b470-d138c3364bd5",
+        "name": "Üretim",
+        "status": "running"
+      }
+    },
+    {
+      "at": "2026-10-11T14:38:07.015Z",
+      "data": {
+        "taskId": "0cfc0a65-aaf5-42bb-9fe1-ec57f466c460",
+        "name": "Bağımsız inceleme",
+        "status": "queued"
+      }
+    },
+    {
+      "at": "2026-10-11T14:38:07.050Z",
+      "data": {
+        "taskId": "0cfc0a65-aaf5-42bb-9fe1-ec57f466c460",
+        "name": "Bağımsız inceleme",
+        "status": "running",
+        "threadId": "01a12b66-4cab-7331-9256-9247e467a433"
+      }
+    },
+    {
+      "at": "2026-10-11T14:38:07.052Z",
+      "data": {
+        "taskId": "0cfc0a65-aaf5-42bb-9fe1-ec57f466c460",
+        "name": "Bağımsız inceleme",
+        "status": "running",
+        "threadId": "01a12b66-4cab-7331-9256-9247e467a433",
+        "turnId": "01a12b66-4ccb-7da1-90cb-0e4654a1bdb2"
+      }
+    },
+    {
+      "at": "2026-10-11T14:38:50.044Z",
+      "data": {
+        "taskId": "0cfc0a65-aaf5-42bb-9fe1-ec57f466c460",
+        "name": "Bağımsız inceleme",
+        "status": "completed",
+        "threadId": "01a12b66-4cab-7331-9256-9247e467a433",
+        "turnId": "01a12b66-4ccb-7da1-90cb-0e4654a1bdb2",
+        "result": "Tempo, 60 saniyelik yapı, izinli sesler ve istenen katmanlar uyumlu. Armonik açılma ilk 16 ölçüden sonra, 17. ölçüde başlıyor; büyük drop yok."
+      }
+    }
+  ],
+  "note": "Prepare validation is actual public mounted browser evidence for a real Codex candidate, not accepted proposal or measured audio. Child turn ID not publicly persisted. Full partial messages/events remain in final checkpoint/listening package."
+}

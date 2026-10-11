@@ -1,0 +1,42 @@
+
+> elmali@0.1.0 test:e2e
+> playwright test --config docs/evaluation/2026-10-11/browser-regression.config.mjs --grep accepted snapshot preparation --output docs/evaluation/2026-10-11/accepted-browser-red
+
+(node:19550) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:19683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+5:49:49 PM [vite] (client) page reload docs/evaluation/2026-10-11/accepted-browser-red/.playwright-artifacts-0/traces/resources/944ad572b4897aea97c3e9be5e68299b143497bd.html
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+5:49:49 PM [vite] (client) page reload docs/evaluation/2026-10-11/accepted-browser-red/.playwright-artifacts-0/traces/resources/d280ac42469c75e91f991c0ad9c6abb9353ffda0.html
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+  ✘  1 tests/music-evaluation-browser.spec.ts:63:1 › accepted snapshot preparation preserves blank lines, indentation and trailing whitespace without generation or Play (30.0s)
+
+
+  1) tests/music-evaluation-browser.spec.ts:63:1 › accepted snapshot preparation preserves blank lines, indentation and trailing whitespace without generation or Play 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: docs/evaluation/2026-10-11/accepted-browser-red/music-evaluation-browser-a-0ffbb--without-generation-or-Play/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    docs/evaluation/2026-10-11/accepted-browser-red/music-evaluation-browser-a-0ffbb--without-generation-or-Play/trace.zip
+    Usage:
+
+        npx playwright show-trace docs/evaluation/2026-10-11/accepted-browser-red/music-evaluation-browser-a-0ffbb--without-generation-or-Play/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/music-evaluation-browser.spec.ts:63:1 › accepted snapshot preparation preserves blank lines, indentation and trailing whitespace without generation or Play 

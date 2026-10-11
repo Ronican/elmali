@@ -1,0 +1,86 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 14277,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:23:23.537Z",
+  "latestRecord": {
+    "caseId": "dub-techno",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "8283cb5d-9d24-436f-afc9-9b4b8802da0d",
+    "providerIds": {
+      "threadId": "01a12b57-92ee-7a80-b306-c86f9fc98610",
+      "turnId": "01a12b57-9319-72a2-bd4c-449112aa8f19"
+    },
+    "commands": {
+      "project": "31f42f35-cca0-4a4d-b9fd-02e431816cd8",
+      "generate": "c1509352-d7b5-479b-956c-98a3931df8b9",
+      "accept": "ee8c7498-87f0-4f4f-a767-37df29d90fad",
+      "cancel": "ca5236bd-f3e4-4825-9ff9-0f046d405562"
+    },
+    "timing": {
+      "totalMs": 60865,
+      "waitingMs": 0,
+      "activeMs": 60002,
+      "providerMetrics": {
+        "wallMs": 60002,
+        "waitingMs": 0,
+        "activeMs": 60002
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "120 BPM, 4/4, yaklaşık 75 saniyelik dub techno loop yap. Seyrek triangle akor darbeleri, sınırları kontrollü delay/room kuyruğu, yuvarlak sine bas ve elmali_kick dört vuruş kullan. Akor kuyrukları boşluğu doldursun; parlak lead ve büyük build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle çalış.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 2,
+    "blocked": 1
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

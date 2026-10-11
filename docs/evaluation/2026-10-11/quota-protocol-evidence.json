@@ -1,0 +1,137 @@
+{
+  "officialCliVersion": "0.162.1",
+  "command": "codex app-server generate-json-schema --out /tmp/elmali-t15-codex-schema.J5Gk4V",
+  "method": "account/rateLimits/read",
+  "responseSchemaSha256": "cb9655e68130116f634ed9353e45b336492e6069a6628f424d1cd52e54eda0e0",
+  "requestParams": {
+    "description": "Usage-read capabilities of the requesting client, never inferred from its experiment arm.",
+    "properties": {
+      "excludeResetCreditDetails": {
+        "description": "Skip the separate reset-credit detail lookup for background usage polls. The usage response still includes the available count; omitted/false preserves detailed reads.",
+        "type": "boolean"
+      },
+      "supportsLunaReserve": {
+        "description": "The client supports automatic Luna Reserve fallback. For eligible ChatGPT CLI users, allow the backend to record experiment exposure after ordinary usage is blocked.",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  },
+  "rateLimitWindow": {
+    "properties": {
+      "resetsAt": {
+        "format": "int64",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "usedPercent": {
+        "format": "int32",
+        "type": "integer"
+      },
+      "windowDurationMins": {
+        "format": "int64",
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "usedPercent"
+    ],
+    "type": "object"
+  },
+  "rateLimitSnapshot": {
+    "properties": {
+      "credits": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/CreditsSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "individualLimit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/SpendControlLimitSnapshot"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "limitId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "limitName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "normalModelSlug": {
+        "description": "Normal model whose display name and reasoning options describe this quota alias.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "planType": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/PlanType"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "primary": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/RateLimitWindow"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rateLimitReachedType": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/RateLimitReachedType"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "secondary": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/RateLimitWindow"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "spendControlReached": {
+        "description": "Backend-reported spend-control state. `None` is unavailable, not a sparse-update recovery.",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "type": "object"
+  }
+}

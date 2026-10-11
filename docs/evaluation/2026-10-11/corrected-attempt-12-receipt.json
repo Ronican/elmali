@@ -1,0 +1,139 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 81978,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "HARNESS_ERROR",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:32:57.864Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:34:17.595Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:35:49.535Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:40:07.441Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:43:19.138Z",
+  "latestRecord": {
+    "caseId": "dub-techno",
+    "mode": "standard",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "HARNESS_ERROR",
+    "runId": "6b7b1092-9a88-405b-aa4f-5dcbd763282b",
+    "providerIds": {
+      "threadId": "01a12b68-26e0-7a03-9397-5ca02106e9c4",
+      "childThreadIds": [
+        "01a12b69-3b4e-7052-923f-e4b7b1ef6270",
+        "01a12b6a-8784-7892-9344-6d2a8535803e"
+      ],
+      "turnId": "01a12b69-9df3-7920-8801-039930c3fa73"
+    },
+    "commands": {
+      "project": "3bee7348-9feb-41cb-8118-b692289ae0bf",
+      "generate": "ac482da9-988d-4d9a-b3f4-704f38c96985",
+      "accept": "d5462416-5872-4783-880d-d5fe55ee1d68",
+      "cancel": "50d13ee0-f9ac-407a-86c9-67c74efdbeb7"
+    },
+    "timing": {
+      "totalMs": 186001,
+      "waitingMs": 0,
+      "activeMs": 180000,
+      "providerMetrics": {
+        "wallMs": 180000,
+        "waitingMs": 0,
+        "activeMs": 180000
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "120 BPM, 4/4, yaklaşık 75 saniyelik dub techno loop yap. Seyrek triangle akor darbeleri, sınırları kontrollü delay/room kuyruğu, yuvarlak sine bas ve elmali_kick dört vuruş kullan. Akor kuyrukları boşluğu doldursun; parlak lead ve büyük build-up istemiyorum. Yalnız sine/triangle/sawtooth/square ve elmali_kick envanteriyle çalış.",
+    "accepted": {
+      "version": 1,
+      "codeHash": "aa71dd4ce90693b7a7ee786032078dec5c007a93907d36b7a9012cca0910dd7c"
+    },
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 8,
+      "message.delta": 206,
+      "validation.requested": 2,
+      "validation.updated": 2,
+      "message.created": 2,
+      "proposal.ready": 1,
+      "run.finished": 1,
+      "proposal.updated": 1
+    }
+  },
+  "assessment": {
+    "failed": 12,
+    "blocked": 11
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

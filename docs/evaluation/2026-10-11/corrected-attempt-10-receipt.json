@@ -1,0 +1,118 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_ad2c65b0e8a9",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "port": 4318,
+  "pid": 60817,
+  "gitHead": "2037058fbb1fc4814590e60033c0e7f109ddb0d2",
+  "sourceFix": "04aad21375c3a553930629a963a088465d2be2fb",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:22:01.136Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:23:43.210Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:25:05.343Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:26:33.132Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:27:47.273Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:29:02.768Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:31:31.504Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:32:57.864Z"
+    },
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:34:17.595Z"
+    }
+  ],
+  "outcomeRecordedAt": "2026-10-11T14:35:30.558Z",
+  "latestRecord": {
+    "caseId": "afro-house",
+    "mode": "fast",
+    "phase": "initial",
+    "status": "failed",
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "13c8fde4-7d7a-44d8-ad79-0f9560b614b6",
+    "providerIds": {
+      "threadId": "01a12b62-d03e-7a40-8942-dd25d8cbd626",
+      "turnId": "01a12b62-d06a-70f0-a0c1-764aaa8ad654"
+    },
+    "commands": {
+      "project": "29f8c033-ee6b-4682-91b7-8077e9b8399c",
+      "generate": "9ab56f5b-e85f-4b5f-911b-02568749804d",
+      "accept": "df3dfcc3-ab94-411c-a83f-afa420cc339b",
+      "cancel": "ed001902-a358-4792-adc0-339efb5bb5a1"
+    },
+    "timing": {
+      "totalMs": 61024,
+      "waitingMs": 0,
+      "activeMs": 60001,
+      "providerMetrics": {
+        "wallMs": 60001,
+        "waitingMs": 0,
+        "activeMs": 60001
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "requested": "120 BPM, 4/4, yaklaşık 75 saniyelik afro house etkili jam kur. elmali_kick üzerinde farklı kısa triangle/square zarflarıyla birbirine geçen senkoplu perküsyon, sine bas ve seyrek triangle motif olsun. Üst aksanlarda üçlü gruplama duyulsun ama ana ölçü 4/4 kalsın. Tek bir Afrika geleneğini temsil ettiği iddiası veya gerçek davul sample adı yok; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "accepted": null,
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "eventCounts": {
+      "run.started": 1,
+      "task.updated": 1,
+      "run.finished": 1
+    }
+  },
+  "assessment": {
+    "failed": 10,
+    "blocked": 9
+  },
+  "cleanup": {
+    "evaluationPid": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "sessionNote": "Each resume launches a new owned app/browser/provider session; checkpoint initial setup provenance is not assumed to describe subsequent sessions. Historic selected model/effort remain unpersisted."
+}

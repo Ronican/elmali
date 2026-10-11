@@ -1,0 +1,27 @@
+{
+  "correctionFor": "corrected-attempt-11-detail.json",
+  "correction": "Child turn ID IS publicly persisted in task.updated; earlier derived note said unavailable incorrectly. Original diagnostic note retained, no real attempt or event removed.",
+  "childTaskEvents": [
+    {
+      "at": "2026-10-11T14:38:07.050Z",
+      "threadId": "01a12b66-4cab-7331-9256-9247e467a433",
+      "turnId": null,
+      "status": "running",
+      "result": null
+    },
+    {
+      "at": "2026-10-11T14:38:07.052Z",
+      "threadId": "01a12b66-4cab-7331-9256-9247e467a433",
+      "turnId": "01a12b66-4ccb-7da1-90cb-0e4654a1bdb2",
+      "status": "running",
+      "result": null
+    },
+    {
+      "at": "2026-10-11T14:38:50.044Z",
+      "threadId": "01a12b66-4cab-7331-9256-9247e467a433",
+      "turnId": "01a12b66-4ccb-7da1-90cb-0e4654a1bdb2",
+      "status": "completed",
+      "result": "Tempo, 60 saniyelik yapı, izinli sesler ve istenen katmanlar uyumlu. Armonik açılma ilk 16 ölçüden sonra, 17. ölçüde başlıyor; büyük drop yok."
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+(node:32444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"directory":"/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t","port":4318,"phase":"starting","listening":"pending_human_listening"}
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+{
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-i60r3t",
+  "kind": "product",
+  "requestedPhases": 40,
+  "generation": {
+    "completed": 0,
+    "failed": 5,
+    "cancelled": 0,
+    "interrupted": 0,
+    "blocked": 4
+  },
+  "technical": {
+    "syntax": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "sample": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "audioHealth": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "requestConstraints": {
+    "tempo": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "duration": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "preserveLayers": {
+      "not_run": 9,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "stop": "BUDGET_EXCEEDED",
+  "remaining": [
+    "detroit-techno:fast:edit",
+    "dub-techno:fast:edit",
+    "minimal-techno:fast:edit",
+    "melodic-techno:fast:edit",
+    "industrial-techno:fast:edit",
+    "chicago-house:fast:initial",
+    "chicago-house:fast:edit",
+    "deep-house:fast:initial",
+    "deep-house:fast:edit",
+    "acid-house:fast:initial",
+    "acid-house:fast:edit",
+    "tech-house:fast:initial",
+    "tech-house:fast:edit",
+    "afro-house:fast:initial",
+    "afro-house:fast:edit",
+    "detroit-techno:standard:initial",
+    "detroit-techno:standard:edit",
+    "dub-techno:standard:initial",
+    "dub-techno:standard:edit",
+    "minimal-techno:standard:initial",
+    "minimal-techno:standard:edit",
+    "melodic-techno:standard:initial",
+    "melodic-techno:standard:edit",
+    "industrial-techno:standard:initial",
+    "industrial-techno:standard:edit",
+    "chicago-house:standard:initial",
+    "chicago-house:standard:edit",
+    "deep-house:standard:initial",
+    "deep-house:standard:edit",
+    "acid-house:standard:initial",
+    "acid-house:standard:edit",
+    "tech-house:standard:initial",
+    "tech-house:standard:edit",
+    "afro-house:standard:initial",
+    "afro-house:standard:edit"
+  ],
+  "latency": {
+    "targetsGuaranteed": false,
+    "targetsSeconds": {
+      "fast": [
+        30,
+        60
+      ],
+      "standard": [
+        60,
+        180
+      ]
+    },
+    "observations": [
+      {
+        "caseId": "detroit-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 60936,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "dub-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 60865,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "minimal-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61156,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "melodic-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61097,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      {
+        "caseId": "industrial-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61055,
+        "waitingMs": 0,
+        "activeMs": 60002,
+        "providerMetrics": {
+          "wallMs": 60002,
+          "waitingMs": 0,
+          "activeMs": 60002
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      }
+    ]
+  },
+  "genreCoverage": [
+    {
+      "genre": "Detroit techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Dub techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Minimal techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Melodic techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        },
+        {
+          "mode": "fast",
+          "phase": "edit",
+          "status": "blocked"
+        }
+      ]
+    },
+    {
+      "genre": "Industrial techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "genre": "Chicago house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Deep house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Acid house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Tech house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Afro house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    }
+  ],
+  "listening": "pending_human_listening",
+  "qualityClaim": null
+}

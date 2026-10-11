@@ -1,0 +1,30 @@
+{
+  "kind": "official isolated read-only quota diagnostic",
+  "at": "2026-10-11T14:31:08.452Z",
+  "grant": "msg_4ca443835912",
+  "method": "account/rateLimits/read",
+  "params": {
+    "excludeResetCreditDetails": true
+  },
+  "turnStarts": 0,
+  "status": "measured",
+  "limits": [
+    {
+      "key": "codex",
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "rateLimitReachedType": null,
+      "spendControlReached": false,
+      "primary": {
+        "usedPercent": 68,
+        "windowDurationMins": 10080,
+        "resetsAt": 1792318742,
+        "resetsAtUtc": "2026-10-18T10:19:02.000Z"
+      },
+      "secondary": null
+    }
+  ],
+  "ownedAdapterClosed": true,
+  "note": "No inference turns or auth/token/secret/config dump. No model, effort, budget or provider change; reserve fallback capability omitted. Availability/latency beyond measured quota remains unproven."
+}
