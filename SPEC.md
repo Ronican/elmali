@@ -1,6 +1,6 @@
 # Elmali — ilk sürüm ürün sözleşmesi
 
-Durum: ürün sözleşmesi; T01–T14 uygulaması entegrasyonda doğrulandı, T15 gerçek üretim değerlendirmesi açık. Güncel sonuçlar [doğrulama kaydında](docs/validation.md). Tarih: 11 Ekim 2026.
+Durum: ürün sözleşmesi; uygulama ve T15.2 teknik doğrulama entegrasyonda geçti. T15.3/tam kabul Fast performansı, Deep House kapsam kanıtı ve insan dinlemesi nedeniyle açık. Güncel sonuçlar [doğrulama kaydında](docs/validation.md). Tarih: 11 Ekim 2026.
 
 ## Belge düzeni
 

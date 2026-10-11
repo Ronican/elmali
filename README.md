@@ -2,6 +2,8 @@
 
 Türkçe chat ile Strudel kodu üretmek, düzenlemek ve çalmak için tek kullanıcılı yerel müzik stüdyosu. Mevcut ChatGPT girişini resmi yerel Codex üzerinden kullanır; ücretli API'ye fallback yapmaz. Güncel uygulama ve kabul durumu [iş listesinde](tasks/todo.md), gerçek deney kanıtları [doğrulama kaydında](docs/validation.md) tutulur.
 
+Güncel teknik doğrulama: **542 unit/sınır testi,59 Chromium testi**; typecheck/lint/build geçti. Gerçek Codex+ses ile9Standard tür çifti doğrulandı. **Tam v1 kabulü açık:** mevcut modelde10Fast ilk isteği60s bütçeye takıldı; Deep House ve insan dinlemesi tamamlanmadı. [Gerçek sonuçlar ve dinleme paketi](docs/reports/T15-real-evaluation.md) başarısız denemeleri de içerir.
+
 ## Kurulum ve çalıştırma
 
 Node **22.23.1** ve npm kullanılır. Doğrudan bağımlılıklar kesin sürümlerle, geçişli bağımlılıklar `package-lock.json` ile kilitlidir.

@@ -1,8 +1,8 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: TDD plan review bulguları kapandı, teknik kontrol noktası 1 geçti. Güncel ürün kanıtları todo.md, aktif Orca dispatch ve sahiplikler docs/orchestration.md'dedir. Tarih: 11 Ekim 2026.
+Durum: T01–T14 ve T15.1/2/4 entegre ve doğrulanmış; T15.3 ile son ürün kabulü açık. 542 unit/sınır testi ve 59 Chromium testi geçti. Orca25 görev/dispatch tamamlandı,25 worker kaynağı released. Gerçek değerlendirme Fast/Deep boşluğunu ve insan dinlemesi gereğini korur. Tarih: 11 Ekim 2026.
 
-Güncel DAG dilimi: T05 backend, T07/T14 ses, T09 tarifler, T11/T12 context ve T14 backend atama temeli entegre. T13 üretim orkestrasyonu bu modülleri bağlarken T06 tam UI ve T15 değerlendirme aracı bağımsız ilerler. T13'ün mounted API checkpoint'i UI'a kesin SHA ile aktarılır. Son R02 bağımsız review ve T15 gerçek iki mod değerlendirmesi tamamlanmış UI/T13/araç bağımlılıklarını bekler; gerçek ses/model kaynakları ayrıca tek sahibine devredilir. Görev/requirement ID'leri değişmez.
+Son DAG durumu: uygulama ve R00/R01/R02 bağımsız inceleme düzeltmeleri entegre. T15 ana40 faz ve dört sınırlı ek çağrı sonuçlandı; başarısızlıklar korunuyor. Sonraki hazır iş T15.3: mevcut modelde Fast başarısızlığının kapsamı koruyan gecikme çözümü, Deep için eksik kabul kanıtı ve paketlenmiş örneklerin kullanıcı dinlemesi. Model/efor değişimi için kullanıcı yanıtı yok; mevcut ayar korunur, sınırsız yeniden deneme yapılmaz. Görev/requirement ID'leri değişmez.
 
 Kapsam ve modül kaynağı: [SPEC.md](../SPEC.md). API, veri, durum geçişleri ve deney kapıları: [contracts.md](../docs/contracts.md). [Araştırma](../docs/research/2026-10-11-local-ai-music-studio.md) kaynak arşividir. İşlerin durumu yalnız [todo.md](todo.md) üzerinde tutulur. Aynı plan ayrıntılandırılmıştır; eski görev ID'leri korunmuştur.
 

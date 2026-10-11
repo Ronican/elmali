@@ -1,6 +1,22 @@
 # Entegrasyon ve gerçek deney kanıtı
 
-11 Ekim2026. Bu dosya son kabul raporu değil, güncel kanıt dizinidir. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
+11 Ekim2026. Teknik doğrulama tamamlandı; tam v1 kabulü T15.3 nedeniyle açık. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
+
+## Son entegrasyon sonucu
+
+Ürün/test kaynağı021136d üzerinde542/542 (38dosya,21.69s), typecheck/lint/build geçti. Son tam `ELMALI_TEST_PORT=4310 ELMALI_UI_AUDIO=1 npm run test:e2e` → **59/59 Chromium,3.2dk**, [ham log](evaluation/2026-10-11/root-final-e2e.log). Model fixture, ses gerçek; normal suite gerçek Codex çağırmaz. Son kanıt commit'leri bb7a96a/6fce476 → root820672e/214661f; source/test diff değişmedi, yeni artifact'lerle lint geçti.
+
+Gerçek T15 toplam33generation isteği: eski cohort2, corrected cohort27, ayrı supplemental4. Corrected40 planlı faz **13passed/14failed/13blocked** olarak korunur; hepsi yapılmış veya başarılı sayılmaz. Dört ek çağrı geçti. Birleşik teknik kanıt9/10Standard tür çiftini kapsar; Fast10initial60s bütçede, Deep initial180s bütçede başarısız. Başarılı ana Standard fazlar40.545–180.001s aktif, medyan104.159s (yalnız13başarılı faz). Bütçeler/model/efor değişmedi. [Detaylı rapor](reports/T15-real-evaluation.md) gerçek Run/commit/clock/task kimliklerini içerir.
+
+Gerçek Dub chat→diff→Accept all→Uygula51.ölçü→Stop→sessiz reload geçti; kabulv2 hash'i ile çalan snapshot ayrımı gözlendi. Eski Dub initial child'ının iptal acknowledgment'ı olay geçmişinde eksik; fiziksel süreç kapanışı bunu geriye dönük kanıtlamaz. Yeni lifecycle/ordering düzeltmeleri testli; eski kayıt değiştirilmedi. Per-run model/efor metadata'sı, bütün loop insan dinlemesi/estetik kalite ve bazı geç bölüm sesleri ölçülmedi. G01hook pozitif-kontrol duyarlılığı/canlı kota-logout, OS heap containment/Chromium dışı motor ve akustik cihaz gecikmesi aşağıdaki kapı sınırlarıdır.
+
+Orca25task/dispatch completed,25resource released; [runtime kaydı](evaluation/2026-10-11/root-orca-final.json), [task kaydı](evaluation/2026-10-11/root-orca-tasks-final.json). Branch/worktree/transcript korunur; push/yayın yok.140artifact SHA256 root'ta doğrulandı. Üç sentetik SQLite snapshot yerel olarak korundu, Git'e eklenmedi; final snapshot SHA256 `36bb45292aa70e3a0a787ed225ee1c9b9e3e630a6e409cac3fcb348014d6b6d7`.
+
+[Dinleme talimatları](evaluation/2026-10-11/LISTENING.md) mevcut sentetik çalışma DB'sini kullanır. Geçici çalışma dizini ileride silinirse, repository içindeki kalıcı snapshot'tan **yeni boş** bir dizine README backup/restore yöntemiyle kopya aç: `docs/evaluation/2026-10-11/final/elmali.sqlite`. Kanıt snapshot'ını doğrudan çalışma DB'si yapma. İnsan dinlemesi istenen30–90s formu ve korunacak katmanları kapsamalı;4s sağlık penceresi tam dinleme değildir.
+
+## Tarihsel checkpoint'ler
+
+Aşağıdaki sonuçlar kendi commit ve zamanındaki durumu korur; güncel sonuç üsttedir.
 
 Güncel kaynak `021136d`: **542/542 test (38 dosya,21.69s)** ve typecheck/lint/build geçti. [Native deadline sırası](reports/T13-native-deadline-fix.md) global saatten önce gelen provider bütçe hatasının doğrulanmış adayı kaybetmesini düzeltir; beş expiry kaynağı, invalidated aday, auth/rate/provider ayrımı, duplicate/geç olay ve gerçek SQLite yeniden açılışı test edildi. Son28 Chromium sonucu aşağıdaki b03bc94 checkpoint'ine aittir; sonraki kod farkı backend bütçe kararı ve tek Türkçe UI açıklamasıdır. Aynı ürün/test kaynağına sahip worker `fcc936d` ile gerçek T15 değerlendirmesi15:30 UTC'de devam etti; önceki başarısız kayıtlar korunur. Aşağıdaki eski commit'li sonuçlar tarihsel checkpoint'lerdir.
 

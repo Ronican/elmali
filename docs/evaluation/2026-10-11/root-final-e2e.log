@@ -1,0 +1,118 @@
+
+> elmali@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:95195) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:95195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:95193) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 59 tests using 1 worker
+
+(node:95223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/audio-smoke.spec.ts:35:1 › Stop and dispose after synth prepare create no unused AudioContext (574ms)
+G02 sample output {"outputPeak":0.04773438721895218,"peak":0.10390777885913849,"audioTime":0.368,"evidence":[{"cycle":0,"time":0.3066666666666667,"bpm":120,"sound":"elmali_kick"}],"type":"meter","runtimeEpoch":0}
+G02 synth output {"outputPeak":0.03255776688456535,"peak":0.06757479161024094,"audioTime":0.2613333333333333,"evidence":[{"cycle":0,"time":0.20533333333333334,"bpm":120,"sound":"sine"}],"type":"meter","runtimeEpoch":1}
+  ✓   2 [chromium] › tests/audio-smoke.spec.ts:68:1 › known sample and synth produce real nonzero output after gesture; Stop clears audio (6.2s)
+  ✓   3 [chromium] › tests/audio-smoke.spec.ts:96:1 › invalid syntax, missing sample and sample HTTP error fail without replacing playing version (622ms)
+G02 infinite loop Stop latency ms 72
+  ✓   4 [chromium] › tests/audio-smoke.spec.ts:114:1 › infinite evaluation and infinite query leave UI and Stop responsive; timeout recovery works (2.6s)
+G02 attack cases 14 network requests []
+  ✓   5 [chromium] › tests/audio-smoke.spec.ts:135:1 › opaque Worker blocks network, app/storage access, imports and forged controller messages (1.8s)
+  ✓   6 [chromium] › tests/audio-smoke.spec.ts:165:1 › validation is hash/version/epoch-bound, audio-health not_run, and autoplay requires gesture (242ms)
+G02 duration normalization {"durations":[{"bpm":120,"loopCycles":15,"durationSeconds":30},{"bpm":120,"loopCycles":30,"durationSeconds":60},{"bpm":120,"loopCycles":45,"durationSeconds":90}],"constantControl":{"codeHash":"dbc243a7a8098786e6cbb9bed4d38a6e51568ceecc50a67dede1f23d875f0bc3","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":0,"bpm":128,"loopCycles":48,"durationSeconds":90,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"not_run"}}},"errors":["UNSUPPORTED_DURATION","UNSUPPORTED_DURATION","EVENT_LIMIT","DYNAMIC_TEMPO_UNSUPPORTED","AMBIGUOUS_TEMPO"]}
+  ✓   7 [chromium] › tests/audio-smoke.spec.ts:192:1 › explicit 30–90s duration compiles whole bars from executed tempo without truncation (349ms)
+  ✓   8 [chromium] › tests/audio-smoke.spec.ts:223:1 › prepare captures snapshot before async hashing and overlapping Stop is idempotent (130ms)
+  ✓   9 [chromium] › tests/audio-smoke.spec.ts:241:1 › first Play owns exclusive lock; losing tab needs a new explicit Play (625ms)
+G03 clock transition {"transition":{"codeHash":"1c1aceb5d88af7009fa531f40cd48f66dbb93ec6a73e5544200dcc3beb7859bf","targetCycle":2,"targetTime":4.253333333333333},"ackTime":4.314666666666667,"old":[{"cycle":0,"time":0.25333333333333335,"bpm":120,"sound":"elmali_kick"},{"cycle":0.25,"time":0.7533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":0.5,"time":1.2533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":0.75,"time":1.7533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":1,"time":2.2533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":1.25,"time":2.7533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":1.5,"time":3.2533333333333334,"bpm":120,"sound":"elmali_kick"},{"cycle":1.75,"time":3.7533333333333334,"bpm":120,"sound":"elmali_kick"}],"next":[{"cycle":2,"time":4.253333333333333,"bpm":128,"sound":"sine"},{"cycle":2.25,"time":4.722083333333333,"bpm":128,"sound":"sine"},{"cycle":2.5,"time":5.190833333333333,"bpm":128,"sound":"sine"},{"cycle":2.75,"time":5.659583333333333,"bpm":128,"sound":"sine"}]}
+  ✓  10 [chromium] › tests/audio-smoke.spec.ts:258:1 › G03 single audio clock applies 120 to 128 at old bar boundary (6.1s)
+  ✓  11 [chromium] › tests/audio-smoke.spec.ts:295:1 › queued snapshot survives a later preparation without Apply (3.4s)
+G03 missed boundary {"target":{"targetCycle":1,"targetTime":2.2693333333333334},"missed":[{"targetCycle":2,"targetTime":4.269333333333334}],"applied":[{"codeHash":"1c1aceb5d88af7009fa531f40cd48f66dbb93ec6a73e5544200dcc3beb7859bf","targetCycle":2,"targetTime":4.269333333333334}]}
+  ✓  12 [chromium] › tests/audio-smoke.spec.ts:314:1 › G03 missed boundary defers to the following old-tempo bar (4.8s)
+G03 delay tail without new notes {"boundary":4.253333333333333,"meters":[{"peak":0.00936637632548809,"time":4.314666666666667},{"peak":0.036393530666828156,"time":4.416},{"peak":0.01657998189330101,"time":4.512},{"peak":0.004683188162744045,"time":4.613333333333333},{"peak":0.020333942025899887,"time":4.714666666666667},{"peak":0.008255616761744022,"time":4.816}]}
+  ✓  13 [chromium] › tests/audio-smoke.spec.ts:340:1 › G03 native delay tail remains after Apply to silence; Stop closes the output (5.5s)
+  ✓  14 [chromium] › tests/audio-smoke.spec.ts:364:1 › pinned runtime CSP and sample integrity manifest are present (2ms)
+  ✓  15 [chromium] › tests/audio-smoke.spec.ts:372:1 › latest Apply replaces queue; mutable validation and failed prepare cannot change selected audio (3.5s)
+  ✓  16 [chromium] › tests/audio-smoke.spec.ts:397:1 › Stop cancels pending Apply and late prepare; failed mount Stop and dispose remain bounded (3.9s)
+  ✓  17 [chromium] › tests/audio-smoke.spec.ts:422:1 › active synthesis failure is correlated after prepare reply was consumed (345ms)
+  ✓  18 [chromium] › tests/audio-smoke.spec.ts:438:1 › Apply replacement during scheduler pre-roll cancels already-enqueued candidate onsets (2.7s)
+T14 measured output {"type":"health","codeHash":"e6c18fdbe59783dfefef3595cd288bcb7ce912d36854b5e8faaef31235d9031b","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":0,"peak":0,"clippedSamples":0,"sampleCount":194560,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":0,"reason":"silence","check":{"status":"failed","message":"SOURCE_SILENCE"}}
+T14 measured output {"type":"health","codeHash":"2cb2bfd6da37f073e55d6371da717566e402864015182e764a7e9e7e4eb9c4d1","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":1,"peak":0.07216205447912216,"clippedSamples":0,"sampleCount":389120,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":0.03222299436408662,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}
+T14 measured output {"type":"health","codeHash":"911e927a36fa889b6ce09d38d131aaf99c9a4dd8433c29da574f1022c536b88f","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":2,"peak":3.635685920715332,"clippedSamples":387082,"sampleCount":389120,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":1.4828871279817077,"reason":"clipping","check":{"status":"failed","message":"SOURCE_CLIPPING"}}
+  ✓  19 [chromium] › tests/audio-smoke.spec.ts:472:1 › T14 actual source silence, healthy synth and combined clipping have identity-bound measured health (15.5s)
+  ✓  20 [chromium] › tests/audio-smoke.spec.ts:503:1 › T14 preview needs trusted gesture, cancels main and queue, and edits/exit never resume main (3.1s)
+  ✓  21 [chromium] › tests/audio-smoke.spec.ts:538:1 › T14 preview in second tab cannot take ownership; Stop cancels pending preview preparation (911ms)
+T07 clock-qualified replacement {"crossed":false,"original":{"targetCycle":1,"targetTime":2.2693333333333334},"requestedAt":2.2506666666666666,"cancelledNodes":[{"startTime":2.2693333333333334,"stopTime":2.2506666666666666,"audioTime":2.2506666666666666},{"startTime":2.2693333333333334,"stopTime":0,"audioTime":2.256}],"startedNodes":[{"startTime":2.2693333333333334,"type":"sine","audioTime":2.037333333333333},{"startTime":2.2693333333333334,"type":"triangle","audioTime":2.2506666666666666}],"applied":[{"codeHash":"fb62124b1c7f638ef7c21bfd53aaa3c172fe7af3ee71669cd8920195bee1ee3c","targetCycle":1,"targetTime":2.2693333333333334}]}
+  ✓  22 [chromium] › tests/audio-smoke.spec.ts:560:1 › T07 inside final20ms replaces still-future candidate (2.6s)
+T07 clock-qualified replacement {"crossed":true,"original":{"targetCycle":1,"targetTime":2.2533333333333334},"requestedAt":2.256,"cancelledNodes":[],"startedNodes":[{"startTime":2.2533333333333334,"type":"sine","audioTime":2.112},{"startTime":2.7220833333333334,"type":"sine","audioTime":2.608},{"startTime":3.1908333333333334,"type":"sine","audioTime":3.008},{"startTime":3.6595833333333334,"type":"sine","audioTime":3.509333333333333},{"startTime":4.128333333333334,"type":"triangle","audioTime":4.010666666666666},{"startTime":4.545,"type":"triangle","audioTime":4.410666666666667},{"startTime":4.961666666666668,"type":"triangle","audioTime":4.810666666666667}],"applied":[{"codeHash":"f0d10c65cc0655f0b47d868cb71728262db2464455cd794501423deb02abef13","targetCycle":1,"targetTime":2.2533333333333334},{"codeHash":"fb62124b1c7f638ef7c21bfd53aaa3c172fe7af3ee71669cd8920195bee1ee3c","targetCycle":2,"targetTime":4.128333333333334}]}
+  ✓  23 [chromium] › tests/audio-smoke.spec.ts:560:1 › T07 crossed audio boundary defers visibly (5.4s)
+T09 recipe runtime elmali-techno-drum {"codeHash":"3bd792da650c85453dfcc19575d0a9a5623079c10406f7469ad6f5c648d943ce","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":0,"bpm":120,"loopCycles":30,"durationSeconds":60,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"passed","message":"MEASURED_OUTPUT"}},"health":{"type":"health","codeHash":"3bd792da650c85453dfcc19575d0a9a5623079c10406f7469ad6f5c648d943ce","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":0,"peak":0.14610201120376587,"clippedSamples":0,"sampleCount":389120,"windowStart":0.272,"windowEnd":4.325333333333333,"measuredSeconds":4.053333333333332,"rms":0.023696208076308106,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}}
+T09 recipe runtime elmali-house-bass {"codeHash":"93528cc4b7958ed8bc5f7632aef37e9761932343a31cf6bf2663d07e631837a2","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":1,"bpm":120,"loopCycles":30,"durationSeconds":60,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"passed","message":"MEASURED_OUTPUT"}},"health":{"type":"health","codeHash":"93528cc4b7958ed8bc5f7632aef37e9761932343a31cf6bf2663d07e631837a2","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":1,"peak":0.05836718529462814,"clippedSamples":0,"sampleCount":386560,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":0.008884171345405645,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}}
+T09 recipe runtime elmali-house-melody {"codeHash":"2330a44ad8820f8b5090d32c4b5fab11efc8fa162e59693ecdb9577bb278e4d0","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":2,"bpm":120,"loopCycles":30,"durationSeconds":60,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"passed","message":"MEASURED_OUTPUT"}},"health":{"type":"health","codeHash":"2330a44ad8820f8b5090d32c4b5fab11efc8fa162e59693ecdb9577bb278e4d0","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":2,"peak":0.08937010169029236,"clippedSamples":0,"sampleCount":389120,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":0.024769236432584687,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}}
+T09 recipe runtime elmali-techno-echo {"codeHash":"25c2ef17331aba24bf7fa0f2bb0688353a9bf13d2b27fdb8ccc640001b332066","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":3,"bpm":120,"loopCycles":30,"durationSeconds":60,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"passed","message":"MEASURED_OUTPUT"}},"health":{"type":"health","codeHash":"25c2ef17331aba24bf7fa0f2bb0688353a9bf13d2b27fdb8ccc640001b332066","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":3,"peak":0.05680607259273529,"clippedSamples":0,"sampleCount":389120,"windowStart":0.208,"windowEnd":4.261333333333333,"measuredSeconds":4.053333333333332,"rms":0.007509040205428023,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}}
+T09 recipe runtime elmali-techno-arrangement {"codeHash":"9f6702909766f9b511267fe475aa24079ea224d58792abc45f478c3da036f5fd","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":4,"bpm":120,"loopCycles":30,"durationSeconds":60,"checks":{"syntax":{"status":"passed"},"runtime":{"status":"passed"},"sample":{"status":"passed"},"audioHealth":{"status":"passed","message":"MEASURED_OUTPUT"}},"health":{"type":"health","codeHash":"9f6702909766f9b511267fe475aa24079ea224d58792abc45f478c3da036f5fd","engineVersion":"core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0","sampleManifestVersion":"elmali-cc0-kick-v1","runtimeEpoch":4,"peak":0.13488341867923737,"clippedSamples":0,"sampleCount":389120,"windowStart":40.80533333333333,"windowEnd":44.858666666666664,"measuredSeconds":4.053333333333332,"rms":0.02613727890619035,"reason":null,"check":{"status":"passed","message":"MEASURED_OUTPUT"}}}
+  ✓  24 [chromium] › tests/audio-smoke.spec.ts:627:1 › T09 every original recipe executes in pinned isolated runtime with nonzero healthy output (1.1m)
+  ✓  25 [chromium] › tests/audio-smoke.spec.ts:659:1 › T09 wrong 120BPM conversion and remote/default missing sample fail; correct 0.5CPS runs (563ms)
+  ✓  26 [chromium] › tests/audio-smoke.spec.ts:675:1 › T07 timed-out Play closes audible runtime before releasing ownership and cannot apply a late reply (5.5s)
+  ✓  27 [chromium] › tests/audio-smoke.spec.ts:705:1 › T07 Play captures prepared snapshot before async audio resume while newer prepare remains selected (499ms)
+  ✓  28 [chromium] › tests/bootstrap.spec.ts:3:1 › built studio renders locally without browser errors and exposes truthful controls (181ms)
+  ✓  29 [chromium] › tests/bootstrap.spec.ts:24:1 › keyboard resize and narrow tabs keep editor and transport accessible (524ms)
+  ✓  30 [chromium] › tests/editor.spec.ts:3:1 › create project, manually edit CodeMirror, reload and reopen another project (1.3s)
+  ✓  31 [chromium] › tests/editor.spec.ts:21:1 › mode persists on selection without generation and survives reload (361ms)
+(node:95223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+  ✓  32 [chromium] › tests/music-evaluation-browser.spec.ts:12:1 › prepare returns the selected project lease after epoch renewal without generation or Play (1.8s)
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+  ✓  33 [chromium] › tests/music-evaluation-browser.spec.ts:48:1 › missing UI registration fails before generation instead of returning an empty binding (5.2s)
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+  ✓  34 [chromium] › tests/music-evaluation-browser.spec.ts:63:1 › accepted snapshot preparation preserves blank lines, indentation and trailing whitespace without generation or Play (1.3s)
+Assets in public directory cannot be imported from JavaScript.
+If you intend to import that asset, put the file in the src directory, and use /src/audio/manifest.json instead of /public/audio/manifest.json.
+If you intend to use the URL of that asset, use /audio/manifest.json?url.
+  ✓  35 [chromium] › tests/music-evaluation-browser.spec.ts:94:1 › accepted snapshot preparation reads the complete virtualized document (698ms)
+  ✓  36 [chromium] › tests/recovery.spec.ts:3:1 › failed autosave retains local document and blocks project switching until retry succeeds (1.3s)
+  ✓  37 [chromium] › tests/recovery.spec.ts:28:1 › two tabs conflict preserves both documents until explicit local recovery (2.3s)
+  ✓  38 [chromium] › tests/recovery.spec.ts:58:1 › restore creates a new revision and survives reload without starting audio (1.3s)
+  ✓  39 [chromium] › tests/recovery.spec.ts:76:1 › lost draft response retries its receipt before saving newer local text (1.2s)
+  ✓  40 [chromium] › tests/recovery.spec.ts:97:1 › lost restore response remains read-only and retries exactly one revision (1.2s)
+  ✓  41 [chromium] › tests/recovery.spec.ts:121:1 › lost restore response keeps the candidate editor read-only until receipt retry completes (1.8s)
+  ✓  42 [chromium] › tests/studio.spec.ts:13:1 › opening and reloading a project registers fresh silent leases without model or audio (509ms)
+  ✓  43 [chromium] › tests/studio.spec.ts:33:1 › Turkish chat produces an independent candidate; acceptance saves and stays silent (890ms)
+  ✓  44 [chromium] › tests/studio.spec.ts:60:1 › Standard reports actual child review tasks and mounted knowledge coverage (810ms)
+  ✓  45 [chromium] › tests/studio.spec.ts:84:1 › manual edit after partial acceptance makes the remaining hunk stale (1.6s)
+  ✓  46 [chromium] › tests/studio.spec.ts:95:1 › reject A, accept B and reload preserves only the accepted change (925ms)
+  ✓  47 [chromium] › tests/studio.spec.ts:110:1 › accept A, reload and accept B rebases without making B stale (922ms)
+  ✓  48 [chromium] › tests/studio.spec.ts:122:1 › manual edit during generation makes the proposal stale and preserves manual text (1.8s)
+  ✓  49 [chromium] › tests/studio.spec.ts:134:1 › candidate edits persist independently and lost decision response retries one revision (1.7s)
+  ✓  50 [chromium] › tests/studio.spec.ts:158:1 › question cancellation clears obsolete input and preserves an unsent next message (954ms)
+  ✓  51 [chromium] › tests/studio.spec.ts:174:1 › actual SSE disconnection refreshes the snapshot without another generation (1.7s)
+  ✓  52 [chromium] › tests/studio.spec.ts:186:1 › failed autosave prevents generation and keeps the message and draft (459ms)
+  ✓  53 [chromium] › tests/studio.spec.ts:199:3 › actual UI audio @audio › assigned browser validation persists through actual HTTP and SQLite without autoplay (712ms)
+  ✓  54 [chromium] › tests/studio.spec.ts:215:3 › actual UI audio @audio › equal-code duration acceptance survives reload and real Play selects the accepted loop (939ms)
+  ✓  55 [chromium] › tests/studio.spec.ts:225:3 › actual UI audio @audio › invalid candidate acceptance saves code; failed check preserves active sound and blocks Apply (1.1s)
+  ✓  56 [chromium] › tests/studio.spec.ts:239:3 › actual UI audio @audio › failed autosave prevents Play and Apply selection without replacing active audio (706ms)
+  ✓  57 [chromium] › tests/studio.spec.ts:253:3 › actual UI audio @audio › first Play flushes, measures real output; Apply captures immutable queue and Stop clears it (7.2s)
+  ✓  58 [chromium] › tests/studio.spec.ts:283:3 › actual UI audio @audio › candidate Preview stops main, edits invalidate it and exit never resumes main (1.1s)
+  ✓  59 [chromium] › tests/studio.spec.ts:297:3 › actual UI audio @audio › other tab reports audio ownership and project change stops and releases it (927ms)
+
+  59 passed (3.2m)

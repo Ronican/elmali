@@ -2,7 +2,7 @@
 
 [Plan](plan.md), [ürün sözleşmesi](../SPEC.md), [teknik sözleşmeler](../docs/contracts.md), [TDD stratejisi](../docs/testing-strategy.md). Teknik kontrol noktası 1 geçti; bağımsız review kapalı. Güncel tamamlanma kanıtları aşağıda, aktif Orca sahiplikleri [devam kaydında](../docs/orchestration.md). Üst görev ID'leri korundu; aşağıdaki alt dilimler uygulama birimidir. Tamamlanmayan işlerde dosya yolları öneridir. Her alt dilim yaklaşık 1–5 dosya hedefler; gereken yerde bölünür.
 
-Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root021136d:542/542 unit/HTTP/SQLite, typecheck/lint/build; b03bc94 checkpoint'inde harness/recovery/studio Chromium28/28 geçti. Önceki tam audio/UI56/56 sonucu kendi kaynak kapsamıyla docs/validation.md içinde korunur. T01–T14 uygulama dilimleri entegre; R02 Required bulguları kapandı. T15 canlı kabul sürüyor; ilk iki timeout ve sonraki model-default düzeltmesi ayrı kanıtlanmıştır. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
+Tamamlanan her dilimin altına `Kanıt: komut → sonuç; ilgili dosya/rapor; kalan risk` eklenir. Kutular yalnız bu kanıtla işaretlenir. G01–G04 raporları mevcut. Root021136d ürün kaynağı:542/542 unit/HTTP/SQLite, typecheck/lint/build; son birleşmiş tam Chromium59/59 (3.2dk) geçti. Kanıt entegrasyonu214661f sonrası lint geçti; ürün/test kaynağı değişmedi. T01–T14 ve T15.1/2/4 entegre; R02 Required bulguları kapandı. T15.3 açık: 9Standard tür çifti teknik kontrolden geçti, Fast10/10 initial bütçe hatası ve Deep boşluğu korunur; insan dinlemesi bekleniyor. Orca25 görev tamamlandı,25 worker released. Aşağıdaki eski commit’li kanıt paragrafları tarihsel ara checkpoint’lerdir.
 
 ## Faz 1 — Teknik doğrulama
 
@@ -109,7 +109,7 @@ Kabul: manuel edit, değişiklik bazında kabul/ret ve Accept all çalışır; e
 
 Doğrulama: üretim sırasında manuel edit, karışık kabul/ret, hatalı birleşim ve klavye kullanımı. Kullanıcının başlattığı Play ile kabul edilen ilk jam dinlenir.
 
-**[ ] Kontrol noktası 2:** Türkçe chat → Codex önerisi → diff → kabul → Play akışı çalışır; hedef testler, typecheck/lint/build geçer. İlk kullanılabilir demo.
+**[x] Kontrol noktası 2:** Gerçek Dub chat → Codex önerisi → diff → kabul → Uygula/ölçü → Stop/reload akışı geçti (Run8fd697eb,95.731s aktif; receipt supplemental-dub-edit-recovery). Root542 test/statik/build ve son59Chromium geçti. Bu kullanılabilir demo kanıtı Fast performansını veya bütün türlerde kaliteyi kapatmaz.
 
 ## Faz 3 — Güvenilir düzenleme
 
@@ -270,11 +270,15 @@ Doğrulama: sessiz, taşan ve sağlıklı örnekler; önizlemeyi kapatma ve ana 
 Sözleşme: E01–E11, UI-07 ve bütün modül kabul kriterleri.
 
 - [x] T15.1 — UI boş/yükleniyor/hata durumları, resize, focus/klavye ve kaydetme/transport göstergelerini tamamla.
-- [ ] T15.2 — E01–E11 otomasyon ve gerçek entegrasyon kanıtları; typecheck/lint/unit/build/e2e; production start ve yeniden açılış.
+- [x] T15.2 — E01–E11 otomasyon ve gerçek entegrasyon kanıtları; typecheck/lint/unit/build/e2e; production start ve yeniden açılış.
 - [ ] T15.3 — 10–15 ilk müzik/düzenleme çiftini iki modda değerlendir; kullanıcı dinleme paketini hazırla, ölçülmemiş alanları ve tür kapsamını raporla.
 - [x] T15.4 — Yerel kurulum/çalıştırma/yedek/kurtarma talimatı; modül gereksinimlerinin test/kanıt eşlemesini kapat.
 
-T15.4 kanıtı: README kurulum/dev/production start, canonical origin, veri dizini, tutarlı backup ve ayrı boş dizine restore komutlarını içerir. docs/validation.md41 gereksinimin tamamını kanıt yollarına bağlar; başlangıç9ebdee1 ile ID karşılaştırmasında kayıp/ekleme yok. Birleşmiş b03bc94 sonrası `check:lifecycle`: dev/SIGINT ve production/SIGTERM, health/UI, kalan süreç yok ve4310 yeniden kullanılabilir; `check:sqlite`: Node22.23.1/SQLite3.51.3/FTS5 geçti. Bu dokümantasyon kapanışı T15.2–3 gerçek kabulünü kapatmaz.
+T15.2 kanıtı: Root542/542 (38 dosya,21.69s), typecheck/lint/build; `ELMALI_TEST_PORT=4310 ELMALI_UI_AUDIO=1 npm run test:e2e` → **59/59 Chromium,3.2dk**, fixture model ve gerçek ses. [Son log](../docs/evaluation/2026-10-11/root-final-e2e.log), [T15 gerçek raporu](../docs/reports/T15-real-evaluation.md), G01–G04 ve lifecycle/SQLite kanıtı birlikte E01–E11 eşlemesini destekler. Gerçek Dub UI iki hunk kabulünü v2 kaydetti; Uygula51.ölçüye kuyruklandı, v2 çaldı, Stop/reload sessiz kaldı. Bu teknik kapanış T15.3 kapsam/performans/müzikal kalite kabulünü kapatmaz.
+
+T15.3 kalan: corrected40 faz13 passed/14 failed/13 blocked,27 gerçek istek; ayrıca dört yeni supplemental çağrı geçti. Eski2 çağrı dahil toplam33 gerçek generation isteği. Ayrı kaydedilmiş kanıtlar birlikte9/10Standard tür çifti verir; Fast10 initial başarısız, bağlı editler blocked; Deep initial başarısız. [Dinleme paketi](../docs/evaluation/2026-10-11/LISTENING.md) hazır; bütün loop dinlemesi/beğeni ve preserveLayers değerlendirmesi yapılmadı. Eski failure kayıtları yeniden başarı etiketlenmedi; ürün modeli/efor/bütçe değiştirilmedi.
+
+T15.4 kanıtı: README kurulum/dev/production start, canonical origin, veri dizini, tutarlı backup ve ayrı boş dizine restore komutlarını içerir. docs/validation.md41 gereksinimin tamamını kanıt yollarına bağlar; başlangıç9ebdee1 ile ID karşılaştırmasında kayıp/ekleme yok. Birleşmiş b03bc94 sonrası `check:lifecycle`: dev/SIGINT ve production/SIGTERM, health/UI, kalan süreç yok ve4310 yeniden kullanılabilir; `check:sqlite`: Node22.23.1/SQLite3.51.3/FTS5 geçti. Bu dokümantasyon kapanışı T15.3 gerçek kapsam/kalite kabulünü kapatmaz.
 
 Bağımlılık: T06–T14. Boyut: M. Muhtemel yollar: `tests/studio.spec.ts`, `tests/fixtures/music-requests.json`, `docs/validation.md`.
 
