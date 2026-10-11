@@ -1,0 +1,16 @@
+file:///Users/ronican/orca/workspaces/elmali/elmali-t15-live/server/codex-transport.ts:86
+          const error = 'error' in value ? new CodexError(failureCode(record(value.error).data)) : undefined;
+                                           ^
+
+CodexError: PROVIDER_UNAVAILABLE
+    at CodexTransport.receive (file:///Users/ronican/orca/workspaces/elmali/elmali-t15-live/server/codex-transport.ts:86:44)
+    at Socket.<anonymous> (file:///Users/ronican/orca/workspaces/elmali/elmali-t15-live/server/codex-process.ts:41:50)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23) {
+  code: 'PROVIDER_UNAVAILABLE'
+}
+
+Node.js v22.23.1

@@ -1,0 +1,18 @@
+{
+  "runId": "11f63e9f-5e15-46eb-937e-0c0469c76dde",
+  "promptBytes": null,
+  "promptCharacters": null,
+  "promptTokenEstimate": null,
+  "tokenEstimateBasis": "rough characters/4 heuristic; no tokenizer/usage evidence",
+  "compositionBytes": 50673,
+  "userRequestBytes": 382,
+  "publicAssistantOutputBytes": 0,
+  "model": "unknown: not persisted publicly",
+  "effort": "unknown: not persisted publicly",
+  "repairs": 0,
+  "diagnosis": "Observed production deadline miss with proper terminal state/foreground cleanup. No public evidence identifies provider-side latency cause or a code defect; private tokens/throughput unknown.",
+  "reconstructedPromptBytes": 25194,
+  "reconstructedPromptCharacters": 24949,
+  "reconstructedPromptTokenEstimate": 6238,
+  "reconstructionBasis": "Deterministic Fast production input expression in server/runs.ts, saved public inputSnapshot/composition/decisions; context omitted exactly as product does. This is reconstructed, not an observed raw provider payload."
+}

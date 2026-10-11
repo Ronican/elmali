@@ -1,0 +1,52 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_9ab402ffa3f8",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3",
+  "port": 4318,
+  "pid": 40943,
+  "gitHead": "038717a64bd5baf4516d4bcaf2f367ac983bc6ac",
+  "plannedPhases": 40,
+  "initialFailedRecordRetained": "11f63e9f-5e15-46eb-937e-0c0469c76dde",
+  "blockedEdit": {
+    "caseId": "detroit-techno",
+    "mode": "fast",
+    "phase": "edit",
+    "status": "blocked",
+    "reason": "INITIAL_NOT_ACCEPTED",
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      }
+    }
+  },
+  "stopHistory": [
+    {
+      "reason": "BUDGET_EXCEEDED",
+      "resumedAt": "2026-10-11T14:01:33.912Z"
+    }
+  ],
+  "sessionNote": "Resume launches new owned app/browser/provider session; provenance sessionSetupMs/coldWarm in original checkpoint belongs to attempt01. No selected-model/effort/seed equality is assumed.",
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "outcomeRecordedAt": "2026-10-11T14:03:58.083Z",
+  "cleanup": {
+    "pid40943": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "allForegroundHeld": false,
+    "driverTeardownUncertainty": null
+  }
+}

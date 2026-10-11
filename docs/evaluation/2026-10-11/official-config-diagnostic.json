@@ -1,0 +1,117 @@
+{
+  "kind": "official isolated adapter configuration-only diagnostic",
+  "at": "2026-10-11T14:07:14.818Z",
+  "configurationReads": [
+    {
+      "model": "gpt-6-astra",
+      "modelReasoningEffort": "xhigh"
+    },
+    {
+      "model": "gpt-6-astra",
+      "modelReasoningEffort": "xhigh"
+    }
+  ],
+  "catalog": [
+    {
+      "model": "gpt-6.1-sol",
+      "isDefault": true,
+      "defaultReasoningEffort": "low",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "model": "gpt-6-astra",
+      "isDefault": false,
+      "defaultReasoningEffort": "medium",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "model": "gpt-6-sol",
+      "isDefault": false,
+      "defaultReasoningEffort": "medium",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "isDefault": false,
+      "defaultReasoningEffort": "medium",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    {
+      "model": "gpt-5.6-sol",
+      "isDefault": false,
+      "defaultReasoningEffort": "low",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "model": "gpt-5.6-terra",
+      "isDefault": false,
+      "defaultReasoningEffort": "medium",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "isDefault": false,
+      "defaultReasoningEffort": "medium",
+      "supportedReasoningEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    }
+  ],
+  "effectiveThreads": [
+    {
+      "threadId": "01a12b4a-0b8f-75c0-85d4-db70a32698f6",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": "xhigh",
+      "modelProvider": "openai"
+    }
+  ],
+  "turnStarts": 0,
+  "ownedAdapterClosed": true,
+  "configuredAndSelectedModelDiffer": true,
+  "note": "No inference turns, auth file/token/secret output, budget or model/effort override. Current fresh-thread defaults are measured; historic failed-run settings were not persisted publicly."
+}

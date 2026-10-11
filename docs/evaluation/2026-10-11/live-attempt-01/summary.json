@@ -1,0 +1,214 @@
+{
+  "kind": "product",
+  "requestedPhases": 40,
+  "generation": {
+    "completed": 0,
+    "failed": 1,
+    "cancelled": 0,
+    "interrupted": 0,
+    "blocked": 0
+  },
+  "technical": {
+    "syntax": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "runtime": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "sample": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "audioHealth": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "requestConstraints": {
+    "tempo": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "duration": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    },
+    "preserveLayers": {
+      "not_run": 1,
+      "waiting_audio": 0,
+      "passed": 0,
+      "failed": 0,
+      "stale": 0,
+      "unavailable": 0
+    }
+  },
+  "stop": "BUDGET_EXCEEDED",
+  "remaining": [
+    "detroit-techno:fast:edit",
+    "dub-techno:fast:initial",
+    "dub-techno:fast:edit",
+    "minimal-techno:fast:initial",
+    "minimal-techno:fast:edit",
+    "melodic-techno:fast:initial",
+    "melodic-techno:fast:edit",
+    "industrial-techno:fast:initial",
+    "industrial-techno:fast:edit",
+    "chicago-house:fast:initial",
+    "chicago-house:fast:edit",
+    "deep-house:fast:initial",
+    "deep-house:fast:edit",
+    "acid-house:fast:initial",
+    "acid-house:fast:edit",
+    "tech-house:fast:initial",
+    "tech-house:fast:edit",
+    "afro-house:fast:initial",
+    "afro-house:fast:edit",
+    "detroit-techno:standard:initial",
+    "detroit-techno:standard:edit",
+    "dub-techno:standard:initial",
+    "dub-techno:standard:edit",
+    "minimal-techno:standard:initial",
+    "minimal-techno:standard:edit",
+    "melodic-techno:standard:initial",
+    "melodic-techno:standard:edit",
+    "industrial-techno:standard:initial",
+    "industrial-techno:standard:edit",
+    "chicago-house:standard:initial",
+    "chicago-house:standard:edit",
+    "deep-house:standard:initial",
+    "deep-house:standard:edit",
+    "acid-house:standard:initial",
+    "acid-house:standard:edit",
+    "tech-house:standard:initial",
+    "tech-house:standard:edit",
+    "afro-house:standard:initial",
+    "afro-house:standard:edit"
+  ],
+  "latency": {
+    "targetsGuaranteed": false,
+    "targetsSeconds": {
+      "fast": [
+        30,
+        60
+      ],
+      "standard": [
+        60,
+        180
+      ]
+    },
+    "observations": [
+      {
+        "caseId": "detroit-techno",
+        "mode": "fast",
+        "phase": "initial",
+        "status": "failed",
+        "totalMs": 61464,
+        "waitingMs": 0,
+        "activeMs": 60000,
+        "providerMetrics": {
+          "wallMs": 60000,
+          "waitingMs": 0,
+          "activeMs": 60000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      }
+    ]
+  },
+  "genreCoverage": [
+    {
+      "genre": "Detroit techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": [
+        {
+          "mode": "fast",
+          "phase": "initial",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "genre": "Dub techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Minimal techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Melodic techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Industrial techno",
+      "family": "techno",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Chicago house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Deep house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Acid house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Tech house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    },
+    {
+      "genre": "Afro house",
+      "family": "house",
+      "musicalJudgment": "pending",
+      "requests": []
+    }
+  ],
+  "listening": "pending_human_listening",
+  "qualityClaim": null
+}

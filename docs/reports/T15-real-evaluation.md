@@ -1,6 +1,6 @@
 # T15.2–T15.3 real acceptance evaluation — 11 October 2026
 
-Status: preflight repair verified and R02 narrow review passed; live evaluation paused for the final source-evidence prerequisite and coordinator resume grant. Real generation **0/40**, real playback **not_run**, human listening **pending**. Fixture-policy tests below are not real product/audio evidence.
+Status: real acceptance held for root review of configured-model repair `04aad21` after **2 failed actual generation calls / 0 completed / 1 blocked edit / 37 unattempted phases** in the preserved original cohort. Real playback/health **not_run**, human listening **pending**. Fresh corrected full cohort requires coordinator final grant. Fixture-policy tests below are not real product/audio evidence.
 
 ## Dispatch and authority
 
@@ -74,4 +74,81 @@ Additional artifacts: `restore-residual-red.log`, `restore-residual-green.log`, 
 
 ## Remaining acceptance
 
-No live evaluation directory, model/thread ID, valid proposal, accepted initial/edit music, real transport/health measurement or listening package exists yet. Real technical acceptance, public provenance, cancel/late-event/foreground checks and bounded integrated UI checks remain pending. No fixture claim is substituted for real evidence. No WAV/MIDI export/upload/cloud operation was performed.
+No valid proposal, accepted initial/edit music or real transport/health measurement exists. Actual failure packages and thread/turn provenance are available below; selected model/effort are not publicly persisted. Remaining generation/technical acceptance and human listening are incomplete. No fixture claim is substituted for real evidence. No WAV/MIDI export/upload/cloud operation was performed.
+
+## Live final-source authorization and attempts
+
+Coordinator final clearance/resume `msg_01991b108586`: R02-R PASS `msg_4e3dd2356428`, independent 128/128 targeted, original SQLite reproducer fixed. Coordinator root `995eab8` reports fresh full **508/508**, typecheck/lint/build and recovery Chromium **6/6**. This worker independently ran `git diff --exit-code 995eab8 HEAD -- src server shared scripts tests public knowledge skills/strudel package.json package-lock.json`: empty, exit 0. Final local live baseline `038717a64bd5baf4516d4bcaf2f367ac983bc6ac`; official Codex CLI 0.162.1, Node v22.23.1, actual Chromium 156.0.8078.4.
+
+Owned live directory: `/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3`; isolated SQLite `data/elmali.sqlite`, same-origin 4318, fresh Chromium context. Both positive resource opt-ins set; product/provider/model/effort/budget defaults untouched. Only one evaluation ran at a time.
+
+| Actual command | Grant | Result |
+|---|---|---|
+| `ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --run` | `msg_01991b108586` | Exit 1; first Detroit Fast initial stopped on BUDGET_EXCEEDED; one real call, no later call |
+| `ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3` | `msg_9ab402ffa3f8` | Exit 1; retained first failure/receipt, blocked its dependent edit, ran only Dub Fast initial; stopped on same budget result |
+
+No failed or completed generation was duplicated. Before the authorized resume, the entire first checkpoint/summary/listening package and a consistent SQLite snapshot were archived. Each invocation starts a new owned app/browser/provider session; original checkpoint provenance's setup time (649 ms) belongs to attempt01. Later resumed calls are not assumed warm or settings/seed-identical.
+
+### Metrics and failure table
+
+| Phase | Requested BPM / loop | Server wall / wait / active | Runner total | Outcome |
+|---|---|---|---|---|
+| Detroit techno Fast initial | 128 / 60 s | 60.000 / 0 / 60.000 s | 61.464 s | Failed BUDGET_EXCEEDED; no valid proposal |
+| Detroit techno Fast edit | 128 / 60 s | not_run | not_run | Blocked INITIAL_NOT_ACCEPTED; zero generation calls |
+| Dub techno Fast initial | 120 / 75 s | 60.001 / 0 / 60.001 s | 61.042 s | Failed BUDGET_EXCEEDED; no valid proposal |
+
+The 1 ms overshoot is the recorded deadline observation, not an increased budget. Standard 180 s policy remains untouched and untested in this real run. First-valid-proposal time, accepted candidate/code/hash, requested-versus-actual BPM/loop comparison, syntax/runtime/sample/audio-health, actual Play, pre-safety peak/RMS/clipping and preserved-layer comparison all remain **not_run/absent**. No audio success or musical judgment is claimed.
+
+- Detroit Run `11f63e9f-5e15-46eb-937e-0c0469c76dde`, thread `01a12b41-1be8-7173-ba97-bf961af95387`, turn `01a12b41-1c18-74a0-963a-3ebf62f5e5a3`; generation receipt `7ab62961-e6d7-41a4-a551-12d4d3322d09`, attempt at `2026-10-11T13:57:29.697Z`. Public run.started/finished at 13:57:29.699Z / 13:58:29.700Z.
+- Dub Run `6e590efd-100a-41c3-9109-2a5c85410076`, thread `01a12b44-d9a6-7961-83fa-5f7cfd8de780`, turn `01a12b44-d9d2-7d22-b253-abdc044f2f7c`; its distinct stable command receipt is archived in checkpoint. Public run.started/finished at 14:01:34.882Z / 14:02:34.884Z.
+- Each failed run has only run.started, task.running, run.finished events; zero public message.delta/input/validation/proposal events, empty assistant explanation, zero repair/child jobs. This does **not** prove the provider emitted zero private tokens. No private transcript, hidden reasoning, auth/config secret or raw private provider output was read.
+- Actual selected model/effort/seed remain **unknown**: not in public Run metadata. Available-model catalog is not proof of the selected configuration. Fast input reconstructed from saved public preparation plus the identical production expression is **25,194 UTF-8 bytes**, 24,949 characters, about **6,238 tokens** using rough characters/4; no tokenizer/actual usage evidence. Composition serialization is 50,673 bytes because its stored context repeats data; actual product input omits context. See `prompt-diagnosis.json` for explicit reconstruction basis.
+- Retrieved source IDs and exact request/preparation are preserved in public Run snapshots; no generated candidate source attribution exists. Initial accepted draft/code was never created, so no edit/listening music package can be offered.
+
+Observed result is a production deadline miss with correct stop/cleanup. Public evidence does not establish its provider-side cause or a runtime/code defect; it does not justify budget/model/effort changes. Coordinator `msg_ba6c37c4cfa7` requested this diagnosis, and `msg_9ab402ffa3f8` authorized remaining-only continuation with the failed Detroit record retained. After Dub's repeated result, escalation `msg_2512d5b2e53d` and an Orca ask request another explicit continuation/settlement decision.
+
+### Owned cleanup and evidence boundary
+
+After each exit: owned evaluation PID 24514 / 40943 is positively exited (`ESRCH`), evaluation.lock absent, 4318 listener absent, driver finalization reports no teardown uncertainty. Final read-only SQLite shows both failed runs with **foregroundHeld=false**. Earlier checkpoint polls captured true while asynchronous native cancellation was completing; that stale observation is retained and not treated as a leak. App close awaited the production service/provider teardown; no child threads existed in Fast. Native parent cancel was requested by production deadline cleanup, but no independent provider cancel receipt or late-event experiment is exposed by this run; cross-child cancellation/late-event claims rely on separately labeled integrated/G04 evidence, not these two cases. Artifacts/data are preserved, not deleted.
+
+Live artifact index:
+
+- `live-attempt-01.log`, `live-attempt-02.log`: actual CLI outputs, both exit 1.
+- `live-attempt-01-receipt.json`, `live-attempt-02-receipt.json`: exact commands, grants, baseline, PID, stable directory and observed outcomes/cleanup; outcomeRecordedAt is record time, not provider finish time.
+- `live-attempt-01/`, `live-attempt-02/`: separate immutable checkpoint/summary/listening-package/owned-session copies and consistent SQLite snapshots produced through read-only `VACUUM INTO`, plus metrics/failure JSON.
+- `live-attempt-01/prompt-diagnosis.json`: public-data reconstruction/measurement limits.
+
+Packages retain every attempted and blocked phase and public output/preparation. Listening status remains pending and contains no fabricated accepted code/audio. Thirty-seven later phases have not started; additional resumes are not authorized by elapsed time.
+
+### Configuration-only diagnostic after repeated deadline misses
+
+Coordinator answered the continuation ask: keep the planned evaluation active, first inspect only safe configured model/effort and public catalog/effective-thread metadata through the existing official isolated adapter; no inference, secret output, setting change or production edit. Same-directory remaining-only continuation was preauthorized for repeated BUDGET_EXCEEDED only when cleanup is confirmed and no new configuration/implementation defect is identified. New failure classes require stop/escalation.
+
+Executed a bounded `node --input-type=module` diagnostic importing existing `createCodexProvider` and `CodexTransport`, using the owned evaluation workspace. Instrumented only this diagnostic process to extract allowlisted config/read, model/list and thread/start response fields; a turn/start guard throws before any inference and an assertion checks zero turns. No auth file/config file was read, raw config/account response was not logged, and no model/effort/provider/budget override was added. Existing product isolation/masking and provider close were used. Exit 0, **zero inference turns**, owned adapter closed.
+
+| Official observed surface | Model | Effort |
+|---|---|---|
+| Two effective config/read responses | `gpt-6-astra` | `model_reasoning_effort=xhigh` |
+| Public model/list default | `gpt-6.1-sol` | catalog default `low` |
+| Actual existing-adapter empty thread/start response | `gpt-6.1-sol` | effective `xhigh` |
+
+Measured empty diagnostic thread `01a12b4a-0b8f-75c0-85d4-db70a32698f6`; no turn was started. Evidence `official-config-diagnostic.json` contains only safe fields. `server/codex.ts` default `threadConfig` chooses catalog `isDefault` rather than the configured model and thread/start sends that selected model; current configured and effective selected models therefore differ. This is a configuration/selection finding, **not proof** of the model/effort historically used by either failed run, and not causal proof of their latency. Earlier historical metadata gaps remain explicit.
+
+Escalation `msg_11de5087a03d` sent to coordinator with exact observations. More live calls stopped under the new-defect condition; no model settings were changed.
+
+### Configured-model repair and zero-turn validation
+
+Coordinator `msg_8c3a27b54a0a` extended sole ownership to `server/codex.ts`, `tests/codex-integration.test.ts` and existing Codex fixtures. It authorized minimal safe-config model selection, actual-catalog validation, absent-config default, explicit rejection of unavailable configured choice, unchanged inherited effort and explicit caller validation. Inference remained held; after root review a fresh corrected 40-phase cohort may be granted separately, with old two failures retained as repair history rather than silently retried.
+
+Source commit **`04aad21375c3a553930629a963a088465d2be2fb`**, three owned files. Production keeps the already read effective model, selects it when caller model is absent, validates catalog membership and rejects malformed configured values. No CLI model/effort override, dependency, provider/isolation/auth/endpoint change, or budget increase.
+
+| Actual command | Result |
+|---|---|
+| `npm test -- tests/codex-integration.test.ts` before production edit | Genuine RED: 2 failed / 7 passed, 1.02 s; configured start/resume/turn selected wrong default, unavailable configured choice silently fell back |
+| Same command after edit | GREEN 9/9, 772 ms |
+| `npm test -- tests/codex-provider.test.ts tests/codex-process.test.ts tests/codex-transport.test.ts tests/codex-integration.test.ts` after malformed-config cases | GREEN 35/35, four files, 1.14 s |
+| `npm run typecheck`; `npm run lint`; `node --check tests/fixtures/codex/fake-codex.mjs`; `git diff --check` | Exit 0 |
+| `npm run build` after model fix | Exit 0; existing 705.65 kB chunk warning; no inference/audio |
+| `node docs/evaluation/2026-10-11/configuration-probe.mjs` | Exit 1 on extra resume of brand-new zero-turn thread; successful start acknowledged configured model; no inference, owned adapter closed |
+
+The official corrected thread/start acknowledged `gpt-6-astra`, inherited `xhigh`, provider `openai`, thread `01a12b54-049d-7543-b56f-2c73b607c08b`, matching effective config. An additional resume of that empty thread returned sanitized `PROVIDER_UNAVAILABLE`; this diagnostic attempt and error remain in `official-config-diagnostic-after-fix.json` and `configuration-probe.log`. It is **not** real resume success evidence and no hidden provider error was read. Configured resume parameters are covered by fixture integration tests; real persisted-turn resume remains to evaluate within authorized product checks. No inference turns or historical metadata inference occurred. Source readiness sent immediately as `msg_14d0b52fb78d`; safe official observation and diagnostic limitation sent as `msg_b28d851e0b67`.

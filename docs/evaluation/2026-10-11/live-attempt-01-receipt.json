@@ -1,0 +1,30 @@
+{
+  "taskId": "task_5f86e4be84c4",
+  "dispatchId": "ctx_fd5282b86dce",
+  "grant": "msg_01991b108586",
+  "command": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --run",
+  "directory": "/private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3",
+  "port": 4318,
+  "pid": 24514,
+  "gitHead": "038717a64bd5baf4516d4bcaf2f367ac983bc6ac",
+  "rootSourceBaseline": "995eab8",
+  "firstGenerationAttempt": {
+    "operation": "generation",
+    "commandId": "7ab62961-e6d7-41a4-a551-12d4d3322d09",
+    "at": "2026-10-11T13:57:29.697Z"
+  },
+  "plannedPhases": 40,
+  "resumeCommand": "ELMALI_CODEX_EVAL=1 ELMALI_AUDIO_EVAL=1 node scripts/music-evaluate.mjs --resume /private/var/folders/wm/plt005ss4391cyjn7jmp1xh40000gn/T/elmali-t15-product-M6ULz3",
+  "resumeExecuted": false,
+  "exitCode": 1,
+  "stop": "BUDGET_EXCEEDED",
+  "cleanup": {
+    "pid24514": "exited ESRCH",
+    "evaluationLock": "absent",
+    "listener4318": "absent",
+    "sqliteRunStatus": "failed",
+    "foregroundHeld": false,
+    "driverTeardownUncertainty": null
+  },
+  "outcomeRecordedAt": "2026-10-11T14:00:06.366Z"
+}

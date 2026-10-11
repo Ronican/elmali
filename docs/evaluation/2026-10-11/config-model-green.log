@@ -1,0 +1,13 @@
+
+> elmali@0.1.0 test
+> vitest run tests/codex-integration.test.ts
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  17:16:19
+   Duration  772ms (tests 95%, transform 4%, import 1%)
+

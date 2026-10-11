@@ -1,0 +1,67 @@
+
+> elmali@0.1.0 test
+> vitest run tests/codex-integration.test.ts
+
+
+ RUN  v5.0.3 /Users/ronican/orca/workspaces/elmali/elmali-t15-live
+
+ ❯ tests/codex-integration.test.ts (9 tests | 2 failed) 931ms
+   × start, resume and implicit turns honor configured model instead of catalog default without overriding effort 126ms
+   × unavailable configured model rejects default start and resume instead of silently falling back 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/codex-integration.test.ts > start, resume and implicit turns honor configured model instead of catalog default without overriding effort
+AssertionError: expected [ 'fixture-model', …(3) ] to deeply equal [ 'configured-model', …(3) ]
+
+- Expected
++ Received
+
+  [
+-   "configured-model",
+-   "configured-model",
+-   "configured-model",
+-   "configured-model",
++   "fixture-model",
++   "fixture-model",
++   "fixture-model",
++   "fixture-model",
+  ]
+
+ ❯ tests/codex-integration.test.ts:83:51
+     81|   const requests=(await readFile(join(workspaceDir,'rpc-requests'),'ut…
+     82|   const work=requests.filter(request=>['thread/start','thread/resume',…
+     83|   expect(work.map(request=>request.params.model)).toEqual(Array(4).fil…
+       |                                                   ^
+     84|   for(const request of work){expect(request.params).not.toHaveProperty…
+     85| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/codex-integration.test.ts > unavailable configured model rejects default start and resume instead of silently falling back
+AssertionError: promise resolved "'thread-1'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"thread-1"
+
+ ❯ tests/codex-integration.test.ts:96:39
+     94| it('unavailable configured model rejects default start and resume inst…
+     95|   const {provider,workspaceDir}=await fixture(undefined,'unavailable-c…
+     96|   await expect(provider.startThread()).rejects.toThrow('Configured mod…
+       |                                       ^
+     97|   await expect(provider.resumeThread('persisted-owned-thread')).reject…
+     98|   const methods=await readFile(join(workspaceDir,'rpc-methods'),'utf8'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  17:12:15
+   Duration  1.02s (tests 96%, transform 3%, import 1%)
+

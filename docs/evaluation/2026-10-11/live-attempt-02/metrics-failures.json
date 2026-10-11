@@ -1,0 +1,187 @@
+{
+  "plannedPhases": 40,
+  "attempted": 2,
+  "completed": 0,
+  "failed": 2,
+  "blockedEdits": 1,
+  "notStarted": 37,
+  "remaining": 38,
+  "stop": "BUDGET_EXCEEDED",
+  "records": [
+    {
+      "key": "detroit-techno:fast:initial",
+      "status": "failed",
+      "reason": "BUDGET_EXCEEDED",
+      "runId": "11f63e9f-5e15-46eb-937e-0c0469c76dde",
+      "providerIds": {
+        "threadId": "01a12b41-1be8-7173-ba97-bf961af95387",
+        "turnId": "01a12b41-1c18-74a0-963a-3ebf62f5e5a3"
+      },
+      "timing": {
+        "totalMs": 61464,
+        "waitingMs": 0,
+        "activeMs": 60000,
+        "providerMetrics": {
+          "wallMs": 60000,
+          "waitingMs": 0,
+          "activeMs": 60000
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      "firstValidProposalAt": null,
+      "repairs": 0,
+      "children": 0,
+      "acceptedInitial": null,
+      "acceptedEdit": null,
+      "actualPlay": "not_run",
+      "checks": {
+        "checks": {
+          "syntax": {
+            "status": "not_run"
+          },
+          "runtime": {
+            "status": "not_run"
+          },
+          "sample": {
+            "status": "not_run"
+          },
+          "audioHealth": {
+            "status": "not_run"
+          }
+        },
+        "health": null
+      },
+      "requestedBpm": 128,
+      "requestedDurationSeconds": 60,
+      "actualBpm": null,
+      "actualDurationSeconds": null,
+      "retrievalSourceIds": [
+        "beatport-techno",
+        "futureproof-hard",
+        "beatport-peak",
+        "roland-303",
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini",
+        "strudel-effects"
+      ],
+      "publicOutputBytes": 0,
+      "attempts": [
+        {
+          "operation": "generation",
+          "commandId": "7ab62961-e6d7-41a4-a551-12d4d3322d09",
+          "at": "2026-10-11T13:57:29.697Z"
+        }
+      ]
+    },
+    {
+      "key": "detroit-techno:fast:edit",
+      "status": "blocked",
+      "reason": "INITIAL_NOT_ACCEPTED",
+      "firstValidProposalAt": null,
+      "repairs": 0,
+      "children": 0,
+      "acceptedInitial": null,
+      "acceptedEdit": null,
+      "actualPlay": "not_run",
+      "checks": {
+        "checks": {
+          "syntax": {
+            "status": "not_run"
+          },
+          "runtime": {
+            "status": "not_run"
+          },
+          "sample": {
+            "status": "not_run"
+          },
+          "audioHealth": {
+            "status": "not_run"
+          }
+        }
+      },
+      "requestedBpm": 128,
+      "requestedDurationSeconds": 60,
+      "actualBpm": null,
+      "actualDurationSeconds": null,
+      "retrievalSourceIds": [],
+      "publicOutputBytes": 0,
+      "attempts": []
+    },
+    {
+      "key": "dub-techno:fast:initial",
+      "status": "failed",
+      "reason": "BUDGET_EXCEEDED",
+      "runId": "6e590efd-100a-41c3-9109-2a5c85410076",
+      "providerIds": {
+        "threadId": "01a12b44-d9a6-7961-83fa-5f7cfd8de780",
+        "turnId": "01a12b44-d9d2-7d22-b253-abdc044f2f7c"
+      },
+      "timing": {
+        "totalMs": 61042,
+        "waitingMs": 0,
+        "activeMs": 60001,
+        "providerMetrics": {
+          "wallMs": 60001,
+          "waitingMs": 0,
+          "activeMs": 60001
+        },
+        "providerMetricsStatus": "measured",
+        "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+      },
+      "firstValidProposalAt": null,
+      "repairs": 0,
+      "children": 0,
+      "acceptedInitial": null,
+      "acceptedEdit": null,
+      "actualPlay": "not_run",
+      "checks": {
+        "checks": {
+          "syntax": {
+            "status": "not_run"
+          },
+          "runtime": {
+            "status": "not_run"
+          },
+          "sample": {
+            "status": "not_run"
+          },
+          "audioHealth": {
+            "status": "not_run"
+          }
+        },
+        "health": null
+      },
+      "requestedBpm": 120,
+      "requestedDurationSeconds": 75,
+      "actualBpm": null,
+      "actualDurationSeconds": null,
+      "retrievalSourceIds": [
+        "ableton-dub",
+        "ableton-dub-bass",
+        "beatport-techno",
+        "beatport-house",
+        "roland-french",
+        "defected-soulfuric",
+        "strudel-cycles",
+        "strudel-synths",
+        "strudel-mini",
+        "strudel-effects"
+      ],
+      "publicOutputBytes": 0,
+      "attempts": [
+        {
+          "operation": "generation",
+          "commandId": "59cb2e31-72e2-403e-baa4-6b0576d41b49",
+          "at": "2026-10-11T14:01:34.878Z"
+        }
+      ]
+    }
+  ],
+  "model": null,
+  "effort": null,
+  "seed": null,
+  "listening": "pending_human_listening",
+  "qualityClaim": null
+}

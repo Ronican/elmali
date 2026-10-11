@@ -1,0 +1,92 @@
+{
+  "plannedPhases": 40,
+  "attempted": 1,
+  "completed": 0,
+  "failed": 1,
+  "remaining": 39,
+  "pair": {
+    "id": "detroit-techno",
+    "mode": "fast",
+    "phase": "initial",
+    "request": "128 BPM, 4/4, yaklaşık 60 saniyelik Detroit techno jam kur. Sıcak triangle bas, birbirine cevap veren kısa sawtooth motifleri ve elmali_kick ile dört vuruş; 16 ölçüde küçük armonik açılma olsun. Kalabalık festival drop yerine mekanik ama umutlu bir hareket istiyorum. Perküsyonu izinli synthlerle tasarla; yalnız sine/triangle/sawtooth/square ve elmali_kick kullan.",
+    "requestedBpm": 128,
+    "requestedDurationSeconds": 60,
+    "actualBpm": null,
+    "actualDurationSeconds": null,
+    "reason": "BUDGET_EXCEEDED",
+    "runId": "11f63e9f-5e15-46eb-937e-0c0469c76dde",
+    "providerIds": {
+      "threadId": "01a12b41-1be8-7173-ba97-bf961af95387",
+      "turnId": "01a12b41-1c18-74a0-963a-3ebf62f5e5a3"
+    },
+    "model": null,
+    "effort": null,
+    "seed": null,
+    "timing": {
+      "totalMs": 61464,
+      "waitingMs": 0,
+      "activeMs": 60000,
+      "providerMetrics": {
+        "wallMs": 60000,
+        "waitingMs": 0,
+        "activeMs": 60000
+      },
+      "providerMetricsStatus": "measured",
+      "basis": "runner total includes HTTP/browser readiness; server Run.metrics separates waiting/active"
+    },
+    "firstValidProposalAt": null,
+    "repairs": 0,
+    "children": 0,
+    "acceptedInitial": null,
+    "acceptedEdit": null,
+    "actualPlay": "not_run",
+    "actualStop": "driver teardown stop action only; no playback occurred",
+    "validation": {
+      "checks": {
+        "syntax": {
+          "status": "not_run"
+        },
+        "runtime": {
+          "status": "not_run"
+        },
+        "sample": {
+          "status": "not_run"
+        },
+        "audioHealth": {
+          "status": "not_run"
+        }
+      },
+      "health": null
+    },
+    "retrievalSourceIds": [
+      "beatport-techno",
+      "futureproof-hard",
+      "beatport-peak",
+      "roland-303",
+      "strudel-cycles",
+      "strudel-synths",
+      "strudel-mini",
+      "strudel-effects"
+    ],
+    "generatedSourceIds": [],
+    "events": [
+      {
+        "seq": 5,
+        "type": "run.started",
+        "at": "2026-10-11T13:57:29.699Z"
+      },
+      {
+        "seq": 7,
+        "type": "task.updated",
+        "at": "2026-10-11T13:57:29.744Z"
+      },
+      {
+        "seq": 8,
+        "type": "run.finished",
+        "at": "2026-10-11T13:58:29.700Z"
+      }
+    ]
+  },
+  "listening": "pending_human_listening",
+  "qualityClaim": null
+}
