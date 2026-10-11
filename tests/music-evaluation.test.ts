@@ -103,6 +103,33 @@ test('rate blocker stops the remaining suite and retains partial output without 
   expect(resumed.stopHistory).toMatchObject([{ reason: 'RATE_LIMITED' }]);
 });
 
+test('remaining-only resume captures new record and attempt provenance without relabeling old records', async () => {
+  const { options, driver, provider, directory } = await setup('failed');
+  driver.provenance = { gitHead: 'old-source', model: null };
+  const first = await runEvaluation({ ...options, modes: ['fast', 'standard'] });
+  const old = first.records['detroit-techno:fast:initial'];
+  expect(old.provenance).toEqual({ gitHead: 'old-source', model: null });
+  expect(old.attempts[0].provenance).toEqual(old.provenance);
+  delete old.provenance; delete old.attempts[0].provenance;
+  await writeFile(join(directory, 'checkpoint.json'), JSON.stringify(first));
+  driver.provenance.gitHead = 'new-source';
+  const resumed = await runEvaluation({ ...options, modes: ['fast', 'standard'], resumeAfterStop: true });
+  expect(provider.starts).toBe(2);
+  expect(resumed.provenance.gitHead).toBe('old-source');
+  expect(resumed.records['detroit-techno:fast:initial'].provenance).toBeUndefined();
+  expect(resumed.records['detroit-techno:fast:initial'].attempts[0].provenance).toBeUndefined();
+  expect(resumed.records['detroit-techno:fast:edit'].provenance.gitHead).toBe('new-source');
+  const next = resumed.records['detroit-techno:standard:initial'];
+  expect(next.provenance.gitHead).toBe('new-source');
+  expect(next.attempts[0].provenance.gitHead).toBe('new-source');
+  const listening = JSON.parse(await readFile(join(directory, 'listening-package.json'), 'utf8'));
+  expect(listening.requests.find((record: { key: string }) => record.key === 'detroit-techno:fast:initial').provenance).toBeNull();
+  expect(listening.requests.find((record: { key: string }) => record.key === 'detroit-techno:standard:initial').provenance.gitHead).toBe('new-source');
+  driver.provenance.gitHead = 'later-source';
+  expect(next.provenance.gitHead).toBe('new-source');
+  expect(next.attempts[0].provenance.gitHead).toBe('new-source');
+});
+
 test('summary separates completion, not_run checks, latency observations and pending listening', async () => {
   const { options } = await setup();
   const state = await runEvaluation(options);

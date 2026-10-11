@@ -120,7 +120,7 @@ async function writePackage(directory, state, fixture) {
   await save(join(directory, 'listening-package.json'), { fixtureVersion: fixture.version, inventory: state.inventory,
     provenance: state.provenance,
     listening: 'pending_human_listening', musicalJudgment: 'pending', kind: state.kind,
-    requests: Object.entries(state.records).map(([key, record]) => ({ key, request: record.request, genre: record.genre, status: record.status,
+    requests: Object.entries(state.records).map(([key, record]) => ({ key, request: record.request, genre: record.genre, status: record.status, provenance: record.provenance ?? null,
       code: record.proposal?.candidateCode ?? null, codeHash: record.codeHash ?? null, sourceIds: record.sourceIds ?? [],
       engineVersion: record.engineVersion ?? null, sampleManifestVersion: record.sampleManifestVersion ?? null,
       input: record.input, accepted: record.accepted, outputs: record.outputs, artifacts: record.artifacts, validation: record.validation,
@@ -172,12 +172,12 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
       if (terminal.has(state.records[key]?.status) || state.records[key]?.status === 'blocked') continue;
       const initial = state.records[keyFor(item, mode, 'initial')];
       if (phase === 'edit' && initial?.status !== 'completed') {
-        state.records[key] = { caseId: item.id, mode, phase, status: 'blocked', reason: 'INITIAL_NOT_ACCEPTED', validation: { checks: notRun() } };
+        state.records[key] = { caseId: item.id, mode, phase, status: 'blocked', reason: 'INITIAL_NOT_ACCEPTED', provenance: structuredClone(driver.provenance ?? null), validation: { checks: notRun() } };
         await save(path, state); continue;
       }
       const record = state.records[key] ??= { caseId: item.id, genre: item.genre, mode, phase, request: item[phase],
         status: 'prepared', commands: { project: randomUUID(), generate: randomUUID(), accept: randomUUID(), cancel: randomUUID() },
-        attempts: [], outputs: [], validation: { checks: notRun(), health: null } };
+        provenance: structuredClone(driver.provenance ?? null), attempts: [], outputs: [], validation: { checks: notRun(), health: null } };
       await save(path, state);
       const requestSignal = AbortSignal.any([bounded, AbortSignal.timeout(requestMs)]);
       try {
@@ -196,7 +196,7 @@ export async function runEvaluation({ fixture, directory, driver, modes = ['fast
         if (!record.runId) {
           const binding = await driver.prepare({ record, item, signal: requestSignal });
           record.runtimeBinding = binding;
-          record.attempts.push({ operation: 'generation', commandId: record.commands.generate, at: new Date().toISOString() });
+          record.attempts.push({ operation: 'generation', commandId: record.commands.generate, at: new Date().toISOString(), provenance: structuredClone(driver.provenance ?? null) });
           await save(path, state);
           const response = await driver.call(`/api/projects/${record.projectId}/runs`, { commandId: record.commands.generate, message: record.request, mode,
             expectedDraftVersion: record.input.version, ...(binding.runtimeId ? { runtimeId: binding.runtimeId } : {}) }, requestSignal);
@@ -377,8 +377,19 @@ async function createBrowserDriver({ directory, fixture, provider, kind }) {
         await expect(picker).toBeEnabled();
       } catch { throw new Error('UI_RUNTIME_BRIDGE_UNAVAILABLE'); }
       await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toHaveText('Kaydedildi');
-      if (record.accepted) await expect.poll(async () => (await page.getByRole('textbox', { name: 'Çalışma kodu', exact: true }).innerText()).replace(/\r\n/g, '\n'))
-        .toBe(record.accepted.code.replace(/\r\n/g, '\n'));
+      if (record.accepted) {
+        // Native copy preserves the complete virtualized document.
+        const editor = page.getByRole('textbox', { name: 'Çalışma kodu', exact: true });
+        await editor.click(); await page.keyboard.press('ControlOrMeta+a');
+        await editor.evaluate(element => element.addEventListener('copy', event => {
+          if (event.isTrusted && event.clipboardData) console.debug('elmali-evaluation-copy', event.clipboardData.getData('text/plain'));
+        }, { once: true }));
+        const copied = page.waitForEvent('console', { predicate: message => message.type() === 'debug' && message.text().startsWith('elmali-evaluation-copy '), timeout: 5000 });
+        await page.keyboard.press('ControlOrMeta+c');
+        const code = await (await copied).args()[1].jsonValue();
+        await page.keyboard.press('ArrowLeft');
+        expect(code.replace(/\r\n/g, '\n')).toBe(record.accepted.code.replace(/\r\n/g, '\n'));
+      }
       if (Date.parse(runtime.expiresAt) <= Date.now()) throw new Error('UI_RUNTIME_BRIDGE_UNAVAILABLE');
       return runtime;
     };
