@@ -159,6 +159,7 @@ export function createAudioController(options: {
         bridge.pending.delete(`${requestId}:runtime`);
         waiting.delete(requestId);
         reject(new Error('AUDIO_TIMEOUT'));
+        if (type !== 'prepare' && type !== 'stop') void stop().then(() => state('error', 'AUDIO_TIMEOUT'));
       }, type === 'stop' ? 500 : 4000);
       waiting.set(requestId, { resolve, reject, timeout });
       port.postMessage({ ...identity, requestId, type, ...extra });
@@ -204,10 +205,12 @@ export function createAudioController(options: {
     const identity = requireValidation();
     if (releaseLock || bridge.state === 'playing' || bridge.state === 'queued' || bridge.state === 'previewing') throw new Error('ALREADY_PLAYING');
     if (!navigator.locks) throw new Error('AUDIO_UNAVAILABLE');
+    let heldLock: (() => void) | null = null;
     await new Promise<void>((resolve, reject) => {
       void navigator.locks.request('elmali-audio', { mode: 'exclusive', ifAvailable: true }, async (lock) => {
         if (!lock) { reject(new Error('AUDIO_OWNED_BY_ANOTHER_TAB')); return; }
-        await new Promise<void>((release) => { releaseLock = release; resolve(); });
+        if (ticket !== playSerial || disposed || disposing) { reject(new Error('CANCELLED')); return; }
+        await new Promise<void>((release) => { heldLock = release; releaseLock = release; resolve(); });
       }).catch(reject);
     });
     try {
@@ -217,7 +220,10 @@ export function createAudioController(options: {
       bridge.active = copyIdentity(identity);
       health = null;
       if (validation?.codeHash === identity.codeHash) validation.checks.audioHealth = { status: 'waiting_audio' };
-    } catch (cause) { unlock(); throw cause; }
+    } catch (cause) {
+      if (releaseLock === heldLock) await stop();
+      throw cause;
+    }
   }
 
   return {

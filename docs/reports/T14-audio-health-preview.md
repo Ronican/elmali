@@ -37,3 +37,5 @@ Changed src/audio/analysis.ts,health-worklet.ts,bridge.ts,controller.ts,frame.ts
 ## Limits and next owner
 
 AudioWorklet path was executed in real Chromium, not assumed from Strudel/offline API. Runtime CSP permits blob script solely for trusted bundled AudioWorklet; eval Worker retains opaque origin/no network and no control port. Browser/device compatibility beyond Chromium, OS heap quota, long background/device latency and human listening remain unmeasured. UI acceptance and backend ValidationResult persistence belong to subsequent integration; UI binds candidate edits and passes nativeEvent. Recipe corpus/importer follows T09/backend owner.
+
+Final handoff checkpoint: unchanged health/recipe signal paths passed whole audio24/24; subsequent bounded10/10 real transport/preview sweep covers final timeout cleanup and immutable Play startup. Full unit on assigned4312 passes175/175, type/lint/build passed. All controller callers/checks remain canonical shared objects. No actual provider or UIoutsideaudio acceptance performed.

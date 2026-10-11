@@ -38,7 +38,7 @@ test('known sample and synth produce real nonzero output after gesture; Stop cle
   await expect(page.locator('#result')).toHaveText('ok');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.locator('#status')).toHaveText('playing');
-  await expect.poll(async () => (await readEvidence(page)).evidence.peak).toBeGreaterThan(0.001);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth | null } } }).audioTest.controller.health?.peak ?? 0), { timeout: 8000 }).toBeGreaterThan(0.001);
   const observed = await readEvidence(page);
   console.log('G02 sample output', JSON.stringify(observed.evidence));
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
@@ -637,4 +637,58 @@ test('T09 wrong 120BPM conversion and remote/default missing sample fail; correc
   await expect(page.locator('#result')).toHaveText('ok');
   const bpm = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: { bpm: number } } } }).audioTest.controller.validation.bpm);
   expect(bpm).toBe(120);
+});
+
+test('T07 timed-out Play closes audible runtime before releasing ownership and cannot apply a late reply', async ({ page, context }) => {
+  await open(page);
+  await prepare(page);
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  await runtime.evaluate(() => {
+    const send = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (data: unknown) {
+      const message = data as { type?: string; state?: string };
+      if (message.type === 'transportState' && message.state === 'playing') {
+        setTimeout(() => send.call(this, data), 4500);
+        return;
+      }
+      return send.call(this, data);
+    };
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(async () => (await readEvidence(page)).meters.some(meter => meter.peak > 0.001)).toBe(true);
+  await expect(page.locator('#result')).toHaveText('AUDIO_TIMEOUT', { timeout: 6000 });
+  const ticks = Number(await page.locator('#ticks').textContent());
+  const count = (await readEvidence(page)).meters.length;
+  await expect.poll(async () => Number(await page.locator('#ticks').textContent())).toBeGreaterThan(ticks + 12);
+  expect((await readEvidence(page)).meters.length).toBe(count);
+  const second = await context.newPage();
+  await open(second);
+  await prepare(second);
+  await second.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(second.locator('#status')).toHaveText('playing');
+  await second.getByRole('button', { name: 'Stop', exact: true }).click();
+});
+
+test('T07 Play captures prepared snapshot before async audio resume while newer prepare remains selected', async ({ page }) => {
+  await open(page);
+  await prepare(page, 'setcpm(30); s("elmali_kick*4").gain(0.3)');
+  const runtime = page.frames().find(frame => frame.url().endsWith('/audio/runtime.html'))!;
+  await runtime.evaluate(() => {
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = async function () {
+      await resume.call(this);
+      await new Promise<void>(resolve => Object.assign(window, { releasePlayResume: resolve }));
+    };
+  });
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await prepare(page, 'setcpm(36); s("triangle*4").gain(0.25)');
+  await expect(page.locator('#result')).toHaveText('ok');
+  await runtime.evaluate(() => (window as unknown as { releasePlayResume(): void }).releasePlayResume());
+  await expect(page.locator('#status')).toHaveText('playing');
+  await expect.poll(async () => (await readEvidence(page)).evidence.evidence.length).toBeGreaterThan(0);
+  const observed = await readEvidence(page);
+  expect(observed.evidence.evidence[0]).toMatchObject({ bpm: 120, sound: 'elmali_kick' });
+  const selected = await page.evaluate(() => (window as unknown as { audioTest: { controller: { validation: { bpm: number } } } }).audioTest.controller.validation.bpm);
+  expect(selected).toBe(144);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });

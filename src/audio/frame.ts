@@ -145,11 +145,14 @@ function schedule(data: Command) {
 
 async function play(data: Command) {
   if (!prepared || prepared.identity.codeHash !== data.codeHash) throw new Error('NOT_PREPARED');
+  const selected = prepared;
   if (clock) throw new Error('ALREADY_PLAYING');
   const ctx: AudioContext = getAudioContext();
   await ctx.resume();
+  if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   if (ctx.state !== 'running') throw new Error('AUDIO_UNAVAILABLE');
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
+  if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   registerSynthSounds();
   for (const name of ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick']) {
     const sound = getSound(name);
@@ -164,13 +167,14 @@ async function play(data: Command) {
       return handle;
     }, { type: name === 'elmali_kick' ? 'sample' : 'synth' });
   }
-  active = prepared;
+  active = selected;
   activeCommand = data;
   originTime = ctx.currentTime + 0.2;
   evidence.length = 0;
   const output = getSuperdoughAudioController().output.destinationGain as GainNode;
   const url = URL.createObjectURL(new Blob([ELMALI_HEALTH_SOURCE], { type: 'text/javascript' }));
   try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+  if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   const meter = new AudioWorkletNode(ctx, 'elmali-signal-meter', { outputChannelCount: [2] });
   const ceiling = ctx.createWaveShaper();
   ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => 0.2 * Math.tanh((i / 2048 - 1) / 0.2));
