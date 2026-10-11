@@ -129,7 +129,7 @@ Kabul: kabul yalnız kaydeder; Uygula tıklama anındaki doğrulanmış snapshot
 
 Doğrulama: sınırdan önce/sonra tıklama, tempo değişimi, iki uygulama, Stop ve bozuk yeni kod. Gerçek seste geçiş/efekt kuyruğu davranışı kaydedilir.
 
-### [ ] T08 — Yeniden açılış ve konuşma devamlılığı
+### [x] T08 — Yeniden açılış ve konuşma devamlılığı
 
 Yeniden açıldı (R02): revision restore öncesi400ms içinde düzenlenen aday kodu candidate kuyruğu flush edilmeden kaybolabiliyor. `task_05e1ab53a176` anlamlı RED ile düzeltip entegrasyonda doğrulayacak; eski geçen test sayısı bu yeni bulguyu kapatmaz.
 
@@ -141,7 +141,7 @@ Temel UI dilimi: root18/18 unit ve önceki browser9/9; autosave, kayıp HTTP yan
 
 - [x] T08.1 — 400 ms autosave kuyruğu, flush ve kayıt hatasında metni koruma; iki sekme version conflict testi.
 - [x] T08.2 — Snapshot + seq üzerinden reconnect; queued dahil restart'ta interrupted run; waiting_input sırasında provider kaybında failed ve aktif iş kilidini bırakma. Otomatik model/ses başlatmama.
-- [ ] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
+- [x] T08.3 — Revision geçmişinden geri alma, pending proposal kurtarma ve transaction sonrası bağlantı kopması senaryosu.
 
 Bağımlılık: T04/T05/T06; yalnız sesli reload kabulü T07 entegrasyonunu bekler. Boyut: M. Muhtemel yollar: `server/store.ts`, `server/projects.ts`, `src/project-state.ts`, `tests/recovery.spec.ts`.
 
@@ -165,7 +165,7 @@ Kabul: kurulu sürüme uygun syntax/tempo/sample/efekt rehberi ve küçük çal�
 
 Doğrulama: tempo/cycle örnekleri, eksik sample ve değişiklikte korunacak katmanlar için anlamlı kontroller. Rehber çalıştırılmamış örneği doğrulanmış diye sunmaz.
 
-**[ ] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer. R02 restore regression'ı çözülene kadar yeniden açık.
+**[x] Kontrol noktası 3:** Kullanıcı kodu düzenleyip müziğe kontrollü uygular, kapatıp açınca kaldığı projeye döner. Strudel bilgi paketi motorla tutarlı; hedef testler ve build geçer. R02 restore regression'ları23081f0/31c6c6c → rootd394640/995eab8 ile kapandı: ilk restore öncesi aday flush, kayıp receipt sırasında iki editörde koruma, idempotent retry ve sonraki düzenleme/reload. Son root508/508, typecheck/lint/build ve recovery Chromium6/6 geçti; bağımsız R02-R128/128 hedef test ve özgün SQLite reproducer PASS. Gerçek40 üretim ve dinleme ayrı T15 kabulüdür.
 
 ## Faz 4 — Müzik bilgisi
 
