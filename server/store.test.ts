@@ -115,3 +115,17 @@ it('rejects cross-project restore and same commandId reused for a different proj
   store.writeDraft(a.project.id, { commandId: 'write', code: 'a', expectedVersion: 0 });
   expect(() => store.writeDraft(b.project.id, { commandId: 'write', code: 'a', expectedVersion: 0 })).toThrow('Komut başka içerikle');
 });
+
+it('serializes two actual process writers so exactly one version-zero write wins', async () => {
+  const { execFile } = await import('node:child_process'); const { promisify } = await import('node:util');
+  const execute = promisify(execFile); const { store, dataDir } = fixture(); const { project } = store.createProject({ name: 'process race', commandId: 'p' });
+  const run = (id: string) => execute(process.execPath, ['--input-type=module', '--eval', `
+    import { createStore } from ${JSON.stringify(new URL('./store.ts', import.meta.url).href)};
+    const store = createStore({dataDir:${JSON.stringify(dataDir)}});
+    try { store.writeDraft(${JSON.stringify(project.id)}, {commandId:${JSON.stringify(id)},code:${JSON.stringify(id)},expectedVersion:0}); console.log('saved'); }
+    catch (error) { console.log(error.code); } finally { store.close(); }
+  `]);
+  const results = await Promise.all([run('writer_a'), run('writer_b')]);
+  expect(results.map(result => result.stdout.trim()).sort()).toEqual(['VERSION_CONFLICT', 'saved']);
+  expect(store.getProject(project.id).draft.version).toBe(1);
+});

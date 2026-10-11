@@ -11,7 +11,7 @@ export default defineConfig({
   use: { baseURL: origin, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run start',
+    command: 'node scripts/test-server.mjs',
     url: `${origin}/api/health`,
     env: { PORT: String(port) },
     reuseExistingServer: false,

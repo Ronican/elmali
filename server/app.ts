@@ -2,12 +2,16 @@ import Fastify from 'fastify';
 import staticFiles from '@fastify/static';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { createStore } from './store.ts';
+import { registerLocalSession } from './local-session.ts';
+import { registerProjectRoutes } from './projects.ts';
 import type { ApiError, HealthResponse } from '../shared/types.ts';
 
 export interface AppOptions {
   dev?: boolean;
   uiRoot?: string;
   port?: number;
+  dataDir?: string;
 }
 
 export async function createApp(options: AppOptions = {}) {
@@ -16,7 +20,7 @@ export async function createApp(options: AppOptions = {}) {
   const origin = `http://${authority}`;
 
   // Register before Vite middleware so dev requests use the same trust boundary.
-  app.addHook('onRequest', async (request, reply) => {
+  if (options.dataDir === undefined) app.addHook('onRequest', async (request, reply) => {
     if (request.headers.host !== authority ||
         (request.headers.origin !== undefined && request.headers.origin !== origin)) {
       return reply.code(403).send({
@@ -35,6 +39,12 @@ export async function createApp(options: AppOptions = {}) {
   app.get('/api/health', async (): Promise<HealthResponse> => ({ ok: true }));
 
   try {
+    if (options.dataDir !== undefined) {
+      const store = createStore({ dataDir: options.dataDir });
+      app.addHook('onClose', async () => { store.close(); });
+      registerLocalSession(app, { origin });
+      registerProjectRoutes(app, { store });
+    }
     if (options.dev) {
       const { createServer } = await import('vite');
       const { default: middie } = await import('@fastify/middie');
