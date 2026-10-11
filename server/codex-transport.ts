@@ -1,4 +1,28 @@
 import { StringDecoder } from 'node:string_decoder';
+import type { ApiError } from '../shared/types.ts';
+
+type FailureCode = Extract<ApiError['error']['code'], 'AUTH_REQUIRED' | 'RATE_LIMITED' | 'PROVIDER_UNAVAILABLE' | 'BUDGET_EXCEEDED'>;
+export function failureCode(value: unknown): FailureCode {
+  if (value instanceof CodexError) return value.code;
+  if (!value) return 'PROVIDER_UNAVAILABLE';
+  const info = typeof value === 'object' ? (value as Record<string, unknown>).codexErrorInfo ?? value : value;
+  if (info === 'unauthorized') return 'AUTH_REQUIRED';
+  if (info === 'usageLimitExceeded' || info === 'rateLimitExceeded') return 'RATE_LIMITED';
+  if (info === 'sessionBudgetExceeded') return 'BUDGET_EXCEEDED';
+  if (info && typeof info === 'object') {
+    for (const variant of Object.values(info)) {
+      if (variant && typeof variant === 'object' && 'httpStatusCode' in variant) {
+        if (variant.httpStatusCode === 401 || variant.httpStatusCode === 403) return 'AUTH_REQUIRED';
+        if (variant.httpStatusCode === 429) return 'RATE_LIMITED';
+      }
+    }
+  }
+  return 'PROVIDER_UNAVAILABLE';
+}
+export class CodexError extends Error {
+  readonly code: FailureCode;
+  constructor(code: FailureCode) { super(code); this.code = code; }
+}
 
 export interface RpcMessage { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: unknown }
 
@@ -61,7 +85,10 @@ export class CodexTransport {
           clearTimeout(pending.timer);
           this.pending.delete(value.id as number);
           // Never expose untrusted provider errors or account secrets to consumers.
-          if ('error' in value) pending.reject(new Error('Codex RPC failed'));
+          if ('error' in value) {
+            const error = record(value.error);
+            pending.reject(new CodexError(failureCode(error.data)));
+          }
           else pending.resolve(value.result);
         } else this.onMessage(value as RpcMessage);
       }

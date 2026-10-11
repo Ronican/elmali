@@ -1,2 +1,2 @@
-{"id":1,"result":{"userAgent":"codex/0.162.1","platformFamily":"unix","platformOs":"macos"}}
+{"id":1,"result":{"userAgent":"codex/0.162.1","codexHome":"/tmp/fixture-codex-home","platformFamily":"unix","platformOs":"macos"}}
 {"method":"item/agentMessage/delta","params":{"threadId":"thread-fixture","turnId":"turn-fixture","itemId":"message-fixture","delta":"Türkçe 🎵"}}

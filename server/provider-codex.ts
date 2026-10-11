@@ -1,5 +1,5 @@
 import type { InputRequest, RunStatus } from '../shared/types.ts';
-import { record, type CodexTransport, type RpcMessage } from './codex-transport.ts';
+import { failureCode, record, type CodexTransport, type RpcMessage } from './codex-transport.ts';
 
 export type CodexEvent = { threadId: string; turnId: string } & (
   | { type: 'delta'; itemId: string; text: string }
@@ -10,12 +10,15 @@ export interface TurnOptions { input: string; model?: string; effort?: string; d
 interface ActiveTurn {
   id: string; text: string; status: RunStatus; timer?: NodeJS.Timeout; remainingMs: number; startedAt: number;
   starting: boolean; early: RpcMessage[];
+  providerStarted: boolean; providerEnded: boolean; onStarted?: () => void;
   inputs: Map<string, { id: number | string; method: string; questionIds: string[] }>;
 }
 
 export class CodexSession {
   private active = new Map<string, ActiveTurn>();
   private startingThreads = new Set<string>();
+  private cancellationWaiters = new Map<string, () => void>();
+  private cancelling = new Map<string, ActiveTurn>();
   private inputSequence = 0;
   readonly rpc: Pick<CodexTransport, 'request' | 'send'>;
   readonly emit: (event: CodexEvent) => void;
@@ -26,11 +29,13 @@ export class CodexSession {
   }
 
   async startTurn(threadId: string, options: TurnOptions = { input: 'hello' }): Promise<{ threadId: string; turnId: string }> {
-    if (this.active.has(threadId) || this.startingThreads.has(threadId)) throw new Error('RUN_ACTIVE');
-    if (typeof options.input !== 'string' || !options.input.trim() || Buffer.byteLength(options.input) > 32_768) throw new Error('Invalid turn input');
+    if (this.active.has(threadId) || this.startingThreads.has(threadId) || this.cancelling.has(threadId)) throw new Error('RUN_ACTIVE');
+    // Full prompt includes a 256-KiB draft, chat and bounded brief/retrieval context.
+    if (typeof options.input !== 'string' || !options.input.trim() || Buffer.byteLength(options.input) > 1_048_576) throw new Error('Invalid turn input');
+    if (options.outputSchema !== undefined && Buffer.byteLength(JSON.stringify(options.outputSchema)) > 32_768) throw new Error('Output schema too large');
     const deadlineMs = options.deadlineMs ?? 60_000;
     if (!Number.isFinite(deadlineMs) || deadlineMs <= 0 || deadlineMs > 180_000) throw new Error('Invalid turn deadline');
-    const turn: ActiveTurn = { id: '', text: '', status: 'running', remainingMs: deadlineMs, startedAt: Date.now(), starting: true, early: [], inputs: new Map() };
+    const turn: ActiveTurn = { id: '', text: '', status: 'running', remainingMs: deadlineMs, startedAt: Date.now(), starting: true, early: [], providerStarted: false, providerEnded: false, inputs: new Map() };
     this.active.set(threadId, turn);
     this.startingThreads.add(threadId);
     this.armDeadline(threadId, turn);
@@ -46,19 +51,18 @@ export class CodexSession {
       if (typeof result.id !== 'string' || !result.id) throw new Error('Invalid turn identity');
       turn.id = result.id;
       turn.starting = false;
+      for (const event of turn.early) this.receive(event);
+      turn.early = [];
       if (this.active.get(threadId) !== turn) {
-        await this.interrupt(threadId, turn.id);
-      } else {
-        for (const event of turn.early) this.receive(event);
-        turn.early = [];
+        if (this.cancelling.get(threadId) === turn) await this.interrupt(threadId, turn);
       }
       return { threadId, turnId: turn.id };
     } catch (error) {
-      this.finish(threadId, turn, 'failed', 'PROVIDER_UNAVAILABLE');
+      this.finish(threadId, turn, 'failed', failureCode(error));
       // An ambiguous start may already be running remotely. Retire its owned process.
       await this.abortProcess();
       throw error;
-    } finally { this.startingThreads.delete(threadId); }
+    } finally { this.startingThreads.delete(threadId); this.cancelling.delete(threadId); }
   }
 
   private armDeadline(threadId: string, turn: ActiveTurn) {
@@ -84,16 +88,40 @@ export class CodexSession {
     } catch { /* Process already closed; outstanding approvals remain unapproved. */ }
   }
 
-  private async interrupt(threadId: string, turnId: string) {
-    try { await this.rpc.request('turn/interrupt', { threadId, turnId }); }
-    catch { await this.abortProcess(); }
+  private async interrupt(threadId: string, turn: ActiveTurn) {
+    const turnId = turn.id;
+    if (!turn.providerStarted && !turn.providerEnded) {
+      let timer: NodeJS.Timeout | undefined;
+      const started = await new Promise<boolean>((resolve) => {
+        turn.onStarted = () => { clearTimeout(timer); resolve(true); };
+        timer = setTimeout(() => resolve(false), 1000);
+      });
+      turn.onStarted = undefined;
+      if (!started) { await this.abortProcess(); return; }
+    }
+    if (turn.providerEnded) return;
+    const key = threadId + ':' + turnId;
+    let timer: NodeJS.Timeout | undefined;
+    const confirmed = new Promise<boolean>((resolve) => {
+      this.cancellationWaiters.set(key, () => { clearTimeout(timer); resolve(true); });
+      timer = setTimeout(() => { this.cancellationWaiters.delete(key); resolve(false); }, 1000);
+    });
+    try {
+      await this.rpc.request('turn/interrupt', { threadId, turnId });
+      if (!await confirmed) await this.abortProcess();
+    } catch { await this.abortProcess(); }
+    finally { clearTimeout(timer); this.cancellationWaiters.delete(key); }
   }
 
   async cancel(threadId: string, reason?: string): Promise<void> {
     const turn = this.active.get(threadId);
     if (!turn) return;
-    this.finish(threadId, turn, reason === 'BUDGET_EXCEEDED' ? 'failed' : 'cancelled', reason);
-    if (turn.id) await this.interrupt(threadId, turn.id);
+    this.cancelling.set(threadId, turn);
+    this.finish(threadId, turn, reason ? 'failed' : 'cancelled', reason);
+    if (turn.id) {
+      try { await this.interrupt(threadId, turn); }
+      finally { this.cancelling.delete(threadId); }
+    }
     // A cancelled start receives its ID later and interrupts then, or tears down on RPC timeout.
   }
 
@@ -131,14 +159,29 @@ export class CodexSession {
     if (!message.method) return;
     const params = record(message.params ?? {});
     const threadId = typeof params.threadId === 'string' ? params.threadId : '';
+    if (message.method === 'turn/completed' || message.method === 'turn/started') {
+      const id = record(params.turn).id;
+      const tracked = this.active.get(threadId) ?? this.cancelling.get(threadId);
+      if (typeof id === 'string' && tracked?.id === id) {
+        if (message.method === 'turn/started') tracked.providerStarted = true;
+        else tracked.providerEnded = true;
+        tracked.onStarted?.();
+        if (message.method === 'turn/completed') this.cancellationWaiters.get(threadId + ':' + id)?.();
+      }
+    }
     const turn = this.active.get(threadId);
-    if (!turn) { if (message.id !== undefined) this.deny(message.id, message.method); return; }
+    if (!turn) {
+      const cancelling = this.cancelling.get(threadId);
+      if (cancelling?.starting) cancelling.early.push(message);
+      if (message.id !== undefined) this.deny(message.id, message.method);
+      return;
+    }
     if (turn.starting) {
       if (turn.early.length >= 256) throw new Error('Too many early Codex events');
       turn.early.push(message);
       return;
     }
-    const turnId = message.method === 'turn/completed' ? record(params.turn).id : params.turnId;
+    const turnId = message.method === 'turn/completed' || message.method === 'turn/started' ? record(params.turn).id : params.turnId;
     if (turnId !== turn.id) { if (message.id !== undefined) this.deny(message.id, message.method); return; }
     if (message.method === 'item/agentMessage/delta') {
       if (typeof params.delta !== 'string' || typeof params.itemId !== 'string') throw new Error('Invalid message delta');
@@ -147,15 +190,22 @@ export class CodexSession {
       this.emit({ type: 'delta', threadId, turnId: turn.id, itemId: params.itemId, text: params.delta });
     } else if (message.method === 'item/completed') {
       const item = record(params.item);
-      if (item.type === 'agentMessage' && typeof item.text === 'string' && !turn.text) turn.text = item.text;
+      if (item.type === 'agentMessage' && typeof item.text === 'string') {
+        if (Buffer.byteLength(item.text) > 262_144) { void this.cancel(threadId, 'VALIDATION_FAILED'); return; }
+        if (item.phase === 'final_answer' || !turn.text) turn.text = item.text;
+      }
     } else if (message.method === 'turn/completed') {
       const result = record(params.turn);
       if (!['completed', 'failed', 'interrupted'].includes(String(result.status))) throw new Error('Invalid turn status');
-      if (!turn.text && Array.isArray(result.items)) {
-        turn.text = result.items.map(record).filter((item) => item.type === 'agentMessage' && typeof item.text === 'string').map((item) => item.text).join('\n');
+      if (Array.isArray(result.items)) {
+        const messages = result.items.map(record).filter((item) => item.type === 'agentMessage' && typeof item.text === 'string');
+        const final = messages.filter((item) => item.phase === 'final_answer');
+        const text = (final.length ? final : messages).map((item) => item.text).join('\n');
+        if (Buffer.byteLength(text) > 262_144) { this.finish(threadId, turn, 'failed', 'VALIDATION_FAILED'); return; }
+        if (text) turn.text = text;
       }
       this.finish(threadId, turn, result.status === 'interrupted' ? 'interrupted' : result.status as RunStatus,
-        result.status === 'failed' ? 'PROVIDER_UNAVAILABLE' : undefined);
+        result.status === 'failed' ? failureCode(result.error) : undefined);
     } else if (message.id !== undefined) {
       const question = message.method === 'item/tool/requestUserInput';
       const permission = message.method === 'item/commandExecution/requestApproval' || message.method === 'item/fileChange/requestApproval';
