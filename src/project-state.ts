@@ -245,7 +245,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       queue.rebase(state.recovery.draft); await queue.flush(); publish({ recovery: null });
     }),
     restore: (revisionId: string) => action(async () => {
-      if (!restoreCommand) await flush(); if (!state.snapshot || !queue) return;
+      if (!restoreCommand) { await flush(); await candidateQueue?.flush(); } if (!state.snapshot || !queue) return;
       if (restoreCommand && restoreCommand.revisionId !== revisionId) throw new Error('Önce önceki geri almayı yeniden deneyin.');
       restoreCommand ??= { commandId: crypto.randomUUID(), revisionId, expectedDraftVersion: queue.getState().version };
       publish({ pendingRestore: revisionId });
