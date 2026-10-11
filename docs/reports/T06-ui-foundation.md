@@ -8,7 +8,7 @@
 - Worker: `orca_session_id:450f5c72-c4bd-438b-b375-770643cb5e23`; coordinator: `term_36b35743-00a8-4b48-a83d-4f3d9ee4939e`.
 - Worktree: `/Users/ronican/orca/workspaces/elmali/elmali-t06-ui`.
 - Exact base: `b1a13a139d3b5b05fe6740696129fb85e835de2f`; başlangıç `git rev-parse HEAD` aynı SHA'yı döndürdü, çalışma ağacı temizdi. Coordinator `msg_bcfa715d24ef` ve blocking ask cevabında bağımsız doğruladı.
-- Uygulama commit'leri: `89674d2fde17776a08261c3db82254b8ef3f8d7f` kayıt/kurtarma çekirdeği; `6504a1243debce5d20669daa305127f3dbba7186` stüdyo/editor/browser akışları. Bu rapor ayrı docs commit'idir.
+- Uygulama commit'leri: `89674d2fde17776a08261c3db82254b8ef3f8d7f` kayıt/kurtarma çekirdeği; `6504a1243debce5d20669daa305127f3dbba7186` stüdyo/editor/browser akışları; `2f49bf776147ee2d4e468f2a122d27afb6331d35` coordinator review sonrası busy flush ve güncel kayıt receipt'i. Rapor ayrı docs commit'lerindedir.
 
 Orca CLI: `/Applications/Orca.app/Contents/Resources/bin/orca`. Doğal checkpoint'lerde inbox okundu ve delivery'ler işlendi/ack edildi; 5 dakikalık heartbeat'ler exact task/dispatch ile gönderildi. Native child veya OMX Team başlatılmadı. `tests/smoke.spec.ts` tabanda bulunmadı; coordinator blocking ask cevabıyla mevcut `tests/bootstrap.spec.ts` sahipliğini devretti. Browser doğrulaması bu gerçek dosyayı kullanır.
 
@@ -38,6 +38,7 @@ Sohbet alanı şu aşamada yalnız yerel, gönderilmeyen bir composer'dır. Gön
 | `ELMALI_TEST_PORT=4315 npm run test:e2e -- tests/editor.spec.ts` — mevcut kabuk | 2/2 FAIL. `expect(getByRole('textbox', {name:'Yeni proje adı'})).toBeVisible()` için `element(s) not found`. Gerçek çalışan build/server/Chromium üzerinde eksik ürün davranışı. İlk locator timeout turu ayrıca görüldü; assertion RED sonraki açık visibility kontrolünden alındı. |
 | `npm test -- src/project-state.test.ts` — kayıp restore yanıtı regression | 1 FAIL / 4 PASS: `expected 'later text' to be 'saved work'`. Yanıt belirsizken edit bariyeri eksikti. |
 | Aynı hedef komut — kesin restore 409 ret regression | 1 FAIL / 5 PASS: `expected 'revision' to be null`. Kesin ret sonrası belirsizlik bariyeri kaldırılmıyordu. |
+| Aynı hedef komut — coordinator `msg_2eb07ab5950f` review regression'ları | 2 FAIL / 6 PASS: busy settings işlemi sırasında `flush()` için `promise resolved undefined instead of rejecting`; başarılı flush sonrası snapshot için boş code/hash ve version 0, beklenen `new code`/server hash/version 1. |
 | `ELMALI_TEST_PORT=4315 npm run test:e2e -- tests/bootstrap.spec.ts -g 'keyboard resize'` | `aria-selected` beklenen `true`, alınan `false`: dar sekmede ArrowLeft çalışmıyordu. |
 
 Browser test seçicilerinde kayıt/mod status isimlerinin kısmi eşleşmesi ve iç içe history summary eşleşmesi düzeltildi. Proje kimliği okuması oluşturmanın gerçekten seçildiğini bekler; resize testi açılış focus'unu bekler. Bu test hazırlık düzeltmeleri ürün RED'i olarak sayılmadı. Fake clock yalnız autosave unit testlerinde kullanıldı; browser süreleri gerçektir.
@@ -46,7 +47,7 @@ Browser test seçicilerinde kayıt/mod status isimlerinin kısmi eşleşmesi ve 
 
 | Komut | Sonuç |
 | --- | --- |
-| `npm test` | 68/68 PASS, 9 dosya. Foundation unit testleri ve mevcut gerçek SQLite/HTTP/provider fixture testleri. |
+| `npm test` | 70/70 PASS, 9 dosya. Foundation unit testleri ve mevcut gerçek SQLite/HTTP/provider fixture testleri. |
 | `npm run typecheck` | Exit 0; client ve server TS. |
 | `npm run lint` | Exit 0; sıfır lint warning. |
 | `npm run build` | Exit 0; üretim client/server build. Vite 500 kB chunk uyarısı var, aşağıda açık. |
@@ -56,7 +57,7 @@ Browser test seçicilerinde kayıt/mod status isimlerinin kısmi eşleşmesi ve 
 
 Browser kanıtı: proje create/edit/reload/iki proje arasında reopen; Generate olmadan mod/reload; autosave hata ve engellenen switch/retry; gerçek iki sekme 409 ve yerel metnin açık kurtarılması; restore/reload ve geçmişin korunması; SQLite commit'ten sonra kaybedilen draft/restore yanıtları ve tekrarın tek sürüm/revizyon üretmesi. Klavye resize, Mod+S, editörden Tab, dar sekmede ArrowLeft, IME Enter/Shift+Enter ve 320/768/1024/1440 px taşmama/transport görünürlüğü doğrulandı. Başarılı smoke turunda browser console error/warning ve pageerror sıfırdır; hata senaryoları bilerek network abort/409 üretir.
 
-Son screenshot'lar bu worktree'nin gitignore altındaki test çıktılarıdır; final turdan sonra 1440 ve 320 görselleri açılıp incelendi:
+Screenshot'lar bu worktree'nin gitignore altındaki 9/9 browser test çıktılarıdır; 1440 ve 320 görselleri açılıp incelendi:
 
 - `test-results/bootstrap-keyboard-resize--507d0-or-and-transport-accessible-chromium/studio-1440.png`
 - `test-results/bootstrap-keyboard-resize--507d0-or-and-transport-accessible-chromium/studio-1024.png`
@@ -76,12 +77,12 @@ Son screenshot'lar bu worktree'nin gitignore altındaki test çıktılarıdır; 
 
 Yeni dependency, genel store framework'ü veya erken run/proposal/audio protokolü eklenmedi. `server/**`, `shared/**`, `src/audio/**`, package/lock/config, migrations, plan/SPEC ve tasks/todo değiştirilmedi. Mevcut React/CodeMirror/native browser kontrolleri kullanıldı.
 
-Sonraki UI dispatch'i `createApi`, `createProjectState` ve `CodeEditor` üzerinden bağlanabilir. `flush()` Generate/Uygula öncesi bariyerdir. `acceptSnapshot()` kirli/kayıt süren/belirsiz restore durumunda `false` döner; chat/SSE metadata entegrasyonu yerel draft'ın yerine bütün snapshot'ı kurmamalıdır. T04 settings cevabı `Project`, draft cevabı `Draft`, create/get/restore cevabı `ProjectSnapshot` şeklidir. Bu dispatch için ortak import/veri şekli değişikliği gerekmedi.
+Sonraki UI dispatch'i `createApi`, `createProjectState` ve `CodeEditor` üzerinden bağlanabilir. `flush()` Generate/Uygula öncesi bariyerdir: başka async action busy sahibiyse açık reject verir, sessiz success değildir; consumer bu rejection sonrası işlem başlatmamalıdır. Başarılı awaited flush sonrası `getState().snapshot.draft`, API receipt'inin güncel kaydedilmiş code/version/codeHash/updatedAt alanlarını içerir. UI editörü yine `state.save.code` kullanır; uçuş halindeki eski belge receipt'i daha yeni yerel metni değiştirmez. `acceptSnapshot()` kirli/kayıt süren/belirsiz restore durumunda `false` döner; chat/SSE metadata entegrasyonu yerel draft'ın yerine bütün snapshot'ı kurmamalıdır. T04 settings cevabı `Project`, draft cevabı `Draft`, create/get/restore cevabı `ProjectSnapshot` şeklidir. Bu dispatch için ortak import/veri şekli değişikliği gerekmedi.
 
 ## Açık kapsam ve risk
 
 - Chat/SSE/run/proposal/diff kararları, aday editinin davranış kabulü, gerçek Codex, audio/transport ve tam T06/T08/T15 kabulü sonraki dispatch'lerindir. Mobil ses desteği veya dinleme doğrulaması iddiası yoktur.
 - Başarısız/henüz bitmemiş yerel taslak RAM'dedir; beforeunload uyarısı ve indirme sunulur, fakat zorla kapanma/crash sonrası kaydedilmemiş metnin korunacağı vaat edilmez. SQLite ikinci bir localStorage draft otoritesiyle çoğaltılmadı.
 - T04 manuel autosave yeni immutable revizyon oluşturmaz. Restore geçmişte var olan revizyonları korur/yeni restore revizyonu yaratır; son manuel taslak restore ile yer değiştirir. UI bunu açıklar, revision kodunu gösterir ve önce yerel indirme sağlar.
-- Üretim client chunk'ı 642.23 kB, gzip 212.16 kB; Vite chunk-size uyarısı kaldı. Build başarılıdır; bundling/config sahipliği genişletilmedi, performans kabulü veya bütçe iddiası yoktur.
+- Üretim client chunk'ı 642.43 kB, gzip 212.22 kB; Vite chunk-size uyarısı kaldı. Build başarılıdır; bundling/config sahipliği genişletilmedi, performans kabulü veya bütçe iddiası yoktur.
 - Gerçek screen reader/axe ve müzikal değerlendirme çalıştırılmadı. DevTools MCP mevcut değildi; izole Playwright Chromium ve doğrudan screenshot incelemesi kullanıldı. Browser görünümü/rol/etiket/focus/klavye doğrulaması gerçek testlerle yapıldı.
