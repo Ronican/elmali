@@ -65,7 +65,9 @@ app.post('/__studio/complete', async () => {
   return { starts: provider.starts };
 });
 app.get('/__studio/stats', async () => ({ starts: provider.starts, cancelled: provider.cancelled.length, answers: provider.answers.length, researchCalls }));
-const shutdown = async () => { await app.close(); await rm(dataDir, { recursive: true, force: true }); };
-process.once('SIGTERM', () => void shutdown());
-process.once('SIGINT', () => void shutdown());
+let shutdownPromise;
+const shutdown = () => shutdownPromise ??= (async () => { try { await app.close(); } finally { await rm(dataDir, { recursive: true, force: true }); } })();
+// Playwright signals the process group; the wrapper can forward the same signal again during cleanup.
+process.on('SIGTERM', () => void shutdown());
+process.on('SIGINT', () => void shutdown());
 await app.listen({ host: '127.0.0.1', port });

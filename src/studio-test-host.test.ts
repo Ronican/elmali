@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -11,8 +11,8 @@ test('default E2E host uses explicit fixture and cannot launch official Codex', 
   await writeFile(join(uiRoot, 'index.html'), '<!doctype html><title>Explicit test-only UI root</title>');
   await writeFile(join(blockedPath, 'codex'), '#!/bin/sh\necho TEST_ONLY_CODEX_BLOCKED >&2\nexit 98\n', { mode: 0o700 });
   const port = Number(process.env.ELMALI_TEST_PORT ?? 4315);
-  const env: NodeJS.ProcessEnv = { ...process.env, PATH: blockedPath, ELMALI_TEST_PORT: String(port), ELMALI_TEST_UI_ROOT: uiRoot }; delete env.ELMALI_STUDIO_FIXTURE;
-  const child = spawn(process.execPath, ['scripts/test-server.mjs'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const env: NodeJS.ProcessEnv = { ...process.env, TMPDIR: blockedPath, PATH: blockedPath, ELMALI_TEST_PORT: String(port), ELMALI_TEST_UI_ROOT: uiRoot }; delete env.ELMALI_STUDIO_FIXTURE;
+  const child = spawn(process.execPath, ['scripts/test-server.mjs'], { env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = ''; child.stdout.on('data', bytes => { output += String(bytes); }); child.stderr.on('data', bytes => { output += String(bytes); });
   try {
     const origin = `http://127.0.0.1:${port}`;
@@ -36,7 +36,10 @@ test('default E2E host uses explicit fixture and cannot launch official Codex', 
     expect(await fetch(`${origin}/__studio/stats`, { headers }).then(response => response.json())).toMatchObject({ starts: 1 });
     expect(output).not.toContain('TEST_ONLY_CODEX_BLOCKED');
   } finally {
-    if (child.exitCode === null && child.signalCode === null) { const exited = once(child, 'exit'); child.kill('SIGTERM'); await exited; }
-    await rm(blockedPath, { recursive: true, force: true });
+    try {
+      if (child.exitCode === null && child.signalCode === null) { const exited = once(child, 'exit'); process.kill(-child.pid!, 'SIGTERM'); await exited; }
+      expect(await readdir(blockedPath)).toEqual(expect.arrayContaining(['codex', 'ui']));
+      expect((await readdir(blockedPath)).filter(name => name.startsWith('elmali-'))).toEqual([]);
+    } finally { await rm(blockedPath, { recursive: true, force: true }); }
   }
 }, 10000);
