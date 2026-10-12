@@ -315,7 +315,8 @@ test('G03 missed boundary defers to the following old-tempo bar', async ({ page 
   await open(page);
   await prepare(page);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(async () => (await readEvidence(page)).evidence.audioTime).toBeGreaterThan(0);
+  // A newly resumed context can report >0 before its device clock starts advancing.
+  await expect.poll(async () => (await readEvidence(page)).evidence.audioTime).toBeGreaterThan(0.5);
   await prepare(page, 'setcpm(32); note("c3*4").s("sine").gain(0.25)');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.locator('#status')).toHaveText('queued');
@@ -469,6 +470,30 @@ test('Apply replacement during scheduler pre-roll cancels already-enqueued candi
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });
 
+for (const fixture of [
+  { name: 'quiet sine', code: 'note("a3").s("sine").gain(0.03).sustain(1)', sourcePeak: 0.009, minimum: 0.012 },
+  { name: 'normal sine', code: 'note("a3").s("sine").gain(0.25).sustain(1)', sourcePeak: 0.075, minimum: 0.1 },
+]) test(`T16 ${fixture.name} has calibrated output at default volume`, async ({ page }) => {
+  await open(page);
+  await prepare(page, fixture.code);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('playing');
+  await expect.poll(async () => (await readEvidence(page)).evidence.peak).toBeCloseTo(fixture.sourcePeak, 4);
+  const observed = (await readEvidence(page)).evidence;
+  console.log('T16 calibration', fixture.name, JSON.stringify(observed));
+  expect(observed.outputPeak).toBeGreaterThan(fixture.minimum);
+  expect(observed.outputPeak).toBeLessThan(0.4);
+  await page.getByRole('slider', { name: 'Main output volume' }).press('End');
+  await expect.poll(async () => (await readEvidence(page)).evidence.outputPeak / observed.outputPeak).toBeCloseTo(2, 1);
+  await page.getByRole('slider', { name: 'Main output volume' }).press('Home');
+  await expect.poll(async () => (await readEvidence(page)).evidence.outputPeak).toBe(0);
+  const readHealth = () => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth | null } } }).audioTest.controller.health);
+  await expect.poll(async () => (await readHealth())?.check.status, { timeout: 8000 }).toBe('passed');
+  console.log('T16 health while muted', fixture.name, JSON.stringify(await readHealth()));
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+});
+
 test('T14 actual source silence, healthy synth and combined clipping have identity-bound measured health', async ({ page }) => {
   await open(page);
   for (const fixture of [
@@ -494,7 +519,9 @@ test('T14 actual source silence, healthy synth and combined clipping have identi
       expect((await readEvidence(page)).evidence.outputPeak).toBe(0);
       await page.getByRole('slider', { name: 'Main output volume' }).press('End');
       await expect.poll(async () => (await readEvidence(page)).evidence.outputPeak).toBeGreaterThan(0.01);
-      expect((await readEvidence(page)).evidence.outputPeak).toBeLessThanOrEqual(0.201);
+      expect((await readEvidence(page)).evidence.outputPeak).toBeLessThanOrEqual(0.8);
+      const { peak, outputPeak } = (await readEvidence(page)).evidence;
+      console.log('T16 limited output', JSON.stringify({ peak, outputPeak }));
     }
     await page.getByRole('button', { name: 'Stop', exact: true }).click();
   }
@@ -625,8 +652,8 @@ test(`T07 ${crossed ? 'crossed audio boundary defers visibly' : 'inside final20m
 }
 
 test('T09 every original recipe executes in pinned isolated runtime with nonzero healthy output', async ({ page }) => {
-  test.setTimeout(100_000);
   const corpus = JSON.parse(await readFile('knowledge/strudel/recipes.json', 'utf8')) as KnowledgeCorpus;
+  test.setTimeout(30_000 + corpus.recipes.reduce((total, recipe) => total + (recipe.tags.includes('arrangement') ? 75_000 : 15_000), 0));
   await open(page);
   for (const recipe of corpus.recipes) {
     await prepare(page, recipe.code);
@@ -649,7 +676,7 @@ test('T09 every original recipe executes in pinned isolated runtime with nonzero
     expect(observed.evidence.evidence.every(event => event.bpm === 120)).toBe(true);
     if (process.env.ELMALI_RECORD_AUDIO_EVIDENCE === '1') {
       await mkdir('knowledge/strudel/evidence', { recursive: true });
-      await writeFile(`knowledge/strudel/evidence/${recipe.id}.json`, JSON.stringify({ id: recipe.id, checkedAt: new Date().toISOString(), ...actual, scheduled: observed.evidence.evidence, listening: 'pending', method: 'Actual isolated Chromium runtime on port4312, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section' }, null, 2) + '\n');
+      await writeFile(`knowledge/strudel/evidence/${recipe.id}.json`, JSON.stringify({ id: recipe.id, checkedAt: new Date().toISOString(), ...actual, scheduled: observed.evidence.evidence, listening: 'pending', method: `Actual isolated Chromium runtime on port${new URL(page.url()).port}, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section` }, null, 2) + '\n');
     }
     console.log('T09 recipe runtime', recipe.id, JSON.stringify(actual));
     await page.getByRole('button', { name: 'Stop', exact: true }).click();

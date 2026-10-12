@@ -179,7 +179,10 @@ async function play(data: Command) {
   if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   const meter = new AudioWorkletNode(ctx, 'elmali-signal-meter', { outputChannelCount: [2] });
   const ceiling = ctx.createWaveShaper();
-  ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => 0.2 * Math.tanh((i / 2048 - 1) / 0.2));
+  // Calibrate the quiet renderer after health metering; retain headroom even for an overloaded mix.
+  const masterGain = 3;
+  const outputCeiling = 0.8;
+  ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => outputCeiling * Math.tanh(masterGain * (i / 2048 - 1) / outputCeiling));
   volumeGain = ctx.createGain();
   volumeGain.gain.value = data.volume ?? 0.5;
   output.disconnect();
