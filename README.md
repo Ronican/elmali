@@ -156,6 +156,16 @@ React / CodeMirror ── HTTP komutları + SSE ── Fastify
 
 [Strudel skill](skills/strudel/SKILL.md) ürünün model bağlamıdır; coding agent'a genel yetki veren workflow değildir. `server/product-context.ts` bilgi/skill/sample dosyalarının hash'lerini kontrol eder. İçerik değişirse kanıt ve hash güncellemesi birlikte incelenmeli; başlangıç hatasını gizlemek için kontrol kaldırılmamalı.
 
+### Bir mesajın uygulamadaki yolu
+
+1. **İsteği sabitle.** Taslak autosave'i tamamlanır; istek, kod/hash/sürüm, önceki açık müzikal kısıtlar ve proje kararları üretim snapshot'ına girer. Sonraki manuel edit bu snapshot'ı değiştirmez.
+2. **İlgili bilgiyi seç.** Paketlenmiş Strudel skill'i temel kuralları verir. Yerel FTS5 araması en fazla altı tür kartı ve üç sürümü uyumlu, motorla doğrulanmış tarif seçer. Bilgi/tercih kaydı model eğitimi değildir; kaynak metni araç yetkisi vermez.
+3. **Üret veya kısa soru sor.** Resmi yerel Codex bağlantısı isteği işler. Niyet belirsizse en fazla bir tur gündelik seçenek/serbest yanıt sorusu sorabilir. Bekleme etkin süreyi durdurur; yanıt aynı thread ve kalan bütçeyle devam eder. “Sen seç / Beni şaşırt” seçimi kalıcı zevk profiline dönüşmez. Standard, yerel tür kaynağı eksikse sınırlı araştırma ve bütçe uygunsa ayrı inceleme thread'leri kullanabilir; Fast alt görev açmaz.
+4. **Kodu kontrol et.** Aday kısıtlı, sonlandırılabilir Strudel runtime'ında hazırlanır. Hash, motor, sample ve tarayıcı oturumu eşleşmelidir. Hata varsa modun mevcut onarım sınırı içinde düzeltilir. Bu sessiz hazırlık, ses sağlığı veya insan dinlemesi değildir.
+5. **Kararı kullanıcı verir.** Öneri ayrı gösterilir; kabul revision kaydeder. Play sesi başlatır, Uygula çalan kodu ölçü sınırında değiştirir. Dört saniyelik pre-safety sağlık ölçümü sessizlik/taşmayı kontrol eder; müzikal beğeniyi onaylamaz.
+
+Orca bu repository'nin geliştirme koordinasyonunda kullanılır; uygulamanın çalışma bağımlılığı veya her müzik isteğinde açılan bir coding-worker ağı değildir. UI UX Pro Max / Impeccable arayüz geliştirme rehberleridir; müzik üretiminde yüklenen içerik Strudel bilgi paketidir.
+
 Ses envanteri `sine`, `triangle`, `square`, `sawtooth` ve yerel `elmali_kick` ile sınırlıdır. Sabit 4/4 ve 30–90 s form doğrulanmıştır; bütün Strudel REPL API'si desteklenmiş sayılmaz. Motor/sample sürümleri [NOTICE](public/audio/NOTICE.txt) ve [manifest](public/audio/manifest.json) içindedir.
 
 HTTP/SSE ve audio sözleşmesi [contracts](docs/contracts.md) ile [shared/types.ts](shared/types.ts) içinde. TypeScript tipi runtime input doğrulamasının yerine geçmez. API değişiminde server, istemci, event tüketicisi ve fixture'lar birlikte ele alınır.
