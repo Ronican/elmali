@@ -557,5 +557,151 @@
       "recipe": "pending",
       "listening": "pending"
     }
+  },
+  {
+    "id": "organic-house",
+    "title": "Organic House",
+    "family": "house",
+    "genreId": "organic-house",
+    "aliases": {
+      "tr": [
+        "organik house",
+        "organik haus"
+      ],
+      "en": [
+        "organic house"
+      ]
+    },
+    "tags": [
+      "warm",
+      "percussion",
+      "space",
+      "melody"
+    ],
+    "sourceIds": [
+      "beatport-organic",
+      "beatport-downtempo-split"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Yumuşak dört vuruş temeli; üstte birbirine cevap veren kısa perküsyon.",
+      "groove": "Küçük aksan değişimleri; her boşluğu doldurmak yerine basla sıra paylaş.",
+      "bass": "Yuvarlak kök/fifth figürü; cümle sonunda kısa bağlantı notası.",
+      "timbre": "Akustik çağrışım gerçek akustik sample değildir; kısa triangle vuruşu dürüst bir sentez yaklaşımıdır.",
+      "harmony": "Kısa şarkılanabilir motif ile yumuşak akor zemini; kültürel ezgi iddiası ek kaynak ister.",
+      "arrangement": "Katmanlar kademeli girsin; ara bölümde ritim sadeleşip motif geri dönsün."
+    },
+    "distinctions": [
+      {
+        "genreId": "afro-house",
+        "detail": "Organik etiket kültürel ritim geleneği yerine tını/atmosfer çağrışımıdır; Afro house ile eşanlamlı değildir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "jackin-house",
+    "title": "Jackin House",
+    "family": "house",
+    "genreId": "jackin-house",
+    "aliases": {
+      "tr": [
+        "zıplayan house",
+        "jackin haus"
+      ],
+      "en": [
+        "jackin house",
+        "jacking house"
+      ]
+    },
+    "tags": [
+      "swing",
+      "syncopation",
+      "bass",
+      "call-response"
+    ],
+    "sourceIds": [
+      "traxsource-jackin",
+      "beatport-house"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Dört kick üstünde kesik cevap vuruşları; 2 ve 4 hissi korunur.",
+      "groove": "Swing çağrışımı için eşit sekizlikler yerine uzun-kısa alt bölüm seç; kick sabit.",
+      "bass": "Tekrar eden kısa bas cümlesi, akorun boş bıraktığı yerde cevap verir.",
+      "timbre": "Kısa triangle/saw stabs; gerçek funk/disco sample yok, özgün notalar kullan.",
+      "harmony": "Az akorla hareketli vuruş yerleri; son notayı değiştirerek bir sonraki ölçüyü çağır.",
+      "arrangement": "Dört ölçü sabit fikir, dördüncüde boşluk/cevap; ardından aynı hook geri gelir."
+    },
+    "distinctions": [
+      {
+        "genreId": "disco-house",
+        "detail": "Disco-house referans döngüsü yerine bu özgün alıştırmada bas/vurgu sıçraması önceliklidir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "lofi-house",
+    "title": "Lo-fi House",
+    "family": "house",
+    "genreId": "lofi-house",
+    "aliases": {
+      "tr": [
+        "lofi haus",
+        "tozlu house",
+        "lo fi house"
+      ],
+      "en": [
+        "lofi house",
+        "lo-fi house"
+      ]
+    },
+    "tags": [
+      "warm",
+      "chord",
+      "nostalgic",
+      "space"
+    ],
+    "sourceIds": [
+      "brainfeeder-lofi"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Basit house nabzı; az sayıda yumuşak üst vurgu.",
+      "groove": "Tekrar eden sakin figürde küçük gain farkları; rastgele gecikme yağmuru değil.",
+      "bass": "Yuvarlak sine/filtreli triangle bas; kick kuyruğuna alan bırak.",
+      "timbre": "Sıcaklık düşük cutoff ve yumuşak envelope ile yaklaşılır; tape/noise/crackle motor desteği yok.",
+      "harmony": "Seyrek yedili akor ve ortak üst ses; nostalji için belirli duyguyu garanti etme.",
+      "arrangement": "Aynı motifi register/yoğunluk farkıyla döndür; tüm katmanları sürekli açık tutma."
+    },
+    "distinctions": [
+      {
+        "genreId": "deep-house",
+        "detail": "Lo-fi doku seçimi house armonisini değiştirmek zorunda değildir; düşük ses seviyesiyle karıştırılmamalı."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
   }
 ]

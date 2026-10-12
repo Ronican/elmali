@@ -469,5 +469,149 @@
       "recipe": "pending",
       "listening": "pending"
     }
+  },
+  {
+    "id": "hypnotic-techno",
+    "title": "Hypnotic Techno",
+    "family": "techno",
+    "genreId": "hypnotic-techno",
+    "aliases": {
+      "tr": [
+        "hipnotik tekno",
+        "hipnotik techno"
+      ],
+      "en": [
+        "hypnotic techno"
+      ]
+    },
+    "tags": [
+      "repetition",
+      "motif",
+      "variation",
+      "space"
+    ],
+    "sourceIds": [
+      "artefakt-hypnotic",
+      "beatport-raw"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Dört vuruş kick sabit kalsın; kısa üst figür farklı aksanla dönsün.",
+      "groove": "Tek figür tanınana dek tekrar; her 4–8 ölçüde yalnız bir vurgu veya filtre değişimi.",
+      "bass": "Kısa pedal bası kick aralarına yerleştir; uzun sub kuyruğu birikmesin.",
+      "timbre": "Sınırlı synth rengi ve ölçülü yankı; her katmanı aynı anda açma.",
+      "harmony": "Az notalı motif; çok akor değişimi yerine bir notanın beklenmedik cevabı.",
+      "arrangement": "Giriş, yoğunlaşma, bir ölçü nefes ve motif dönüşü; büyük drop zorunlu değil."
+    },
+    "distinctions": [
+      {
+        "genreId": "minimal-techno",
+        "detail": "Minimal sade eleman sayısına; hipnotik yaklaşım tekrar içindeki algısal değişime odaklanır."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "raw-deep-techno",
+    "title": "Raw / Deep Techno",
+    "family": "techno",
+    "genreId": "raw-deep-techno",
+    "aliases": {
+      "tr": [
+        "ham derin tekno",
+        "ham tekno"
+      ],
+      "en": [
+        "raw deep techno",
+        "raw techno"
+      ]
+    },
+    "tags": [
+      "raw",
+      "pulse",
+      "bass",
+      "contrast"
+    ],
+    "sourceIds": [
+      "beatport-raw"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Düz kick ve tok kısa perküsyon önerisi; hız tek başına kimlik değildir.",
+      "groove": "İki ölçülük aksan kalıbı; ikinci ölçü sonunda bir sus yeterli olabilir.",
+      "bass": "Tek kök etrafında kısa, koyu bas; kick ile aynı anda sürekli sub bindirme.",
+      "timbre": "Ham doku isteğini düşük filtreli sawtooth ile yaklaşıkla; distortion desteklenmiyor.",
+      "harmony": "Pedal nota ve küçük aralık gerilimi; çözümü seyrek kök dönüşüyle kur.",
+      "arrangement": "Doku ile yoğunluğu ayrı değiştir; ara bölümde üst vuruşları çıkar."
+    },
+    "distinctions": [
+      {
+        "genreId": "peak-driving-techno",
+        "detail": "Mağaza sınıflamasında peak-time çizgisinden ayrılır; önerimiz büyük yükseliş yerine doku/pulse odaklıdır."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
+  },
+  {
+    "id": "ambient-techno",
+    "title": "Ambient Techno",
+    "family": "techno",
+    "genreId": "ambient-techno",
+    "aliases": {
+      "tr": [
+        "atmosferik tekno",
+        "ambiyans tekno"
+      ],
+      "en": [
+        "ambient techno"
+      ]
+    },
+    "tags": [
+      "pad",
+      "atmosphere",
+      "space",
+      "harmony"
+    ],
+    "sourceIds": [
+      "blackdog-ambient",
+      "artefakt-hypnotic"
+    ],
+    "reviewedAt": "2026-10-12",
+    "status": "sourced",
+    "origin": "Dated source-informed original production study; suggested musical choices, not universal genre rules.",
+    "license": "Original project synthesis; referenced works remain with their rightsholders.",
+    "attributes": {
+      "rhythm": "Hafif ama duyulur nabız; üst ritimde suslar atmosferi korur.",
+      "groove": "Uzun tınıların altında sade kısa vurgu; yoğunluğu en başta doldurma.",
+      "bass": "Seyrek kök/fifth hareketi; pad ile aynı kalın register paylaşılmasın.",
+      "timbre": "Yumuşak girişli sine/triangle pad; alan hissi ölçülü delay ile.",
+      "harmony": "İki ortak ses taşıyan akorlar; üst ses küçük adımlarla yer değiştirsin.",
+      "arrangement": "Dört/sekiz ölçüde bir katman aç; son bölüm başa dönüş için gerilimi azaltır."
+    },
+    "distinctions": [
+      {
+        "genreId": "hypnotic-techno",
+        "detail": "Atmosferik doku ve uzun nota alanı daha ön planda; mutlaka ritimsiz veya yavaş değildir."
+      }
+    ],
+    "coverage": {
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending"
+    }
   }
 ]

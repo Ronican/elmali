@@ -13,17 +13,24 @@ test('shared source IDs reuse exact canonical provenance instead of replacing tr
   }
 });
 
-test('five original roles have pinned, hash-bound actual runtime evidence and retain listening pending', () => {
+test('original recipes separate unverified candidates from pinned hash-bound runtime evidence and listening', () => {
+  expect(corpus.recipes).toHaveLength(25);
+  expect(new Set(corpus.recipes.map(recipe => recipe.code)).size).toBe(corpus.recipes.length);
   expect(new Set(corpus.recipes.flatMap(recipe => recipe.tags)).size).toBeGreaterThan(5);
   for (const role of ['drum', 'bass', 'melody', 'effects', 'arrangement']) expect(corpus.recipes.some(recipe => recipe.tags.includes(role))).toBe(true);
   for (const recipe of corpus.recipes) {
-    expect(recipe.status).toBe('runtime_verified');
-    expect(recipe.validation.runtime).toBe('passed');
     expect(recipe.engineVersion).toBe(ENGINE_VERSION);
     expect(recipe.sampleManifestVersion).toBe(SAMPLE_MANIFEST_VERSION);
     expect(recipe.listening).toBe('pending');
     expect(recipe.license).toBe('CC0-1.0');
     expect(recipe.sourceIds.every(id => corpus.sources.some(source => source.id === id))).toBe(true);
+    if (recipe.status === 'candidate') {
+      expect(recipe.validation.runtime).toBe('pending');
+      expect(recipe.validation.checkedAt).toBeNull();
+      continue;
+    }
+    expect(recipe.status).toBe('runtime_verified');
+    expect(recipe.validation.runtime).toBe('passed');
     const evidence = JSON.parse(readFileSync(recipe.validation.evidence, 'utf8')) as { id: string; codeHash: string; engineVersion: string; sampleManifestVersion: string; checkedAt: string; bpm: number; health: { check: { status: string } } };
     expect(evidence.id).toBe(recipe.id);
     expect(evidence.codeHash).toBe(createHash('sha256').update(recipe.code).digest('hex'));

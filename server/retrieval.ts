@@ -50,7 +50,7 @@ function date(value: unknown) {
   text(value, 32);
   if (!/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z)?$/.test(value) || !Number.isFinite(Date.parse(value))) throw invalid();
 }
-function normalize(value: string) {
+export function normalizeKnowledgeText(value: string) {
   return value.replaceAll('ı', 'i').replaceAll('İ', 'I').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 }
@@ -92,7 +92,7 @@ export function validateCorpus(value: unknown): asserts value is KnowledgeCorpus
       if (!['techno', 'house'].includes(item.family)) throw invalid();
       text(item.title, 128); text(item.origin); text(item.license); date(item.reviewedAt);
       object(item.aliases); strings(item.aliases.tr, 16); strings(item.aliases.en, 16);
-      if (!item.aliases.tr.length || !item.aliases.en.length || [...item.aliases.tr, ...item.aliases.en].some(alias => !normalize(alias))) throw invalid();
+      if (!item.aliases.tr.length || !item.aliases.en.length || [...item.aliases.tr, ...item.aliases.en].some(alias => !normalizeKnowledgeText(alias))) throw invalid();
       strings(item.tags, 16); strings(item.sourceIds, 6);
       if (!item.sourceIds.length || item.sourceIds.some(id => !sourceIds.has(id))) throw invalid();
       if (item.bpm !== undefined) {
@@ -141,11 +141,11 @@ export function createRetrieval(store: ReturnType<typeof createStore>) {
           db.prepare('DELETE FROM knowledge_item_sources WHERE itemId=?').run(item.id);
           for (const sourceId of new Set(item.sourceIds)) db.prepare('INSERT INTO knowledge_item_sources VALUES (?,?)').run(item.id, sourceId);
           db.prepare('DELETE FROM knowledge_aliases WHERE itemId=?').run(item.id);
-          const aliases = [...new Set([item.title, ...item.aliases.tr, ...item.aliases.en].map(normalize))];
+          const aliases = [...new Set([item.title, ...item.aliases.tr, ...item.aliases.en].map(normalizeKnowledgeText))];
           for (const alias of aliases) db.prepare('INSERT INTO knowledge_aliases VALUES (?,?)').run(item.id, alias);
           db.prepare('DELETE FROM knowledge_fts WHERE itemId=?').run(item.id);
           const content = 'attributes' in item ? [...Object.values(item.attributes), ...item.distinctions.map(d => d.detail)].join(' ') : item.purpose;
-          db.prepare('INSERT INTO knowledge_fts VALUES (?,?,?,?)').run(item.id, normalize(item.title), aliases.join(' '), normalize(`${content} ${item.tags.join(' ')}`));
+          db.prepare('INSERT INTO knowledge_fts VALUES (?,?,?,?)').run(item.id, normalizeKnowledgeText(item.title), aliases.join(' '), normalizeKnowledgeText(`${content} ${item.tags.join(' ')}`));
         }
       }
       db.prepare('INSERT INTO knowledge_corpus VALUES (1,?) ON CONFLICT(singleton) DO UPDATE SET version=excluded.version').run(corpus.version);
@@ -153,7 +153,7 @@ export function createRetrieval(store: ReturnType<typeof createStore>) {
   }
   function search(request: RetrievalQuery): RetrievalResult {
     object(request); text(request.query, 512);
-    const query = normalize(request.query); const tokens = query.split(' ');
+    const query = normalizeKnowledgeText(request.query); const tokens = query.split(' ');
     if (!query || tokens.length > 32) throw invalid();
     if (request.family !== undefined && !['techno', 'house'].includes(request.family)) throw invalid();
     if (request.genreId !== undefined) assertId(request.genreId);

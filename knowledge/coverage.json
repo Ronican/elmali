@@ -1,13 +1,13 @@
 {
-  "version": "2026-10-11.1",
-  "reviewedAt": "2026-10-11",
+  "version": "2026-10-12.1",
+  "reviewedAt": "2026-10-12",
   "scope": "Dated initial inventory: overlapping musical families, not exhaustive or universal taxonomy.",
   "counts": {
-    "genres": 22,
-    "techno": 10,
-    "house": 12,
-    "sources": 17,
-    "sourcedKnowledge": 22,
+    "genres": 28,
+    "techno": 13,
+    "house": 15,
+    "sources": 33,
+    "sourcedKnowledge": 28,
     "runtimeVerifiedRecipes": 0,
     "listeningReviewed": 0
   },
@@ -18,11 +18,10 @@
   },
   "interpretation": "Traits are concise source-informed production suggestions, not mandatory boundaries. TR aliases include original descriptive query aids, not claims of historically official Turkish genre names.",
   "gaps": [
-    "All catalog recipes await engine/sample-version-specific evidence from audio owner.",
-    "All listening reviews pending; cited reference records were not listened to in this task.",
-    "Raw/deep/hypnotic techno, schranz, ambient techno, electro/bass/future/organic/lo-fi/tribal/jackin house and regional hybrids need separate sourced cards.",
-    "No authorized samples, community code collection or whole copyrighted work ingested.",
-    "Strudel cycles source is a technical reference, not proof any musical recipe ran."
+    "This catalog-only matrix does not import recipe runtime evidence; current runtime coverage is exposed by the product knowledge summary.",
+    "All human listening reviews pending.",
+    "Schranz, electro/bass/future/tribal house and regional hybrids remain future sourced coverage; this is not an exhaustive taxonomy.",
+    "No third-party recordings, community code or sample packs imported."
   ],
   "genres": [
     {
@@ -403,6 +402,112 @@
       "queries": {
         "tr": "afro house müziği",
         "en": "afro house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "hypnotic-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "artefakt-hypnotic",
+        "beatport-raw"
+      ],
+      "queries": {
+        "tr": "hipnotik tekno",
+        "en": "hypnotic techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "raw-deep-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-raw"
+      ],
+      "queries": {
+        "tr": "ham derin tekno",
+        "en": "raw deep techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "ambient-techno",
+      "family": "techno",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "blackdog-ambient",
+        "artefakt-hypnotic"
+      ],
+      "queries": {
+        "tr": "atmosferik tekno",
+        "en": "ambient techno"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "organic-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "beatport-organic",
+        "beatport-downtempo-split"
+      ],
+      "queries": {
+        "tr": "organik house",
+        "en": "organic house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "jackin-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "traxsource-jackin",
+        "beatport-house"
+      ],
+      "queries": {
+        "tr": "zıplayan house",
+        "en": "jackin house"
+      },
+      "recipeIds": [],
+      "validationIds": [],
+      "listeningEvidence": []
+    },
+    {
+      "genreId": "lofi-house",
+      "family": "house",
+      "knowledge": "sourced",
+      "recipe": "pending",
+      "listening": "pending",
+      "sourceIds": [
+        "brainfeeder-lofi"
+      ],
+      "queries": {
+        "tr": "lofi haus",
+        "en": "lofi house"
       },
       "recipeIds": [],
       "validationIds": [],

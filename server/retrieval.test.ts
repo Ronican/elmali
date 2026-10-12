@@ -52,7 +52,7 @@ it('coverage enumerates all sourced families with distinct pending recipe/listen
   const coverage = JSON.parse(readFileSync(new URL('../knowledge/coverage.json', import.meta.url), 'utf8'));
   expect(coverage.version).toBe(catalog.version);
   expect(coverage.genres.map((entry: { genreId: string }) => entry.genreId).sort()).toEqual(catalog.cards.map(card => card.id).sort());
-  expect(coverage.counts).toMatchObject({ genres: 22, techno: 10, house: 12, sources: catalog.sources.length, sourcedKnowledge: 22, runtimeVerifiedRecipes: 0, listeningReviewed: 0 });
+  expect(coverage.counts).toMatchObject({ genres: 28, techno: 13, house: 15, sources: catalog.sources.length, sourcedKnowledge: 28, runtimeVerifiedRecipes: 0, listeningReviewed: 0 });
   for (const card of catalog.cards) {
     const entry = coverage.genres.find((entry: { genreId: string }) => entry.genreId === card.id);
     expect(entry).toMatchObject({ knowledge: 'sourced', recipe: 'pending', listening: 'pending', sourceIds: card.sourceIds, recipeIds: [], validationIds: [], listeningEvidence: [] });
@@ -60,11 +60,11 @@ it('coverage enumerates all sourced families with distinct pending recipe/listen
     expect(catalog.cards.some(other => card.distinctions[0].genreId === other.id)).toBe(true);
     for (const sourceId of card.sourceIds) {
       const source = catalog.sources.find(source => source.id === sourceId)!;
-      expect(source.status).toBe('sourced'); expect(source.accessedAt).toBe('2026-10-11');
+      expect(source.status).toBe('sourced'); expect(source.accessedAt).toMatch(/^2026-10-(11|12)$/);
       expect(source.license).toContain('No redistribution grant');
     }
   }
-  expect(new Set(catalog.cards.map(card => JSON.stringify(card.attributes))).size).toBe(22);
+  expect(new Set(catalog.cards.map(card => JSON.stringify(card.attributes))).size).toBe(28);
   const retrieval = createRetrieval(open(directory())); retrieval.ingest(catalog);
   expect(retrieval.search({ query: 'house', engineVersion: '1.2.6', sampleManifestVersion: 'v1' }).recipes).toEqual([]);
 });

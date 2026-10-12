@@ -2,8 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { createStore } from './store.ts';
+import { codeHash, createStore } from './store.ts';
 import { loadProductContext } from './product-context.ts';
+import { buildCompositionContext } from './compose.ts';
 
 it('loads reviewed packaged catalog and exact T09 evidence idempotently without deleting learned records', () => {
   const dir = mkdtempSync(join(tmpdir(), 'elmali-product-context-'));
@@ -17,6 +18,28 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
     loadProductContext(store);
     expect(first.knowledge.snapshot().sources.find(source => source.id === before.sources[0].id)?.status).toBe('rejected');
     expect(first.knowledge.snapshot().cards).toHaveLength(before.cards.length);
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+it('delivers sourced musical foundations and runtime limits through the actual packaged composition input', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-musical-context-')); const store = createStore({ dataDir: dir });
+  try {
+    const product = loadProductContext(store);
+    const compose = (request: string) => buildCompositionContext({ briefInput: { projectId: 'music-project', request,
+      draft: { projectId: 'music-project', code: '', codeHash: codeHash(''), version: 0, updatedAt: '2026-10-12' }, messages: [], proposals: [] },
+      retrieval: product.knowledge.retrieval, engineVersion: product.engineVersion, sampleManifest: product.sampleManifest, skill: product.skill });
+    const soulful = compose('Ruhlu soulful house: yedili akorlar, motif, senkop ve soru cevap.');
+    expect(soulful.skill?.text).toContain('Voice leading');
+    expect(soulful.skill?.text).toContain('Witek');
+    expect(soulful.inventory.sourceIds).toContain('ableton-sevenths');
+    expect(soulful.inventory.sourceIds).toContain('witek-groove');
+    expect(soulful.context).not.toContain('Instrument name, musical role');
+    const unsupported = compose('Strudel MIDI OSC sample network ve Csound özellikleri');
+    expect(unsupported.skill?.text).toContain('Outside runtime: no devices');
+    expect(unsupported.skill?.text).toContain('Xenharmonic');
+    expect(unsupported.skill?.text).toContain('Mondo');
+    expect(unsupported.validation).toContain('not_run');
+    product.knowledge.markSource('ableton-sevenths', 'rejected', 'test owner withdrawal');
+    expect(compose('Yedili akorlar').skill?.text).not.toContain('Voice leading');
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 it('packaged artifact tampering fails closed and learned records survive repeated startup imports', async () => {

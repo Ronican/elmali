@@ -1,5 +1,5 @@
 {
-  "version": "elmali-strudel-recipes-v1",
+  "version": "elmali-strudel-recipes-v2",
   "sources": [
     {
       "id": "strudel-cycles",
@@ -51,6 +51,370 @@
       "accessedAt": "2026-10-11",
       "license": "Documentation license not established; link and original paraphrase only, no copied examples",
       "evidence": "Official sequence, rest, subdivision and cycle-alternation notation reference.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-sevenths",
+      "title": "Learning Music: Seventh chords",
+      "url": "https://learningmusic.ableton.com/advanced-topics/seventh-chords.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Adding a seventh changes chord colour; major, minor and dominant sevenths have different interval structures.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-voicings",
+      "title": "Learning Music: Voicings",
+      "url": "https://learningmusic.ableton.com/advanced-topics/voicings.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Chord pitches may be arranged in different registers; voicing changes the sound without necessarily changing the chord identity.",
+      "status": "sourced"
+    },
+    {
+      "id": "defected-soulfuric",
+      "title": "The Sound Of Soulfuric, Vol. 2",
+      "url": "https://store.defected.com/en-eu/products/the-sound-of-soulfuric-vol-2",
+      "publisher": "Defected / Soulfuric",
+      "author": "Defected label description (no individual byline shown)",
+      "origin": "label",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Vocal-led, groove-focused records with strong songwriting and soulful roots.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-notes",
+      "title": "Learning Music: Keys and scales",
+      "url": "https://learningmusic.ableton.com/notes-and-scales/keys-and-scales.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Notes form a chosen pitch collection around a tonal centre; scales constrain possibilities rather than specify a melody.",
+      "status": "sourced"
+    },
+    {
+      "id": "gold-expectation",
+      "title": "Predictability and Uncertainty in the Pleasure of Music: A Reward for Learning?",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31636112/",
+      "publisher": "Journal of Neuroscience / PubMed",
+      "author": "Benjamin P. Gold et al.",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Primary study abstract: intermediate predictability and uncertainty were associated with musical pleasure under the tested model/listener conditions. Repeat a learnable idea and vary it deliberately is our compositional inference, not a guaranteed outcome.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-parallel",
+      "title": "Making Music: Parallel Harmony",
+      "url": "https://makingmusic.ableton.com/parallel-harmony",
+      "publisher": "Ableton",
+      "author": "Dennis DeSantis",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "House chord movement can preserve voicing through parallel transposition.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-tech-house",
+      "title": "Beatport’s Definitive History of Tech House",
+      "url": "https://www.beatportal.com/articles/60692-beatports-definitive-history-of-tech-house",
+      "publisher": "Beatportal",
+      "author": "Harold Heath",
+      "origin": "editorial",
+      "publishedAt": "2021-09-03",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Stripped arrangements, substantial bass and house shuffle with techno influences.",
+      "status": "sourced"
+    },
+    {
+      "id": "witek-groove",
+      "title": "Syncopation, Body-Movement and Pleasure in Groove Music",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094446",
+      "publisher": "PLOS ONE",
+      "author": "Maria A. G. Witek et al.",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "2014 drum-break experiment: moderate syncopation received higher movement/pleasure ratings than extremes. Context-dependent result, not a universal music-quality score; 2015 stimulus correction retained findings.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-house",
+      "title": "Beatport’s Definitive History of House Music",
+      "url": "https://www.beatportal.com/articles/299799-beatports-definitive-history-of-house-music",
+      "publisher": "Beatportal",
+      "author": "Joe Muggs",
+      "origin": "editorial",
+      "publishedAt": "2021-06-02",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Chicago roots; garage shuffle; progressive structures; disco loop traditions.",
+      "status": "sourced"
+    },
+    {
+      "id": "traxsource-jackin",
+      "title": "Traxsource Jackin House catalog",
+      "url": "https://www.traxsource.com/genre/15/jackin-house/top",
+      "publisher": "Traxsource",
+      "author": "Traxsource",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "First-party catalog establishes Jackin House as its own category. Rhythm/voicing suggestions in our card are original exercises, not transcriptions or measured traits of the chart.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-organic",
+      "title": "Beatport launches Organic House/Downtempo",
+      "url": "https://www.beatportal.com/articles/294235-beatport-launches-new-organic-house-downtempo-genre",
+      "publisher": "Beatport",
+      "author": "Beatport staff",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "2020 first-party genre launch describes deeper, meditative house and overlapping scenes; a separate 2025 Downtempo page supersedes the combined store label.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-downtempo-split",
+      "title": "Beatport creates standalone Downtempo page",
+      "url": "https://www.beatportal.com/articles/880398-beatport-creates-standalone-genre-page-for-downtempo",
+      "publisher": "Beatport",
+      "author": "Beatport",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "2025 retailer update separates Downtempo from Organic House; slower tempo alone does not make a track organic house.",
+      "status": "sourced"
+    },
+    {
+      "id": "brainfeeder-lofi",
+      "title": "Ross From Friends: Family Portrait",
+      "url": "https://ninjatune.net/release/ross-from-friends/family-portrait",
+      "publisher": "Brainfeeder / Ninja Tune",
+      "author": "Brainfeeder release notes and Felix Clary Weatherall",
+      "origin": "label",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Label describes layered production, warm saturated sonics, melodic funk and an evolution from lo-fi. Original exercise approximates warmth with filtering; no recording, vocal or licensed sample is imported.",
+      "status": "sourced"
+    },
+    {
+      "id": "kitty-afro",
+      "title": "Introducing: Kitty Amor",
+      "url": "https://www.beatportal.com/articles/118617-introducing-kitty-amor",
+      "publisher": "Beatportal",
+      "author": "Becca Inglis interviewing Kitty Amor",
+      "origin": "artist",
+      "publishedAt": "2023-10-30",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "African percussion and South African cultural roots; avoid flattening regional traditions.",
+      "status": "sourced"
+    },
+    {
+      "id": "roland-french",
+      "title": "Listening Guide: French House",
+      "url": "https://articles.roland.com/listening-guide-french-house/",
+      "publisher": "Roland",
+      "author": "Stefan Wyeth",
+      "origin": "manufacturer",
+      "publishedAt": "2025-07-10",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "French touch combines funk/disco samples, synth bass and Roland drum machines.",
+      "status": "sourced"
+    },
+    {
+      "id": "poldoore-french",
+      "title": "French House — Poldoore creator description",
+      "url": "https://samples.landr.com/packs/french-house-2",
+      "publisher": "LANDR Samples / Poldoore",
+      "author": "Poldoore (creator pack description)",
+      "origin": "artist",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Creator describes filtered disco grooves, analog bass and melodic loops; no samples downloaded.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-micro",
+      "title": "Seven Minimal/Deep Tech Tracks You May Have Missed",
+      "url": "https://www.beatportal.com/playlists/549493-the-7-best-minimal-deep-tech-tracks-on-beatport-you-may-have-missed",
+      "publisher": "Beatportal",
+      "author": "Raphael Pujol",
+      "origin": "editorial",
+      "publishedAt": "2020-10-09",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Search-index excerpt: selected microhouse example uses tight swing, rims and restrained harmony; direct page timed out.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-minimal",
+      "title": "Learning Music: Robert Hood — Ride",
+      "url": "https://learningmusic.ableton.com/make-melodies/ride.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music (no individual byline shown)",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Few instruments; repeating notes; subtle timbral evolution rather than harmonic changes.",
+      "status": "sourced"
+    },
+    {
+      "id": "strudel-factories",
+      "title": "Strudel pattern constructors",
+      "url": "https://strudel.cc/learn/factories/",
+      "publisher": "Strudel",
+      "author": "Strudel contributors",
+      "origin": "official-docs",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "cat/slowcat advances patterns by cycle; seq/fastcat fits them within a cycle; stack layers; weighted and stepwise constructors need alignment awareness.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-techno",
+      "title": "Beatport’s Definitive History of Techno",
+      "url": "https://www.beatportal.com/articles/40294-beatports-definitive-history-of-techno",
+      "publisher": "Beatportal",
+      "author": "Marcus Barnes",
+      "origin": "editorial",
+      "publishedAt": "2021-03-24",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Detroit lineage; Birmingham industrial sound; melodic Afterlife scene.",
+      "status": "sourced"
+    },
+    {
+      "id": "artefakt-hypnotic",
+      "title": "Artefakt: Undertow production interview",
+      "url": "https://www.ableton.com/en/blog/download-the-live-set-of-artefakts-new-track/",
+      "publisher": "Ableton",
+      "author": "Nick Lapien interviewed by Joseph S. Joyce",
+      "origin": "artist",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Artist describes overlapping short percussion figures, subtle processing, dub effects and hands-on timing. Downloaded stems/Live Set are not used; those carry educational-only limits.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-raw",
+      "title": "Beatport is Expanding its Techno Categories",
+      "url": "https://www.beatportal.com/articles/440314-beatport-is-expanding-its-techno-categories",
+      "publisher": "Beatport",
+      "author": "Beatport",
+      "origin": "institution",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "First-party catalog decision distinguishes Raw/Deep/Hypnotic techno from Peak Time/Driving/Hard; this is a dated retailer taxonomy, not a universal boundary.",
+      "status": "sourced"
+    },
+    {
+      "id": "blackdog-ambient",
+      "title": "The Black Dog: From Rothko to Roland to Ableton",
+      "url": "https://www.ableton.com/en/blog/the-black-dog-rothko-to-roland-to-ableton/",
+      "publisher": "Ableton",
+      "author": "The Black Dog interview",
+      "origin": "artist",
+      "publishedAt": null,
+      "accessedAt": "2026-10-12",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Artists discuss a conceptual record combining melodic ambient textures with propulsive rhythms and drum machines. Used as an example of ambient/techno overlap, not a fixed genre definition.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-dub",
+      "title": "Designing Dub Chords with El Choop/Pizza Hotline",
+      "url": "https://www.ableton.com/en/blog/designing-dub-chords-in-ableton-live-with-el-chooppizza-hotline/",
+      "publisher": "Ableton",
+      "author": "Joseph Joyce interviewing Harry Jones / El Choop",
+      "origin": "artist",
+      "publishedAt": "2024-03-26",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Minor chord sampling; filtered sends, echo, reverb and gradual modulation.",
+      "status": "sourced"
+    },
+    {
+      "id": "ableton-dub-bass",
+      "title": "Learning Music: Rhythm & Sound — Never Tell You",
+      "url": "https://learningmusic.ableton.com/make-basslines/never-tell-you.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music (no individual byline shown)",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Bass provides the central repeating element of this dub-techno example.",
+      "status": "sourced"
+    },
+    {
+      "id": "roland-303",
+      "title": "303 Day: history of the TB-303 and acid",
+      "url": "https://www.roland.com/us/promos/303day/",
+      "publisher": "Roland",
+      "author": "Roland editorial team (no individual byline shown)",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Phuture and Chicago acid; resonance, slides and filter-driven bass mutation.",
+      "status": "sourced"
+    },
+    {
+      "id": "beatport-peak",
+      "title": "Producing Peak Time Techno",
+      "url": "https://www.beatportal.com/articles/783088-step-by-step-guide-to-producing-techno-peak-time-driving-in-the-style-of-layton-giordani-eli-brown-and-adam-beyer",
+      "publisher": "Beatportal",
+      "author": "donsergioalonso",
+      "origin": "editorial",
+      "publishedAt": "2024-12-16",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Driving bass, hard drums, repeating synth hooks and tension/release arrangements.",
+      "status": "sourced"
+    },
+    {
+      "id": "sims-hardgroove",
+      "title": "Ben Sims: Doing the thing I love, on my own terms",
+      "url": "https://undertonmusic.com/en/ben-sims-doing-the-thing-i-love-on-my-own-terms-to-the-best-of-my-ability-for-as-long-as-possible/",
+      "publisher": "Underton",
+      "author": "Agata Omelańska interviewing Ben Sims",
+      "origin": "artist",
+      "publishedAt": "2025-10-22",
+      "accessedAt": "2026-10-11",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "evidence": "Sims describes funk, raw house, jacking, hip-hop sampling and DJ tools.",
       "status": "sourced"
     }
   ],
@@ -276,6 +640,953 @@
         "runtime": "passed",
         "evidence": "knowledge/strudel/evidence/elmali-techno-arrangement.json",
         "checkedAt": "2026-10-11T12:21:26.397Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-soulful-house-keys",
+      "title": "Soulful house common-tone seventh chords",
+      "family": "house",
+      "genreId": "soulful-house",
+      "aliases": {
+        "tr": [
+          "Ruhlu yedili akorlar"
+        ],
+        "en": [
+          "soulful seventh chords"
+        ]
+      },
+      "tags": [
+        "soulful-house",
+        "harmony",
+        "chord",
+        "seventh",
+        "warm",
+        "voice-leading",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-sevenths",
+        "ableton-voicings",
+        "defected-soulfuric",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst stabs = stack(note(\"<a3 f3> ~ ~ <a3 f3>\"), note(\"c4 ~ ~ c4\"), note(\"e4 ~ ~ e4\"), note(\"<g4 a4> ~ ~ <g4 a4>\"))\n  .s(\"triangle\").attack(0.01).decay(0.18).sustain(0.16).release(0.12).cutoff(1800).gain(0.11);\nstabs",
+      "purpose": "Warm Am7/Fmaj7 colours keep two upper tones while a lower voice changes; a short chord answer leaves room for a singer-like melody. Keyboard-role approximation, not piano or Rhodes audio.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-deep-house-conversation",
+      "title": "Deep house bass and motif conversation",
+      "family": "house",
+      "genreId": "deep-house",
+      "aliases": {
+        "tr": [
+          "Derin house bas melodi soru cevap"
+        ],
+        "en": [
+          "deep house bass melody conversation"
+        ]
+      },
+      "tags": [
+        "deep-house",
+        "bass",
+        "melody",
+        "call-response",
+        "motif",
+        "space",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-notes",
+        "gold-expectation",
+        "ableton-parallel",
+        "beatport-tech-house",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.26);\nconst bass = note(\"~ ~ a1 ~ ~ e2 ~ <g2 a2>\").s(\"triangle\").decay(0.1).sustain(0.1).release(0.06).gain(0.2);\nconst melody = note(\"a4 c5 ~ ~ e5 ~ <d5 c5> ~\").s(\"sine\").decay(0.12).sustain(0.12).release(0.08).gain(0.15);\nstack(drums, bass, melody)",
+      "purpose": "A two-bar A-minor melody asks on early beats; the bass answers late, with a stable kick and a different final melody note. Rhythm stays recognizable across the answer.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-garage-house-swing",
+      "title": "Garage house long-short subdivision pocket",
+      "family": "house",
+      "genreId": "garage-house",
+      "aliases": {
+        "tr": [
+          "Garage house sekme ve senkoplu bas"
+        ],
+        "en": [
+          "garage house swing pocket"
+        ]
+      },
+      "tags": [
+        "garage-house",
+        "drum",
+        "swing",
+        "syncopation",
+        "bass",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "witek-groove",
+        "beatport-house",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.25);\nconst ticks = note(\"[c6 ~ c6]*4\").s(\"triangle\").decay(0.02).sustain(0).release(0.02).gain(\"0.07 0.04\");\nconst bass = note(\"~ a1 ~ e2 a1 ~ g2 ~\").s(\"sawtooth\").cutoff(700).decay(0.08).sustain(0.1).release(0.04).gain(0.16);\nstack(drums, ticks, bass)",
+      "purpose": "An explicit ternary long-short upper subdivision contrasts with straight kicks. Bass leaves the first kick clear; no tempo changes or random timing are needed.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-jackin-house-bounce",
+      "title": "Jackin house answering stabs",
+      "family": "house",
+      "genreId": "jackin-house",
+      "aliases": {
+        "tr": [
+          "Zıplayan house bas ve akor cevabı"
+        ],
+        "en": [
+          "jackin house answering stabs"
+        ]
+      },
+      "tags": [
+        "jackin-house",
+        "bass",
+        "chord",
+        "syncopation",
+        "call-response",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "traxsource-jackin",
+        "beatport-house",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.27);\nconst bass = note(\"~ c2 c3 ~ ~ c2 ~ <bb2 g2>\").s(\"triangle\").decay(0.08).sustain(0.05).release(0.03).gain(0.2);\nconst stabs = stack(note(\"~ eb4 ~ ~\"), note(\"~ g4 ~ ~\"), note(\"~ bb4 ~ ~\")).s(\"square\").cutoff(1400).decay(0.05).sustain(0).release(0.04).gain(0.065);\nstack(drums, bass, stabs)",
+      "purpose": "Short octave bass punches answer sparse minor chord stabs; the second bar changes the last bass note. Original groove exercise, not a sampled funk loop.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-organic-house-answer",
+      "title": "Organic house soft percussion and melodic answer",
+      "family": "house",
+      "genreId": "organic-house",
+      "aliases": {
+        "tr": [
+          "Organik house yumuşak soru cevap"
+        ],
+        "en": [
+          "organic house soft melodic answer"
+        ]
+      },
+      "tags": [
+        "organic-house",
+        "percussion",
+        "melody",
+        "call-response",
+        "warm",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "beatport-organic",
+        "beatport-downtempo-split",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.23);\nconst percussion = note(\"c3 ~ g3 ~ ~ c3 ~ g3\").s(\"triangle\").decay(0.045).sustain(0).release(0.03).gain(\"0.13 0.08\");\nconst melody = note(\"~ a4 c5 ~ ~ e5 ~ <d5 a4>\").s(\"sine\").decay(0.14).sustain(0.1).release(0.1).gain(0.14);\nstack(drums, percussion, melody)",
+      "purpose": "Low/high synthetic percussion trades space with a pentatonic answer; the final note resolves every second bar. Acoustic-like roles use original synth tones, no acoustic recording.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-lofi-house-soft-voicing",
+      "title": "Lo-fi house restrained chord colours",
+      "family": "house",
+      "genreId": "lofi-house",
+      "aliases": {
+        "tr": [
+          "Tozlu house sıcak akor çevrimi"
+        ],
+        "en": [
+          "lofi house warm chord voicing"
+        ]
+      },
+      "tags": [
+        "lofi-house",
+        "chord",
+        "harmony",
+        "warm",
+        "space",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "brainfeeder-lofi",
+        "ableton-sevenths",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.22);\nconst bass = note(\"<a1 f2> ~ ~ ~\").s(\"sine\").decay(0.2).sustain(0.2).release(0.08).gain(0.2);\nconst keys = stack(note(\"~ c4 ~ c4\"), note(\"~ e4 ~ e4\"), note(\"~ <g4 a4> ~ <g4 a4>\")).s(\"triangle\").cutoff(1100).attack(0.03).decay(0.2).sustain(0.12).release(0.16).gain(0.1);\nstack(drums, bass, keys)",
+      "purpose": "A quiet upper common tone connects two seventh voicings above a sparse bass. Filtering suggests softer colour; no tape/noise/saturation emulation is claimed.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-afro-house-interlock",
+      "title": "Afro house interlocking percussion study",
+      "family": "house",
+      "genreId": "afro-house",
+      "aliases": {
+        "tr": [
+          "Afro house iç içe perküsyon"
+        ],
+        "en": [
+          "afro house interlocking percussion"
+        ]
+      },
+      "tags": [
+        "afro-house",
+        "percussion",
+        "drum",
+        "syncopation",
+        "bass",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "witek-groove",
+        "kitty-afro",
+        "defected-soulfuric",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.26);\nconst low = note(\"c3 ~ ~ g3 ~ ~ c3 ~\").s(\"triangle\").decay(0.055).sustain(0).release(0.04).gain(0.14);\nconst high = note(\"~ ~ c6 ~ c6 ~ ~ c6\").s(\"triangle\").decay(0.018).sustain(0).release(0.02).gain(0.055);\nconst bass = note(\"a1 ~ ~ ~ ~ e2 ~ g2\").s(\"sine\").decay(0.13).sustain(0.1).release(0.05).gain(0.18);\nstack(drums, low, high, bass)",
+      "purpose": "An original three-accent upper figure crosses a four-kick pulse while the bass leaves gaps. This generic study does not claim an authentic named African rhythmic tradition.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-disco-house-octaves",
+      "title": "Disco house octave bass and chord punctuation",
+      "family": "house",
+      "genreId": "disco-house",
+      "aliases": {
+        "tr": [
+          "Disco house oktav bas"
+        ],
+        "en": [
+          "disco house octave bass"
+        ]
+      },
+      "tags": [
+        "disco-house",
+        "bass",
+        "octave",
+        "chord",
+        "variation",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-notes",
+        "beatport-house",
+        "roland-french",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.25);\nconst bass = note(\"c2 c3 ~ g2 c2 c3 ~ <bb2 g2>\").s(\"sawtooth\").cutoff(1000).decay(0.07).sustain(0.12).release(0.04).gain(0.14);\nconst stabs = stack(note(\"~ e4 ~ ~\"), note(\"~ g4 ~ ~\"), note(\"~ b4 ~ ~\")).s(\"triangle\").decay(0.09).sustain(0.1).release(0.05).gain(0.09);\nstack(drums, bass, stabs)",
+      "purpose": "Octave movement gives a bass hook; sparse triad punctuation avoids doubling every bass attack. Final bass note varies across two bars; no disco recording sampled.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-french-house-filter-motion",
+      "title": "French house per-note filter development",
+      "family": "house",
+      "genreId": "french-house",
+      "aliases": {
+        "tr": [
+          "French house filtre hareketi"
+        ],
+        "en": [
+          "french house filter motion"
+        ]
+      },
+      "tags": [
+        "french-house",
+        "chord",
+        "filter",
+        "variation",
+        "dynamics",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "roland-french",
+        "poldoore-french",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.26);\nconst stabs = stack(note(\"c4 ~ c4 c4\"), note(\"e4 ~ e4 e4\"), note(\"g4 ~ g4 g4\")).s(\"sawtooth\").cutoff(\"<650 900 1400 950>\").decay(0.08).sustain(0.08).release(0.04).gain(\"0.075 0.05 0.06\");\nstack(drums, stabs)",
+      "purpose": "A repeated original chord rhythm changes brightness over four bars while accents stay fixed. This uses legal per-event cutoff, not a sampled disco loop or sidechain compressor.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-tech-house-pocket",
+      "title": "Tech house kick bass pocket",
+      "family": "house",
+      "genreId": "tech-house",
+      "aliases": {
+        "tr": [
+          "Tech house kick bas boşluğu"
+        ],
+        "en": [
+          "tech house kick bass pocket"
+        ]
+      },
+      "tags": [
+        "tech-house",
+        "bass",
+        "drum",
+        "space",
+        "syncopation",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "beatport-tech-house",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.29);\nconst bass = note(\"~ c2 ~ c2 ~ eb2 ~ <g1 bb1>\").s(\"square\").cutoff(700).decay(0.07).sustain(0.08).release(0.025).gain(0.13);\nconst ticks = note(\"~ c6 ~ ~ ~ c6 ~ ~\").s(\"triangle\").decay(0.025).sustain(0).release(0.02).gain(0.06);\nstack(drums, bass, ticks)",
+      "purpose": "A short bass plays between kicks, and an upper tick fills only alternate offbeats. The role separation supplies a pocket without unsupported sidechain processing.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-microhouse-negative-space",
+      "title": "Microhouse sparse changing answer",
+      "family": "house",
+      "genreId": "microhouse",
+      "aliases": {
+        "tr": [
+          "Microhouse boşluk ve kısa cevap"
+        ],
+        "en": [
+          "microhouse negative space"
+        ]
+      },
+      "tags": [
+        "microhouse",
+        "space",
+        "percussion",
+        "variation",
+        "minimal",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "beatport-micro",
+        "ableton-minimal",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.22);\nconst detail = note(\"c5 ~ ~ ~ ~ <g5 eb5> ~ ~\").s(\"triangle\").decay(0.035).sustain(0).release(0.035).gain(0.12).pan(\"0.4 0.6\");\nconst bass = note(\"c2 ~ ~ ~\").s(\"sine\").decay(0.09).sustain(0.1).release(0.04).gain(0.17);\nstack(drums, detail, bass)",
+      "purpose": "An intentionally sparse pitched tick motif has a two-bar ending over soft kicks. Silence is an active part of the hook; this is not silence from failed sample loading.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-progressive-house-form",
+      "title": "Progressive house 30-bar motif return",
+      "family": "house",
+      "genreId": "progressive-house",
+      "aliases": {
+        "tr": [
+          "Progressive house gelişen otuz ölçü"
+        ],
+        "en": [
+          "progressive house thirty bar development"
+        ]
+      },
+      "tags": [
+        "progressive-house",
+        "development",
+        "motif",
+        "tension",
+        "release",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "gold-expectation",
+        "strudel-factories",
+        "beatport-house",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.25);\nconst bass = note(\"a1 ~ e2 ~\").s(\"triangle\").decay(0.12).sustain(0.1).release(0.04).gain(0.18);\nconst motif = note(\"a4 ~ c5 e5\").s(\"sine\").decay(0.1).sustain(0.12).release(0.08).gain(0.14);\nconst answer = note(\"a4 ~ d5 c5\").s(\"sine\").decay(0.1).sustain(0.12).release(0.08).gain(0.14);\nslowcat(...Array(4).fill(drums), ...Array(8).fill(stack(drums,bass,motif)), ...Array(8).fill(stack(drums,bass,answer)), ...Array(6).fill(stack(drums,bass)), ...Array(4).fill(stack(drums,bass,motif)))",
+      "purpose": "Thirty normal-rate bars: 4 intro, 8 motif, 8 altered answer, 6 reduced space, 4 return. At 120 BPM the entire 60-second horizon is deliberate, including the last-to-first transition.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-detroit-techno-motif",
+      "title": "Detroit techno two-bar melodic identity",
+      "family": "techno",
+      "genreId": "detroit-techno",
+      "aliases": {
+        "tr": [
+          "Detroit tekno melodik motif"
+        ],
+        "en": [
+          "detroit techno melodic motif"
+        ]
+      },
+      "tags": [
+        "detroit-techno",
+        "melody",
+        "motif",
+        "variation",
+        "bass",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "gold-expectation",
+        "beatport-techno",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.27);\nconst bass = note(\"c2 ~ g1 ~\").s(\"sine\").decay(0.1).sustain(0.1).release(0.04).gain(0.19);\nconst melody = note(\"c4 eb4 ~ g4 ~ <bb4 ab4> <g4 eb4> ~\").s(\"sawtooth\").cutoff(1700).decay(0.09).sustain(0.1).release(0.06).gain(0.12);\nstack(drums, bass, melody)",
+      "purpose": "An original minor melodic cell keeps its opening and changes the last two notes; the bass supplies a steady home pitch. Development comes from a remembered shape, not a continuous scale run.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-hypnotic-techno-rotation",
+      "title": "Hypnotic techno accent rotation",
+      "family": "techno",
+      "genreId": "hypnotic-techno",
+      "aliases": {
+        "tr": [
+          "Hipnotik tekno dönen vurgu"
+        ],
+        "en": [
+          "hypnotic techno rotating accent"
+        ]
+      },
+      "tags": [
+        "hypnotic-techno",
+        "motif",
+        "repetition",
+        "variation",
+        "percussion",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "artefakt-hypnotic",
+        "beatport-raw",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.27);\nconst motif = note(\"c4 eb4 g4\").s(\"triangle\").decay(0.055).sustain(0).release(0.04).gain(\"<0.16 0.11 0.13 0.1>\").cutoff(\"<1100 1500 1300 1000>\");\nconst bass = note(\"c2 ~ ~ c2\").s(\"sine\").decay(0.08).sustain(0.08).release(0.03).gain(0.17);\nstack(drums, motif, bass)",
+      "purpose": "A fixed three-note figure repeats while a four-step accent pattern changes its emphasis; the kick anchors the bar. Bounded repetition develops interest without randomizing every note.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-raw-deep-techno-pulse",
+      "title": "Raw deep techno restrained low pulse",
+      "family": "techno",
+      "genreId": "raw-deep-techno",
+      "aliases": {
+        "tr": [
+          "Ham derin tekno bas nabzı"
+        ],
+        "en": [
+          "raw deep techno low pulse"
+        ]
+      },
+      "tags": [
+        "raw-deep-techno",
+        "bass",
+        "pulse",
+        "space",
+        "contrast",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "beatport-raw",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.28);\nconst bass = note(\"~ c2 ~ ~ c2 ~ ~ bb1\").s(\"square\").cutoff(500).decay(0.06).sustain(0.06).release(0.03).gain(0.13);\nconst upper = note(\"c5 ~ ~ ~ ~ g4 ~ ~\").s(\"triangle\").decay(0.04).sustain(0).release(0.025).gain(0.09);\nstack(drums, bass, upper)",
+      "purpose": "Low filtered square notes answer a stable kick with a sparse upper counterpulse. Raw here describes an original stripped texture; it does not claim unavailable distortion.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-ambient-techno-pad",
+      "title": "Ambient techno common-tone pad",
+      "family": "techno",
+      "genreId": "ambient-techno",
+      "aliases": {
+        "tr": [
+          "Atmosferik tekno yumuşak pad"
+        ],
+        "en": [
+          "ambient techno soft pad"
+        ]
+      },
+      "tags": [
+        "ambient-techno",
+        "pad",
+        "harmony",
+        "space",
+        "voice-leading",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "blackdog-ambient",
+        "ableton-voicings",
+        "artefakt-hypnotic",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.2);\nconst pad = stack(note(\"<a3 f3>\"), note(\"c4\"), note(\"e4\")).s(\"sine\").attack(0.3).decay(0.3).sustain(0.45).release(0.4).gain(0.11);\nconst melody = note(\"~ ~ <g5 e5> ~\").s(\"triangle\").attack(0.04).release(0.18).gain(0.09);\nstack(drums, pad, melody)",
+      "purpose": "A gentle three-voice pad moves one lower note while holding common upper tones over a quiet pulse. Sustained atmosphere is created with synth envelopes, not a string sample.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-dub-techno-space",
+      "title": "Dub techno voiced echo and bass space",
+      "family": "techno",
+      "genreId": "dub-techno",
+      "aliases": {
+        "tr": [
+          "Dub tekno akor yankısı ve boşluk"
+        ],
+        "en": [
+          "dub techno chord echo space"
+        ]
+      },
+      "tags": [
+        "dub-techno",
+        "chord",
+        "effects",
+        "space",
+        "harmony",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-voicings",
+        "ableton-dub",
+        "ableton-dub-bass",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.25);\nconst bass = note(\"c2 ~ ~ g1\").s(\"sine\").decay(0.12).sustain(0.12).release(0.05).gain(0.18);\nconst stabs = stack(note(\"~ eb4 ~ ~\"), note(\"~ g4 ~ ~\"), note(\"~ bb4 ~ ~\")).s(\"triangle\").cutoff(1400).decay(0.06).sustain(0).release(0.04).gain(0.1).delay(0.22).delaytime(0.375).delayfeedback(0.32);\nstack(drums, bass, stabs)",
+      "purpose": "Three short minor voices leave a long rest for restrained delay answers; bass stays mostly dry. Echo has room to decay before the next stab rather than masking every beat.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-acid-techno-contour",
+      "title": "Acid techno stepped filter contour",
+      "family": "techno",
+      "genreId": "acid-techno",
+      "aliases": {
+        "tr": [
+          "Asit tekno bas filtre çizgisi"
+        ],
+        "en": [
+          "acid techno bass filter contour"
+        ]
+      },
+      "tags": [
+        "acid-techno",
+        "bass",
+        "filter",
+        "tension",
+        "variation",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "roland-303",
+        "beatport-peak",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.27);\nconst bass = note(\"c2 ~ c3 bb2 c2 db2 c2 ~\").s(\"sawtooth\").cutoff(\"650 950 1400 800\").resonance(2).decay(0.075).sustain(0.05).release(0.035).gain(0.14);\nstack(drums, bass)",
+      "purpose": "A repeating chromatic approach returns to C as per-note cutoff rises then falls. The sawtooth approximates an acid role; it is not a TB-303 circuit, slide or distortion emulation.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-hardgroove-techno-response",
+      "title": "Hardgroove techno contrasting percussion answers",
+      "family": "techno",
+      "genreId": "hardgroove-techno",
+      "aliases": {
+        "tr": [
+          "Hardgroove tekno perküsyon cevabı"
+        ],
+        "en": [
+          "hardgroove techno percussion answer"
+        ]
+      },
+      "tags": [
+        "hardgroove-techno",
+        "drum",
+        "percussion",
+        "syncopation",
+        "dynamics",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "witek-groove",
+        "sims-hardgroove",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.29);\nconst low = note(\"c3 ~ g3 ~ ~ c3 ~ g3\").s(\"triangle\").decay(0.05).sustain(0).release(0.025).gain(\"0.14 0.085\");\nconst high = note(\"~ c6 ~ c6 c6 ~ ~ c6\").s(\"triangle\").decay(0.016).sustain(0).release(0.02).gain(\"0.045 0.065\");\nstack(drums, low, high)",
+      "purpose": "Lower and upper synthetic percussion alternate around the kick, with quieter secondary accents. Groove comes from interlocking roles; the reference tempo is a study, not a genre speed rule.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-minimal-techno-small-change",
+      "title": "Minimal techno one-note variation",
+      "family": "techno",
+      "genreId": "minimal-techno",
+      "aliases": {
+        "tr": [
+          "Minimal tekno küçük motif değişimi"
+        ],
+        "en": [
+          "minimal techno small motif change"
+        ]
+      },
+      "tags": [
+        "minimal-techno",
+        "motif",
+        "minimal",
+        "variation",
+        "space",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-minimal",
+        "strudel-mini",
+        "strudel-synths"
+      ],
+      "reviewedAt": "2026-10-12",
+      "status": "candidate",
+      "origin": "Original Elmali T17 composition; source-informed musical exercise, no community pattern, recording or research stimulus copied.",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 120,
+        "descriptive": true
+      },
+      "code": "setcpm(30);\nconst drums = s(\"elmali_kick*4\").gain(0.25);\nconst motif = note(\"c4 ~ ~ <c4 eb4>\").s(\"square\").cutoff(\"<950 1200>\").decay(0.045).sustain(0).release(0.035).gain(0.11);\nstack(drums, motif)",
+      "purpose": "One sparse pitch figure repeats; only its final note and brightness alternate. Leaving an empty beat makes the return legible and limits unnecessary layers.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-kick-v1",
+      "validation": {
+        "runtime": "pending",
+        "evidence": "Awaiting owned isolated browser motor validation; source review is not runtime or listening proof.",
+        "checkedAt": null
       },
       "listening": "pending"
     }

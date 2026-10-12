@@ -1,0 +1,45 @@
+# T17 — Musical knowledge and composition context
+
+Task `task_3420f1bd46b1`, Dispatch `ctx_47183f6a9136`, Run `run_6e9b9369b377`. Worker branch `Ronican/elmali-musical-knowledge`; initial HEAD verified exactly `8d96a1f509afc2d27f1220d13c099583de635ae6`, clean tree. Date: 2026-10-12. Coordinator owns integration and historical T15 acceptance.
+
+## Result and ownership
+
+- Existing catalog/schema retained: 22 → 28 sourced genre cards (13 techno, 15 house), 17 → 33 catalog sources; product also merges the three existing Strudel recipe sources. New styles: hypnotic, raw/deep and ambient techno; organic, jackin and lo-fi house. Each has distinct rhythm/groove/bass/timbre/harmony/arrangement suggestions, TR/EN aliases and a neighbouring-style distinction.
+- Original recipe inventory: 5 → 25, spanning 22 genre IDs. Twenty new CC0 exercises cover seventh voicings, common tones, bass/drum space, long-short subdivisions, interlocking percussion, melody answers, accents, filter changes, sparse motifs and a complete 30-bar development/return. No third-party pattern, song, recording or research stimulus copied.
+- Reviewed skill core plus at most two selected focused references reach `buildCompositionContext`: harmony/notes/scales, groove/development/research, instrument timbre, and the complete dated official Strudel capability-family map. Selected reference provenance enters citeable source inventory. Hashes cover every reference; withdrawn sources suppress their references. Nothing is installed from a community skill.
+- Retrieval now includes the latest musical edit alongside genre history and expands bounded TR/EN musical terms. Early explicit harmony, timbre and phrase constraints survive history condensation. Existing six-card/three-recipe budgets, source trust, exact engine/sample filtering, JSON data boundary and immutable draft remain intact.
+- User preference received from coordinator: creative freedom, no fixed favourite artists or taste profile. “Sen seç / beni şaşırt” delegates a choice; skill instructs composing rather than repeatedly forcing clarification. The orchestrator owns the T19 clarification envelope; internal candidate validation stays four-field.
+
+Changed ownership stays within `knowledge/**`, `skills/strudel/**`, composition/brief/retrieval/product-context and corresponding tests, `tests/strudel-examples.test.ts`, this report. No dependencies, package/lock, migrations, shared contracts, plan/todo or live provider changed. Coordinator prerequisite commits are recorded separately below.
+
+## Source review and license boundaries
+
+All new sources accessed 2026-10-12. `knowledge/sources.json` contains URL, publisher/author, original short evidence, access date and conservative redistribution status; original recipe license is CC0-1.0, while original knowledge prose does not relicense referenced works or the Strudel engine.
+
+| Evidence | Use / limit |
+|---|---|
+| [Official Strudel mini notation/navigation](https://strudel.cc/learn/mini-notation/), [constructors](https://strudel.cc/learn/factories/), [controls](https://strudel.cc/functions/value-modifiers/) and linked family pages | Complete family map grounded in public docs and installed worker/event boundary. Pure transforms are conditional on legal output; unfamiliar functions are not declared verified. No upstream example copied. |
+| [Ableton notes/scales](https://learningmusic.ableton.com/notes-and-scales/keys-and-scales.html), [sevenths](https://learningmusic.ableton.com/advanced-topics/seventh-chords.html), [voicings](https://learningmusic.ableton.com/advanced-topics/voicings.html), [inversions](https://learningmusic.ableton.com/advanced-topics/inversions.html) | Plain-language foundations and original explicit-note studies; no song examples transcribed. |
+| [Ableton Learning Synths](https://learningsynths.ableton.com/en/) and [official introduction](https://www.ableton.com/en/blog/new-in-learning-synths-export-to-live-record-your-creations-and-more/) | Waveforms, envelopes, filters, articulation and instrument roles; interactive lesson audio not captured or listened to. |
+| [Witek et al., 2014](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094446), [2015 correction](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0139409) | Moderate syncopation finding for tested drum-breaks; corrected stimuli not copied. Not a universal quality score or proof of Elmali musical success. |
+| [Gold et al., 2019 primary abstract](https://pubmed.ncbi.nlm.nih.gov/31636112/) | Predictability/uncertainty result informs an explicitly labelled compositional inference: establish an idea, vary it purposefully. Full PMC page challenged automated access; no claim of full-text inspection. |
+| [Beatport raw/deep taxonomy](https://www.beatportal.com/articles/440314-beatport-is-expanding-its-techno-categories), [Artefakt artist interview](https://www.ableton.com/en/blog/download-the-live-set-of-artefakts-new-track/), [Black Dog artist interview](https://www.ableton.com/en/blog/the-black-dog-rothko-to-roland-to-ableton/) | Techno variants and practical examples; original suggested exercises, not immutable definitions. Artist Live Sets/stems were not downloaded; Artefakt's educational-only asset terms are retained as a limit. |
+| [Organic-house launch](https://www.beatportal.com/articles/294235-beatport-launches-new-organic-house-downtempo-genre), [2025 Downtempo split](https://www.beatportal.com/articles/880398-beatport-creates-standalone-genre-page-for-downtempo), [Traxsource Jackin catalog](https://www.traxsource.com/genre/15/jackin-house/top), [Brainfeeder release notes](https://ninjatune.net/release/ross-from-friends/family-portrait) | First-party genre/record examples. Chart listing establishes a category, not measured groove characteristics. Original house exercises are not transcriptions or claims that these records were listened to. |
+
+Community review: [karmaterminal/strudel-music](https://github.com/karmaterminal/strudel-music) advertises MIT project code but separate sample rights; its README documents two differing Node renderers, unsupported effects, local code execution, sample downloads and Discord token integration. These do not satisfy Elmali's isolated controller boundary, so no renderer, integration, sample, pattern or install script was imported. [calvinw/strudel-llm-docs](https://github.com/calvinw/strudel-llm-docs) advertises MIT and composition documentation plus a hosted MCP/WebSocket play/edit interface; its remote playback and agent setup were not installed or called. Both were assessed as architectural/reference examples, not trusted product packages. Repository license labels do not grant rights to every embedded musical work.
+
+## Validation log
+
+1. Environment setup: first test attempt reported `vitest: command not found`; this was not RED. `npm ci --ignore-scripts` restored the existing lockfile dependencies, no package/lock change.
+2. RED: `ELMALI_TEST_PORT=4323 npm test -- server/brief.test.ts server/compose.test.ts server/retrieval.test.ts --no-file-parallelism` → 4 expected assertion failures / 92 passing. Early harmony/form constraints were absent, the latest edit was replaced by an old genre sentence, and two Turkish harmony queries returned no recipe.
+3. GREEN: same command → 96/96; typecheck, lint, diff check passed. Commit `aa60460` isolates this fix.
+4. RED: focused reference tests → 2 expected failures / 12 passing: relevant reference never reached skill text; withdrawn/unselected reference payload leaked into composition data. GREEN after bounded selection and provenance filtering → 91/91 compose/retrieval tests.
+5. Expanded corpus/context checkpoint: 138/138 tests across brief, compose, retrieval, product-context, knowledge and example metadata; typecheck/lint/diff check passed. The additional packaged integration test demonstrates actual loaded theory/capability text and citations, plus source withdrawal.
+
+## Runtime evidence checkpoint
+
+New recipes are candidates until actual isolated Chromium motor validation succeeds. Source review, syntax-looking text, unit fixtures or pre-existing recipe checks are not new runtime proof. All recipes keep human listening pending. Product startup imports only exact hash-bound reviewed runtime evidence; edited or candidate recipes cannot enter the trusted example inventory.
+
+Coordinator granted exclusive browser/audio ownership on port 4323 after T16 cleanup. Prerequisites: audio calibration + scalable recipe harness `120e3d8b3f1b63fe3df55ece7112b9db3b102016`, fixture shutdown cleanup `f5291cd`. Those belong to coordinator/audio owner and must not be cherry-picked a second time as T17 work during integration.
+
+Further runtime/full-suite results and cleanup evidence are recorded below when completed. No live Codex generation or human listening occurred; T15.3 remains open. Engine/sample/event allowlists are unchanged. Public REPL MIDI/network/sampler/tempo/device/export features remain outside this runtime; conditional core transformations are not blanket promises.
