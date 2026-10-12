@@ -13,7 +13,7 @@
 | AGT-05 | Proje başına tek aktif run; ilk sürümde uygulama genelinde tek foreground üretim. | Çift gönderim/iki sekme ikinci kontrolsüz tur açmaz. |
 | AGT-06 | İptal parent ve bütün child işleri kapsar; eski olaylar aktif sonuç olmaz. | İptalden sonra gelen child sonucunda kod/öneri değişmez. |
 | AGT-07 | Fast/Standard gerçek bütçe farkı uygular; doğrulama gereklilikleri aynıdır. | Sahte saat/yanıtlarla bütçe, onarım ve alt görev sınırları test edilir. |
-| AGT-08 | İzin soruları ve kullanıcı soruları açık durumla UI'a iletilir; cevap yoksa işlem varsayılan onaylanmaz. | Gecikmiş cevap, iptal ve bağlantı kopmasında izin uygulanmaz. |
+| AGT-08 | İzin soruları ve kullanıcı soruları açık durumla UI'a iletilir; cevap yoksa işlem varsayılan onaylanmaz. Belirsiz beste niyeti bir tur kısa, teori gerektirmeyen seçenek/serbest yanıt sorularıyla netleştirilebilir. | Gecikmiş cevap, iptal ve bağlantı kopmasında izin uygulanmaz; cevap aynı taslak snapshot'ı ve kalan aktif bütçeyle sürdürür. |
 | AGT-09 | Yeniden bağlantı olayları tekrar oynatır, model işini tekrar başlatmaz. | SSE kopup dönünce tek üretim ve tutarlı konuşma görünür. |
 
 ## Başlatma ve erişim

@@ -7,6 +7,7 @@ import type { BriefInput } from './brief.ts';
 import { loadProjectPreferences, type PreferenceProjection } from './preferences.ts';
 
 export type RunRecord = Run & { inputRequests?: InputRequest[]; foregroundHeld?: boolean; assistantMessageId?: string;
+  clarification?: { requestId: string; prompt: string; questions: NonNullable<InputRequest['questions']>; answers?: Record<string, string[]> };
   runtimeId?: string; composition?: ReturnType<typeof buildCompositionContext>; compositionInput?: { briefInput: BriefInput; projectPreferences: PreferenceProjection; decisions: unknown[]; durationSeconds: number }; durationSeconds?: number };
 export const activeRun = (run: Run) => ['queued', 'running', 'waiting_input'].includes(run.status);
 export interface StartRunCommand { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string }

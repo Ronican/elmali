@@ -22,11 +22,16 @@ provider.startTurn = async options => {
   }
   foreground = ids;
   const current = ++ticket;
-  const { snapshot, composition } = JSON.parse(options.input);
+  const { snapshot, composition, clarificationAllowed } = JSON.parse(options.input);
   setTimeout(() => {
     if (current !== ticket) return;
     emit(ids, { type: 'delta', text: 'Ritim hazırlanıyor…' });
     if (snapshot.message.includes('bekle')) return;
+    if (snapshot.message.includes('birlikte') && clarificationAllowed) {
+      emit(ids, { type: 'finished', status: 'completed', text: JSON.stringify({ code: '', explanation: 'Yönünü birlikte seçelim.', samples: [], sourceIds: [],
+        clarification: { prompt: 'Nasıl hissettirsin?', questions: [{ id: 'mood', question: 'Rahat mı, hareketli mi olsun?', options: ['Sıcak ve rahat', 'Karanlık ve hareketli', 'Sen seç'] }] } }) });
+      return;
+    }
     if (snapshot.message.includes('soru')) {
       emit(ids, { type: 'input', request: { requestId: 'tempo-question', kind: 'question', prompt: 'Tempo seçin' }, questions: [{ id: 'tempo', question: 'Hangi tempo?', options: ['120', '128'] }] });
       return;
