@@ -147,6 +147,15 @@ it('never includes withdrawn skill reference sources or lets reference text esca
     references: [{ ...reference, sources: [{ ...source, status: 'rejected', reason: 'withdrawn' }] }] } });
   expect(rejected.context).not.toContain('Reference injection');
 });
+it('rejects oversized or invalid focused reference packages before building a prompt', () => {
+  const options = input(); const source = options.retrieval.search({ query: 'house' }).sources[0];
+  const reference = { id: 'harmony', keywords: ['house'], text: 'Original bounded reference.', sources: [source] };
+  for (const references of [Array(13).fill(reference), [reference, reference], [{ ...reference, keywords: [] }],
+    [{ ...reference, text: 'x'.repeat(12 * 1024 + 1) }], [{ ...reference, sources: [] }],
+    [{ ...reference, sources: [{ ...source, url: 'javascript:alert(1)' }] }]]) {
+    expect(() => buildCompositionContext({ ...options, skill: { ...options.skill, references } })).toThrow();
+  }
+});
 it('rejects external or traversing sample paths and duplicate sample inventory names', () => {
   const options = input();
   for (const path of ['https://other.invalid/kick.wav', '/audio/../token', '/audio/%2e%2e/token', '//audio/kick.wav']) {

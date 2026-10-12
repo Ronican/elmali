@@ -12,12 +12,30 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
   try {
     const first = loadProductContext(store);
     expect(first.knowledge.snapshot().cards.length).toBeGreaterThan(10);
-    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(5);
+    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(25);
     const before = first.knowledge.snapshot();
     first.knowledge.markSource(before.sources[0].id, 'rejected', 'withdrawn by owner');
     loadProductContext(store);
     expect(first.knowledge.snapshot().sources.find(source => source.id === before.sources[0].id)?.status).toBe('rejected');
     expect(first.knowledge.snapshot().cards).toHaveLength(before.cards.length);
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+it.each([
+  ['Sıcak yedili akorlar', 'chord'],
+  ['Warm seventh chords', 'chord'],
+  ['Hipnotik tekno motif', 'motif'],
+  ['Tech house senkoplu bas', 'bass'],
+  ['Dub techno chord echo', 'chord'],
+  ['Progressive house gelişen otuz ölçü', 'development'],
+])('retrieves a relevant genuinely checked role for %s', (query, tag) => {
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-musical-retrieval-')); const store = createStore({ dataDir: dir });
+  try {
+    const product = loadProductContext(store);
+    const result = product.knowledge.retrieval.search({ query, engineVersion: product.engineVersion, sampleManifestVersion: product.sampleManifest.version });
+    expect(result.recipes.length).toBeGreaterThan(0);
+    expect(result.recipes[0].tags).toContain(tag);
+    expect(result.recipes.every(recipe => recipe.status === 'runtime_verified' && recipe.validation.runtime === 'passed')).toBe(true);
+    expect(product.knowledge.retrieval.search({ query, engineVersion: 'changed-engine', sampleManifestVersion: product.sampleManifest.version }).recipes).toEqual([]);
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 it('delivers sourced musical foundations and runtime limits through the actual packaged composition input', () => {
