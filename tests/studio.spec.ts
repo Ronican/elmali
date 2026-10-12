@@ -100,8 +100,9 @@ test('reject A, accept B and reload preserves only the accepted change', async (
   await page.reload();
   await page.getByRole('button', { name: 'Değişiklik 1 kabul et', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Çalışma kodu', exact: true })).toContainText('c3');
-  await page.reload();
   const id = await page.getByLabel('Proje seçimi').inputValue();
+  await page.reload();
+  await expect(page.getByLabel('Proje seçimi')).toHaveValue(id);
   const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
   expect(snapshot.draft.code).toBe(base.replace('c2', 'c3'));
   expect(snapshot.proposals[0].status).toBe('accepted');
@@ -300,6 +301,7 @@ test.describe('actual UI audio @audio', () => {
     const id = await page.getByLabel('Proje seçimi').inputValue(); const other = await context.newPage(); await other.goto('/'); await other.getByLabel('Proje seçimi').selectOption(id);
     await other.getByRole('button', { name: 'Play', exact: true }).click();
     await expect(other.getByRole('alert')).toContainText('Başka bir sekme ses sahibi');
+    await page.locator('.project-create > summary').click();
     await page.getByLabel('Yeni proje adı').fill('Sessiz yeni proje'); await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
     await expect(page.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses duruyor');
     await other.getByRole('button', { name: 'Play', exact: true }).click(); await expect(other.getByRole('status', { name: 'Ses durumu', exact: true })).toContainText('Ses çalıyor');

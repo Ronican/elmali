@@ -11,6 +11,7 @@ test('create project, manually edit CodeMirror, reload and reopen another projec
   await expect(page.getByRole('status', { name: 'Kayıt durumu', exact: true })).toContainText('Kaydedildi');
   await page.reload();
   await expect(editor).toHaveText('s("bd*4")');
+  await page.locator('.project-create > summary').click();
   await page.getByRole('textbox', { name: 'Yeni proje adı' }).fill('İkinci seans');
   await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
   await expect(editor).toHaveText('');

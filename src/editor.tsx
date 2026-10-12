@@ -23,13 +23,13 @@ export function CodeEditor({ value, label, onChange, onSave, disabled = false, o
   useLayoutEffect(() => { callbacks.current = { onChange, onSave }; });
   useLayoutEffect(() => {
     const editor = new EditorView({ parent: host.current!, state: EditorState.create({ doc: value, extensions: [
-      lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), javascript(), syntaxHighlighting(highlighting),
+      lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), javascript(), syntaxHighlighting(highlighting), EditorView.lineWrapping,
       editable.current.of([EditorView.editable.of(!disabled), EditorState.readOnly.of(disabled), EditorView.contentAttributes.of({ 'aria-readonly': String(disabled) })]),
       ...(original !== undefined ? [unifiedMergeView({ original, mergeControls: false, gutter: true })] : []),
       EditorView.contentAttributes.of({ 'aria-label': label, role: 'textbox', 'aria-multiline': 'true', spellcheck: 'false' }),
       keymap.of([{ key: 'Mod-s', run: () => { callbacks.current.onSave?.(); return true; } }, { key: 'Mod-Alt-n', run: goToNextChunk }, { key: 'Mod-Alt-p', run: goToPreviousChunk }, ...defaultKeymap, ...historyKeymap]),
       EditorView.updateListener.of(update => { if (update.docChanged && !replacing.current) callbacks.current.onChange(update.state.doc.toString()); }),
-      EditorView.theme({ '&': { height: '100%', color: '#eeeef0', backgroundColor: '#18181b' }, '.cm-scroller': { overflow: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, monospace', fontSize: '13px', lineHeight: '1.8' }, '.cm-content': { padding: '16px 0', caretColor: '#b8d99a' }, '.cm-gutters': { backgroundColor: '#18181b', color: '#909398', border: 'none', paddingRight: '12px' }, '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#232529' }, '&.cm-focused': { outline: 'none' }, '.cm-cursor': { borderLeftColor: '#b8d99a' }, '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#3b4931' } }, { dark: true }),
+      EditorView.theme({ '&': { height: '100%', color: 'var(--text)', backgroundColor: 'var(--editor)' }, '.cm-scroller': { overflow: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, monospace', fontSize: '14px', lineHeight: '1.8' }, '.cm-content': { padding: '16px 0', caretColor: 'var(--accent)' }, '.cm-gutters': { backgroundColor: 'var(--editor)', color: 'var(--muted)', border: 'none', paddingRight: '12px' }, '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--surface-raised)' }, '&.cm-focused': { outline: 'none' }, '.cm-cursor': { borderLeftColor: 'var(--accent)' }, '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--selection)' } }, { dark: true }),
     ] }) });
     view.current = editor;
     return () => { editor.destroy(); view.current = null; };

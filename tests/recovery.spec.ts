@@ -6,6 +6,7 @@ test('failed autosave retains local document and blocks project switching until 
   await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
   await expect(page.getByLabel('Proje seçimi').locator('option:checked')).toHaveText('Kayıt kurtarma');
   const firstId = await page.getByLabel('Proje seçimi').inputValue();
+  await page.locator('.project-create > summary').click();
   await page.getByLabel('Yeni proje adı').fill('Diğer proje');
   await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
   await expect(page.getByLabel('Proje seçimi').locator('option:checked')).toHaveText('Diğer proje');
