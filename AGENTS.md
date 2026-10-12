@@ -2,6 +2,8 @@
 
 Bu dosya repository'de çalışan koordinatör, implementasyon ve review agent'ları içindir. Kullanıcının geçerli oturum talimatları ve daha yüksek öncelikli kurallar geçerlidir. Ürünün müzik agent'ına verilen Strudel bağlamı ayrı dosyadır: [skills/strudel/SKILL.md](skills/strudel/SKILL.md).
 
+Varsayılan geliştirme dalı **`main`** (12 Ekim 2026). Yeni işleri güncel `main` üzerinden başlat; aşağıdaki entegrasyon dalı ve SHA'lar tarihsel kanıttır.
+
 ## 1. İlk okuma ve mevcut durum
 
 1. `git status --short --branch` ve `git log -1 --oneline` ile branch, SHA ve kullanıcı değişikliklerini gör. Mevcut çalışmayı silme veya üzerine yazma.

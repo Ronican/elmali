@@ -287,7 +287,7 @@ Katkı sırası:
 4. İlgili testleri çalıştır. Review açıklamasına problem, davranış, komut/sonuç, kaynak SHA ve açık riski yaz.
 5. İnceleme sonrası küçük commit'lerle entegre et. Görevi worker testiyle değil birleşmiş kod kanıtıyla kapat; README'nin tarihli sonuçlarını yalnız yeni kanıtla güncelle.
 
-İlk uygulama `integration/elmali-v1` dalında toplandı. Eski yerel `main` başlangıç planını işaretleyebilir; adına bakarak güncel ürün dalı sayma. `git status --short --branch` ve `git log -1 --oneline` ile doğrula. Push/release ayrı eylemdir; yerel test sonucu yayın yapıldığı anlamına gelmez.
+Varsayılan geliştirme dalı **`main`**. İlk uygulamanın toplandığı `integration/elmali-v1`, 12 Ekim 2026'da geçmiş korunarak `main` dalına aktarıldı; yeni işleri güncel `main` üzerinden başlat. `git status --short --branch` ve `git log -1 --oneline` ile branch/upstream durumunu doğrula. Push/release ayrı eylemdir; yerel test sonucu yayın yapıldığı anlamına gelmez.
 
 Paralel geliştirme Orca Run/Task/Dispatch ve Orca child worktree'leriyle yürüdü. 11 Ekim kapanışında 25 görev/dispatch completed, 25 worker kaynağı released; branch/worktree/transcript korundu. Bu tarihsel durumdur. Yeni görevde eski dispatch kimliğini kullanma; geçerli CLI/skill rehberini keşfet. **Orca uygulamayı çalıştırmak için ürün bağımlılığı değildir.**
 
