@@ -288,6 +288,15 @@ Doğrulama: typecheck/lint/unit/build/e2e; gerçek Codex ile sınırlı üretim/
 
 **[ ] Kontrol noktası 5:** İstenen ilk sürüm akışı çalışıyor; tüm görevler kanıtla tamamlandı veya kullanıcıyla açıkça yeniden kapsamlandı. Ölçülmemiş başarı iddiası ve gizli doğrulama açığı yok.
 
+## 12 Ekim 2026 — Studio experience
+
+- [x] **T16:** Ana ses çıkışını kalibre et; clipping koruması, mute/Stop ve pre-safety sağlık ölçümünü koru. [Rapor](../docs/reports/T16-audio-output.md).
+- [x] **T17:** Techno/house bilgisini, özgün tarifleri, nota/armoni/groove/tını ve Strudel capability rehberlerini kaynaklı genişlet; retrieval ve exact evidence/hash sınırını doğrula. 28 kart, 36 kaynak, 25 motorla doğrulanmış tarif; dinleme pending. [Rapor](../docs/reports/T17-musical-knowledge.md).
+- [x] **T18:** UI UX Pro Max ve Impeccable ile stüdyo akışını, mobil yerleşimi, erişilebilir kontrolleri ve başlangıç/soru seçeneklerini iyileştir. [Rapor](../docs/reports/T18-studio-design.md).
+- [x] **T19:** Gündelik dilde tek tur soru, serbest yanıt ve “Sen seç / Beni şaşırt” akışı; reload/receipt/lease/bütçe/iptal davranışını koru. [Rapor](../docs/reports/T19-clarification.md).
+
+Birleşmiş ürün/test kaynağı `825e34a`: **578/578 unit/sınır, 70/70 Chromium**, typecheck/lint/build geçti; [ham kanıt ve sınırlar](../docs/validation.md). Yeni gerçek Codex değerlendirmesi veya insan dinlemesi yok. Bu dört teknik kapanış **T15.3 ve kontrol 4–5'i kapatmaz**; müzikal kalite ve modelin soru seçimi ayrıca değerlendirilmelidir. [Plan](../docs/plans/2026-10-12-studio-experience.md), [üç Orca görevinin kapanışı](../docs/orchestration.md).
+
 ## Dilim bazlı TDD ve bağımlılık eşlemesi
 
 Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` gerçek sınır/SQLite/HTTP, `B` browser, `X` keşif/gerçek smoke, `S` statik/altyapı doğrulamasıdır. Davranış satırlarının bitiş kanıtı: raporda gerçek RED assertion → GREEN komutu/sonucu, commit ve entegrasyonda tekrar geçen ilgili test. X satırları gerçek deney çıktısı ister; S satırları yapay RED istemez. Worker task/dispatch/base/son commit eşlemesi docs/orchestration.md'dedir.

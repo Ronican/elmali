@@ -257,3 +257,20 @@ Worker_done msg_4f3528767f0c, task_5f86e4be84c4 ve ctx_fd5282b86dce succeeded/co
 Branch/worktree/transcript'ler sonraki inceleme için saklanır; kaynak sahipliği kapanmıştır, kullanıcı dosyası silinmedi, public push/yayın yapılmadı.140artifact SHA256 root'ta ayrı doğrulandı. Üç sentetik SQLite snapshot worker'dan root'ta aynı göreli yola COPYFILE_EXCL ile kopyalandı, hash'leri eşleşti; Git-ignore nedeniyle commit edilmedi. Final snapshot36bb45292aa70e3a0a787ed225ee1c9b9e3e630a6e409cac3fcb348014d6b6d7. Ana kalıcı kanıt `docs/evaluation/2026-10-11/final/elmali.sqlite`; üzerinde uygulama açılmamalı, dinleme için yeni kopya veya mevcut sentetik çalışma dizini kullanılmalı.
 
 Hazır sonraki iş T15.3'tür: mevcut modelde Fast60s başarısızlığını kapsamı koruyarak çözmek/ölçmek, Deep kabul boşluğunu ve insan dinlemesini kapatmak. Ürün model/efor değişikliği için kullanıcı yanıtı gelmedi; Astra/xhigh varsayılanı korunuyor. Yeni model turu/terminal tekrarını kendiliğinden başlatan açık worker veya onay kalmadı. Plan, SPEC ve todo T15.2/CP2'yi kapatır; T15.3/CP4/CP5'i açık tutar. İleride yalnız yeni, açıkça etiketli ve bütçeli gerçek değerlendirme yapılmalı; eski intent/receipt dosyaları veya başarısız run'lar üzerine yazılmamalı.
+
+## 12 Ekim 2026 — Studio experience
+
+Kullanıcı ses/müzikal bilgi/UI/soru akışı uygulamasını ve Orca koordinasyonunu açıkça istedi. `/usr/local/bin/orca` üzerinden sürümle eşleşen `orca-cli`, `orchestration`, coordinator-loop ve placement rehberleri okundu. Run `run_6e9b9369b377`, runtime `5f6505f7-894c-4a12-b665-1604e96d700e`; koordinatör `term_36b35743-00a8-4b48-a83d-4f3d9ee4939e`. Başlangıç main `4d5d433`, yerel entegrasyon branch'i `feature/studio-experience`; üç child exact base `8d96a1f509afc2d27f1220d13c099583de635ae6` doğruladı. Worker modeli mevcut Codex yapılandırmasından miras alındı (`gpt-6-astra`); override yok. Ürün modeli/eforu/bütçeleri değişmedi.
+
+| Dilim | Task / dispatch | Kaynak → entegrasyon commit'leri | Son durum |
+| --- | --- | --- | --- |
+| T16 ses | `task_849f92173c56` / `ctx_fbb61023e196` | `120e3d8` → `0bde13f`; `5e96b05` → `ff93290` | completed / released, transcript captured |
+| T17 bilgi | `task_3420f1bd46b1` / `ctx_47183f6a9136` | `aa60460` → `b48a413`; `e14e3c2` → `26997c0`; `f3bd853` → `825e34a` | completed / released, transcript captured |
+| T18 arayüz | `task_a5d2587c70ca` / `ctx_ac76b5d3ea7e` | `4aad3e1` → `50c42d9`; `76aad93` → `0cae256` | completed / released, transcript captured |
+| T19 sorular / entegrasyon | Koordinatör; ayrı dispatch yok | `a947d6c`, `9a59380`, `57e1d7f`; fixture cleanup `f5291cd`, paket assertion `9e0890e` | Kaynak entegre; birleşik kanıt validation.md |
+
+Worker_done: T16 `msg_3949bd28b814`, T17 `msg_88037036c332`, T18 `msg_215b373d4a08`. Kimlik/rapor/commit kontrolünden sonra her worker release edildi; ardından T16 `delivery_91dbb2997a08`, T17/T18 `delivery_071709a3dc13` ACK edildi. Son [worker-list](evaluation/2026-10-12/root-orca-final.json) üç released, sıfır reclaimable; [task-list](evaluation/2026-10-12/root-orca-tasks-final.json) üç completed gösterir. Branch/worktree/transcript'ler korunur. Belgelenmemiş run-complete komutu kullanılmadı; push yapılmadı.
+
+Ses kaynağı sıralı devredildi: T16 4322 → T17 4323 → koordinatör 4325. T17 `msg_1a19b6fe793c` ile gerçek browser/server PID kapanışı, boş port ve sahipli geçici DB/profile cleanup kanıtı verdi. T18 4324 yalnız sessiz fixture UI kullandı. Root 4322/4323/4324/4325/4318 boşluklarını ilgili devirlerde bağımsız kontrol etti; kullanıcının 4310 uygulamasına dokunulmadı. Birleşik test normal FixtureProvider kullanır, gerçek Codex üretimi yok. Son kaynak `825e34a`; test ve kapanış sonucu [validation](validation.md) içinde.
+
+Kullanıcı kalıcı bir müzikal yön istemedi: genel bilgi genişletildi, başlangıçta “Beni şaşırt” ve sorularda “Sen seç” politikası eklendi. Bunlar sabit zevk profili oluşturmaz. T15.3/Fast/Deep House ve insan dinlemesi açık kalır.

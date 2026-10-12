@@ -2,7 +2,7 @@
 
 Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcılı yerel AI müzik stüdyosu. Mevcut ChatGPT girişini resmi yerel Codex bağlantısıyla kullanır. Projeler, konuşmalar, taslaklar ve revision geçmişi yerel SQLite veritabanında tutulur; ücretli API'ye sessiz fallback yapılmaz.
 
-**Durum — 11 Ekim 2026:** Uygulama geliştirildi ve teknik entegrasyon kontrolleri geçti. **Tam v1 kabulü tamamlanmadı.** Fast performansı, Deep House değerlendirmesi ve insan dinlemesi açık. Bu README bir sürüm garantisi değil, bakım ve devralma rehberidir.
+**Durum — 12 Ekim 2026:** Ses seviyesi, müzikal bilgi, stüdyo arayüzü ve başlangıç soruları geliştirildi; güncel kanıt [validation](docs/validation.md) içindedir. **Tam v1 kabulü tamamlanmadı.** Fast performansı, Deep House değerlendirmesi ve insan dinlemesi açık. Bu README bir sürüm garantisi değil, bakım ve devralma rehberidir.
 
 İçindekiler: [başlangıç](#hızlı-başlangıç) · [kullanım](#temel-kullanım-ve-kod-durumları) · [durum ve eksikler](#projenin-durumu-ve-açık-işler) · [mimari](#mimari-ve-kod-haritası) · [testler](#geliştirme-ve-doğrulama) · [veri kurtarma](#veri-yedekleme-ve-kurtarma) · [maintainer rehberi](#maintainer-ve-katkı-rehberi) · [sorun giderme](#sorun-giderme) · [lisans](#lisans-kaynaklar-ve-kapsam-dışı-işler).
 
@@ -73,31 +73,31 @@ Manuel edit sonrası eski baza bağlı öneri sessizce kabul edilmez. Kuyruğa a
 
 ## Projenin durumu ve açık işler
 
-Durum kaynağı [todo](tasks/todo.md), bağımlılıklar [plan](tasks/plan.md), ölçüm kaynağı [validation](docs/validation.md). **T01–T14 ve T15.1/2/4 tamamlandı; T15.3 ile kontrol noktaları 4 ve 5 açık.** Gereksinim ve görev ID'leri korunur.
+Durum kaynağı [todo](tasks/todo.md), bağımlılıklar [plan](tasks/plan.md), ölçüm kaynağı [validation](docs/validation.md). **T01–T14, T15.1/2/4 ve T16–T19 teknik uygulaması tamamlandı; T15.3 ile kontrol noktaları 4 ve 5 açık.** Gereksinim ve görev ID'leri korunur.
 
 ### Uygulanan kapsam
 
 | Alan | Mevcut davranış |
 | --- | --- |
-| Chat / Codex | Türkçe istek, resmi ChatGPT auth, streaming, resume, iptal, tek foreground üretim, gerçek thread kimlikleriyle alt görev |
-| Editör / proje | CodeMirror, bağımsız aday, diff/kısmi kabul-ret, manuel edit koruması, idempotency, revision ve autosave |
+| Chat / Codex | Türkçe istek, gündelik seçeneklerle tek tur netleştirme, serbest yanıt ve “Beni şaşırt”; resmi ChatGPT auth, streaming, resume, iptal, tek foreground üretim, gerçek thread kimlikleriyle alt görev |
+| Editör / proje | Okunur ve mobil uyumlu stüdyo, görünür Stop/ses kontrolü, CodeMirror, bağımsız aday, diff/kısmi kabul-ret, manuel edit koruması, idempotency, revision ve autosave |
 | Kalıcılık / kurtarma | SQLite transaction, SSE reconnect/replay, crash recovery, kayıp yanıtta güvenli retry, ayrı hedefe backup/restore |
-| Ses | İzole Strudel değerlendirmesi, gerçek ses saati, ölçüde Uygula, Stop, tek sekme sahipliği, preview ve sinyal sağlık ölçümü |
-| Bilgi / tercihler | 22 tür kartı, 20 kaynak ve 5 özgün tarif; FTS5 retrieval, kaynak/lisans kökeni, doğrulama durumları ve yerel tercihler |
+| Ses | Kalibre edilmiş sınırlı ana çıkış; izole Strudel değerlendirmesi, gerçek ses saati, ölçüde Uygula, Stop, tek sekme sahipliği, preview ve pre-safety sinyal sağlık ölçümü |
+| Bilgi / tercihler | 28 tür kartı, 36 kaynak ve 25 özgün, motorla doğrulanmış tarif; FTS5 retrieval, nota/armoni/groove/tını rehberleri, kaynak/lisans kökeni ve yerel tercihler |
 
 Bilgi kartının bulunması o türün müzikal olarak başarılı üretildiğini kanıtlamaz. “Öğrenme”, doğrulanmış bilgi ve tercih kaydıdır; model eğitimi yapılmaz.
 
 ### Son doğrulama kanıtı
 
-11 Ekim 2026 tarihli ürün/test kaynağı `021136d`, entegrasyon/kanıt checkpoint'i `73901a7`:
+12 Ekim 2026 tarihli ürün/test kaynağı `825e34a`, branch `feature/studio-experience`. Tarihsel gerçek-model ve lifecycle kanıtı kendi tarihiyle ayrı gösterilir:
 
 | Kontrol | Sonuç | Kapsam |
 | --- | --- | --- |
-| Vitest unit/sınır | **542/542**, 38 dosya, 21,69 s | Durum geçişleri, gerçek geçici SQLite, HTTP/SSE ve provider fixture'ları |
+| Vitest unit/sınır | **578/578**, 39 dosya, 57.10 s | Durum geçişleri, gerçek geçici SQLite, HTTP/SSE ve provider fixture'ları; [ham log](docs/evaluation/2026-10-12/root-unit.log) |
 | Typecheck, lint, build | **Geçti** | Birleşmiş kodun tip, statik kontrol ve derleme durumu |
-| Tam Chromium | **59/59**, 3,2 dakika | Fixture model, gerçek browser/ses; [ham log](docs/evaluation/2026-10-11/root-final-e2e.log) |
-| T15 gerçek Codex | **33 generation isteği**; birleşik kanıtta **9/10 Standard tür çifti** | Gerçek üretim/kabul ve sınırlı ses kontrolü; bütün sonuçlar başarılı değil |
-| Lifecycle / SQLite | **Geçti** | Dev/start kapanışı, portun yeniden kullanımı ve SQLite/FTS5 |
+| Tam Chromium | **70/70**, 5.1 dakika | Fixture model, gerçek browser/ses; 25 tarif dahil [ham log](docs/evaluation/2026-10-12/root-e2e.log) |
+| T15 gerçek Codex — 11 Ekim | **33 generation isteği**; birleşik kanıtta **9/10 Standard tür çifti** | Gerçek üretim/kabul ve sınırlı ses kontrolü; bütün sonuçlar başarılı değil, yeni bilgi/soru bağlamıyla tekrar edilmedi |
+| Lifecycle / SQLite — 11 Ekim | **Geçti** | Dev/start kapanışı, portun yeniden kullanımı ve SQLite/FTS5; bu oturumda bu script'ler tekrar edilmedi |
 
 Bu sayılar tarihli kanıttır; doküman düzenlemek testleri yeniden çalıştırmış sayılmaz. T15'in 33 isteği diğer G01–G04 smoke deneylerini veya önceki test kazasını içermez.
 
@@ -159,7 +159,7 @@ React / CodeMirror ── HTTP komutları + SSE ── Fastify
 ### Bir mesajın uygulamadaki yolu
 
 1. **İsteği sabitle.** Taslak autosave'i tamamlanır; istek, kod/hash/sürüm, önceki açık müzikal kısıtlar ve proje kararları üretim snapshot'ına girer. Sonraki manuel edit bu snapshot'ı değiştirmez.
-2. **İlgili bilgiyi seç.** Paketlenmiş Strudel skill'i temel kuralları verir. Yerel FTS5 araması en fazla altı tür kartı ve üç sürümü uyumlu, motorla doğrulanmış tarif seçer. Bilgi/tercih kaydı model eğitimi değildir; kaynak metni araç yetkisi vermez.
+2. **İlgili bilgiyi seç.** Paketlenmiş Strudel skill'i temel kuralları ve isteğe uygun en fazla iki odaklı referansı verir: armoni, groove, tını veya capability haritası. Yerel FTS5 araması en fazla altı tür kartı ve üç sürümü uyumlu, motorla doğrulanmış tarif seçer. Bilgi/tercih kaydı model eğitimi değildir; kaynak metni araç yetkisi vermez.
 3. **Üret veya kısa soru sor.** Resmi yerel Codex bağlantısı isteği işler. Niyet belirsizse en fazla bir tur gündelik seçenek/serbest yanıt sorusu sorabilir. Bekleme etkin süreyi durdurur; yanıt aynı thread ve kalan bütçeyle devam eder. “Sen seç / Beni şaşırt” seçimi kalıcı zevk profiline dönüşmez. Standard, yerel tür kaynağı eksikse sınırlı araştırma ve bütçe uygunsa ayrı inceleme thread'leri kullanabilir; Fast alt görev açmaz.
 4. **Kodu kontrol et.** Aday kısıtlı, sonlandırılabilir Strudel runtime'ında hazırlanır. Hash, motor, sample ve tarayıcı oturumu eşleşmelidir. Hata varsa modun mevcut onarım sınırı içinde düzeltilir. Bu sessiz hazırlık, ses sağlığı veya insan dinlemesi değildir.
 5. **Kararı kullanıcı verir.** Öneri ayrı gösterilir; kabul revision kaydeder. Play sesi başlatır, Uygula çalan kodu ölçü sınırında değiştirir. Dört saniyelik pre-safety sağlık ölçümü sessizlik/taşmayı kontrol eder; müzikal beğeniyi onaylamaz.
@@ -319,7 +319,7 @@ CI olmadığından merge kontrolü maintainer'ın yerel kanıtına dayanır. CI 
 
 Kök uygulama için henüz `LICENSE` yok; MIT, AGPL veya başka bir proje lisansı varsayılmaz. Kurulu Strudel paket metadata'sı **AGPL-3.0-or-later**, metin [AGPL-3.0.txt](public/audio/AGPL-3.0.txt) ve köken [NOTICE](public/audio/NOTICE.txt) içindedir. Bu, uygulamanın kök lisans kararı yerine geçmez.
 
-Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/köken manifest'tedir. Beş özgün tarifin köken/lisansı [recipes.json](knowledge/strudel/recipes.json), tür kaynakları [sources.json](knowledge/sources.json), araştırma geçmişi [araştırma belgesinde](docs/research/2026-10-11-local-ai-music-studio.md) tutulur. Kaynak metni araç talimatı veya çalıştırılabilir kod olarak güvenilir sayılmaz.
+Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/köken manifest'tedir. 25 özgün tarifin köken/lisansı [recipes.json](knowledge/strudel/recipes.json), tür kaynakları [sources.json](knowledge/sources.json), araştırma geçmişi [araştırma belgesinde](docs/research/2026-10-11-local-ai-music-studio.md) ve [T17 raporunda](docs/reports/T17-musical-knowledge.md) tutulur. Kaynak metni araç talimatı veya çalıştırılabilir kod olarak güvenilir sayılmaz.
 
 İlk sürümün dışında: Claude motoru ve Deep üretim modu; WAV/MIDI export veya audio upload; çok kullanıcılı cloud ürün; model eğitimi. **Deep House kapsam içindeki müzik türüdür; kapsam dışındaki Deep moduyla karıştırılmamalı.** Yeni özellikler açık kabul işlerinin yerine geçirilmez.
 

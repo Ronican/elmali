@@ -1,6 +1,6 @@
 # Uygulama planı — yerel AI müzik stüdyosu
 
-Durum: T01–T14 ve T15.1/2/4 entegre ve doğrulanmış; T15.3 ile son ürün kabulü açık. 542 unit/sınır testi ve 59 Chromium testi geçti. Orca25 görev/dispatch tamamlandı,25 worker kaynağı released. Gerçek değerlendirme Fast/Deep boşluğunu ve insan dinlemesi gereğini korur. Tarih: 11 Ekim 2026.
+Durum: T01–T14, T15.1/2/4 ve yeni T16–T19 teknik uygulaması entegre ve doğrulanmış; T15.3 ile son ürün kabulü açık. `825e34a` üzerinde 578 unit/sınır ve 70 Chromium testi, typecheck/lint/build geçti. 12 Ekim Orca run'ında üç task/dispatch tamamlandı, üç worker kaynağı released; 11 Ekim tarihsel 25 görev kaydı korunur. Gerçek değerlendirme Fast/Deep boşluğunu ve insan dinlemesi gereğini korur. Tarih: 12 Ekim 2026. Yeni kapsam/kanıt: [studio planı](../docs/plans/2026-10-12-studio-experience.md), [validation](../docs/validation.md).
 
 Son DAG durumu: uygulama ve R00/R01/R02 bağımsız inceleme düzeltmeleri entegre. T15 ana40 faz ve dört sınırlı ek çağrı sonuçlandı; başarısızlıklar korunuyor. Sonraki hazır iş T15.3: mevcut modelde Fast başarısızlığının kapsamı koruyan gecikme çözümü, Deep için eksik kabul kanıtı ve paketlenmiş örneklerin kullanıcı dinlemesi. Model/efor değişimi için kullanıcı yanıtı yok; mevcut ayar korunur, sınırsız yeniden deneme yapılmaz. Görev/requirement ID'leri değişmez.
 

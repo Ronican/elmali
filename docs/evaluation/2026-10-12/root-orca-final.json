@@ -1,0 +1,252 @@
+{
+  "id": "8bb1cbc9-ba0f-4462-a126-cc69b91475d6",
+  "ok": true,
+  "result": {
+    "workers": [
+      {
+        "dispatchId": "ctx_ac76b5d3ea7e",
+        "taskId": "task_a5d2587c70ca",
+        "runId": "run_6e9b9369b377",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_35d35b23-55bd-48ec-a679-064260051c34",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_5457777e66bf",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_35d35b23-55bd-48ec-a679-064260051c34",
+          "worktreeId": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-studio-design",
+          "endpointId": "5f6505f7-894c-4a12-b665-1604e96d700e",
+          "endpointIncarnation": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-studio-design@@4cb2d948:b1469887-5b6a-46a0-8c31-30173364da0c",
+          "originDispatchId": "ctx_ac76b5d3ea7e",
+          "ownerDispatchId": "ctx_ac76b5d3ea7e",
+          "releaseRequestedAt": "2026-10-12 18:14:36",
+          "releaseCompletedAt": "2026-10-12 18:14:38",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "transcript",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_ac76b5d3ea7e",
+          "dispatchId": "ctx_ac76b5d3ea7e",
+          "taskId": "task_a5d2587c70ca",
+          "runId": "run_6e9b9369b377",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-studio-design",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_47183f6a9136",
+        "taskId": "task_3420f1bd46b1",
+        "runId": "run_6e9b9369b377",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_58ccee6a-8ab3-4acf-8880-466c881a01ed",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_2dbe3e086aa6",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_58ccee6a-8ab3-4acf-8880-466c881a01ed",
+          "worktreeId": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-musical-knowledge",
+          "endpointId": "5f6505f7-894c-4a12-b665-1604e96d700e",
+          "endpointIncarnation": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-musical-knowledge@@9b988115:456fa6c9-b2b8-489f-b714-395409026b39",
+          "originDispatchId": "ctx_47183f6a9136",
+          "ownerDispatchId": "ctx_47183f6a9136",
+          "releaseRequestedAt": "2026-10-12 18:14:33",
+          "releaseCompletedAt": "2026-10-12 18:14:35",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "transcript",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_47183f6a9136",
+          "dispatchId": "ctx_47183f6a9136",
+          "taskId": "task_3420f1bd46b1",
+          "runId": "run_6e9b9369b377",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-musical-knowledge",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      },
+      {
+        "dispatchId": "ctx_fbb61023e196",
+        "taskId": "task_849f92173c56",
+        "runId": "run_6e9b9369b377",
+        "workerState": "succeeded",
+        "dispatchStatus": "completed",
+        "agentTerminalHandle": "term_2231d7aa-9692-43c2-a94d-09faa2800acf",
+        "terminalState": "released",
+        "resource": {
+          "id": "wtr_d427efeb086e",
+          "ownershipState": "released",
+          "releaseState": "released",
+          "retainedReason": null,
+          "terminalHandle": "term_2231d7aa-9692-43c2-a94d-09faa2800acf",
+          "worktreeId": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-audio-output",
+          "endpointId": "5f6505f7-894c-4a12-b665-1604e96d700e",
+          "endpointIncarnation": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-audio-output@@ba7c854e:2addf3c5-3d8d-4210-861f-077b6028b5d8",
+          "originDispatchId": "ctx_fbb61023e196",
+          "ownerDispatchId": "ctx_fbb61023e196",
+          "releaseRequestedAt": "2026-10-12 18:00:35",
+          "releaseCompletedAt": "2026-10-12 18:00:37",
+          "releaseError": null,
+          "recoveryAttemptCount": 0,
+          "lastRecoveryAt": null,
+          "archive": {
+            "source": "transcript",
+            "status": "captured"
+          }
+        },
+        "projection": {
+          "id": "ctx_fbb61023e196",
+          "dispatchId": "ctx_fbb61023e196",
+          "taskId": "task_849f92173c56",
+          "runId": "run_6e9b9369b377",
+          "role": "worker",
+          "parent": null,
+          "provider": null,
+          "host": {
+            "kind": "local",
+            "id": "local"
+          },
+          "workspace": {
+            "id": "18bd58ad-c4d4-412f-bb83-775ada0ed6a4::/Users/ronican/orca/workspaces/elmali/elmali-audio-output",
+            "kind": "folder_or_worktree"
+          },
+          "stage": {
+            "worker": "succeeded",
+            "dispatch": "completed",
+            "detail": "settled",
+            "activity": "unknown"
+          },
+          "outcome": "succeeded",
+          "liveness": {
+            "verdict": "exited",
+            "source": "resource_release"
+          },
+          "evidence": {
+            "durable": true,
+            "liveStatus": "unavailable",
+            "lastObservedAt": null
+          },
+          "resource": {
+            "state": "released"
+          },
+          "nextAction": {
+            "kind": "none",
+            "argv": []
+          },
+          "attention": {
+            "categories": [
+              "root_completion"
+            ],
+            "requiresAction": false
+          }
+        }
+      }
+    ],
+    "counts": {
+      "released": 3
+    },
+    "page": {
+      "limit": 100,
+      "total": 3,
+      "hasMore": false,
+      "nextCursor": null
+    },
+    "scope": {
+      "run": "run_6e9b9369b377",
+      "source": "flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "5f6505f7-894c-4a12-b665-1604e96d700e"
+  }
+}

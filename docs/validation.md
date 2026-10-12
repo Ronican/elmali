@@ -1,8 +1,30 @@
 # Entegrasyon ve gerçek deney kanıtı
 
-11 Ekim2026. Teknik doğrulama tamamlandı; tam v1 kabulü T15.3 nedeniyle açık. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
+12 Ekim 2026. Yeni T16–T19 entegrasyon kanıtı aşağıdadır; tam v1 kabulü T15.3 nedeniyle açık. Ürün ilerlemesi [todo](../tasks/todo.md), Orca lifecycle/commit eşlemesi [orchestration](orchestration.md) içindedir.
 
-## Son entegrasyon sonucu
+## 12 Ekim — Studio experience
+
+Kaynak `825e34a22ce1ce8601fa2ea22e98e4a028688709`, branch `feature/studio-experience`. Yeni kanıt önceki 11 Ekim değerlendirmesini değiştirmez.
+
+- `ELMALI_TEST_PORT=4325 npm test -- --no-file-parallelism` → **578/578, 39 dosya, 57.10s**; [ham log](evaluation/2026-10-12/root-unit.log). Önceki root koşusu 570/571 idi: `server/app.test.ts` eski `elmali-strudel-v1` metnini bekliyordu. `9e0890e` gerçek composition context içindeki v2 ve 64 karakter SHA'yı doğrular; [ilk failure](evaluation/2026-10-12/root-unit-initial.log) korunur.
+- `npm run typecheck`, `npm run lint`, `npm run build` geçti. Yeni bağımlılık/migration yok. Build mevcut >500 kB client-chunk uyarısını korur (711.23 kB, gzip 233.86 kB); bu performansın ölçüldüğü iddiası değildir.
+- `TMPDIR=/tmp/elmali-root-final-testtmp ELMALI_TEST_PORT=4325 ELMALI_UI_AUDIO=1 npm run test:e2e` → **70/70 Chromium, 5.1 dakika**, exit 0; [ham log](evaluation/2026-10-12/root-e2e.log). Gerçek browser/ses, FixtureProvider; 25 tarifin tamamı aynı koşuda geçti. `ELMALI_RECORD_AUDIO_EVIDENCE` kullanılmadı, paketlenmiş tarihsel artifact'ler yeniden yazılmadı. Gerçek ürün Codex çağrısı başlatılmadı. Evaluation fixture'ındaki Vite public-manifest import uyarıları logda korunur; assertion failure yok.
+
+**T16 ses:** [rapor](reports/T16-audio-output.md). Varsayılan %50 seviyede sessiz/normal sinüs fixture'ları önceki sürüme göre yaklaşık +9.5/+9.7 dB dijital çıkış verir. Root quiet peak 0.01349478, normal 0.10962462; aşırı kaynak sinyali hâlâ clipping hatası verirken ana çıkış peak 0.799062 altında kalır. Mute/Stop ve pre-safety sağlık ölçümü korunur. Bu LUFS, hoparlör kalibrasyonu veya diğer uygulamalarla dinleme karşılaştırması değildir.
+
+**T17 bilgi:** [rapor](reports/T17-musical-knowledge.md). 28 tür kartı, 36 birleştirilmiş kaynak, 25 özgün CC0 tarif; bunlar 22 tür ID'sini örnekler, her tür için dinleme onayı değildir. Yirmi yeni tarifin exact hash/engine/sample/epoch ve ≥4s pre-safety sağlık artifact'leri incelenerek pakete alındı. Skill + en fazla iki odaklı armoni/groove/tını/capability referansı, altı kart/üç tarif bütçesiyle bağlama girer. Tüm resmi Strudel capability aileleri haritalandı; dış runtime API'leri açılmadı. İnsan beğenisi, bütün loop gelişimi ve yeni bağlamla canlı üretim ölçülmedi.
+
+**T18 UI:** [rapor](reports/T18-studio-design.md). UI UX Pro Max 2.15.0 ve Impeccable 4.5.2 gerçek upstream skill'leri uygulandı. Chat→öneri→kabul→Play/Uygula ayrımı, mobil paneller, kalıcı Stop/ses kontrolü, okunur editör, düzenlenebilir başlangıçlar ve açık soru seçenekleri eklendi. 320/375/768/1440 px, odak, kontrast, IME ve reduced-motion kontrolleri raporda; VoiceOver/fiziksel mobil klavye kontrol edilmedi.
+
+**T19 sorular:** [rapor](reports/T19-clarification.md). Tek tur, 1–3 gündelik soru, seçenek/serbest yanıt; açık istekler doğrudan ilerler. “Sen seç / Beni şaşırt” kalıcı profil oluşturmaz. Aynı thread/yeni turn, reload sonrası sahipli güncel validation lease'i, idempotent input retry, stale draft, iptal/geç olay ve bekleme bütçesi doğrulanır. Canlı modelin soru seçimi/yanıt kalitesi fixture sonucundan türetilmez.
+
+Fixture kapanış regression'ı process-group SIGTERM ile yakalanıp `f5291cd` içinde düzeltildi; yalnız sahipli geçici dizin temizlenir. Bu oturum 4310 kullanıcı uygulamasını durdurmadı, kullanıcı DB/auth dosyalarını fixture yapmadı; `check:lifecycle`/`check:sqlite` yeniden çalıştırılmadı. Orca üç task/dispatch completed ve üç resource released; [runtime](evaluation/2026-10-12/root-orca-final.json), [task](evaluation/2026-10-12/root-orca-tasks-final.json). Push yok.
+
+Birleşik koşu sonrası kaydedilmiş Playwright/server/browser PID'leri `92662,92663,92664,92696,92707` yok; 4322/4323/4324/4325/4318 üzerinde listener yok. İzole TMPDIR altında fixture DB veya Chromium profile dizini kalmadı. Kullanıcının 4310 uygulaması yeni backend'i yüklemek için yeniden başlatılmalı; bu oturum onu durdurmadı.
+
+**Açık kabul:** T15.3/Fast 60s başarısızlıkları, Deep House gerçek üretim kanıtı ve insan dinlemesi açık. Teknik veri/skill genişlemesi bu sonuçları geriye dönük PASS yapmaz.
+
+## 11 Ekim — Önceki entegrasyon sonucu
 
 Ürün/test kaynağı021136d üzerinde542/542 (38dosya,21.69s), typecheck/lint/build geçti. Son tam `ELMALI_TEST_PORT=4310 ELMALI_UI_AUDIO=1 npm run test:e2e` → **59/59 Chromium,3.2dk**, [ham log](evaluation/2026-10-11/root-final-e2e.log). Model fixture, ses gerçek; normal suite gerçek Codex çağırmaz. Son kanıt commit'leri bb7a96a/6fce476 → root820672e/214661f; source/test diff değişmedi, yeni artifact'lerle lint geçti.
 
@@ -67,7 +89,7 @@ Bu tablo testlerin yerini gösterir; canlı değerlendirme sonucunun yerine geç
 | E04 kısmi karar/idempotency | `server/proposals.test.ts`, `tests/studio.spec.ts` | A ret/B kabul/reload; A kabul/reload/B kabul; hatalı aday kalıcılığı |
 | E05 Uygula/Stop/ses sahibi | `src/transport.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | G03 gerçek ses saati; root56/56 ve18/18 |
 | E06 crash/reload/restore | `server/app.test.ts`, `server/store.test.ts`, `tests/runs-http.test.ts`, `tests/recovery.spec.ts` | Gerçek SQLite yeniden açılışı, HTTP/SSE reconnect; reload otomatik üretim/ses yok |
-| E07 kaynak/tarif kapsamı | `server/retrieval.test.ts`, `server/compose.test.ts`, `tests/strudel-examples.test.ts` |22 tür kartı/5 çalışan tarif; müzikal kalite genellenmez |
+| E07 kaynak/tarif kapsamı | `server/retrieval.test.ts`, `server/compose.test.ts`, `tests/strudel-examples.test.ts` |12 Ekim: 28 tür kartı/25 motorla doğrulanmış tarif; müzikal kalite genellenmez |
 | E08 bilgi/tercih güveni | `server/knowledge.test.ts`, `server/preferences.test.ts`, `server/research.test.ts` | Köken/karantina/version/injection; model eğitimi iddiası yok |
 | E09 bütçe/alt görev/iptal | `server/runs.test.ts`, `server/orchestrator.test.ts`, `tests/runs-http.test.ts` | G04; T13 üç ürün run'ı ve gerçek child interruption |
 | E10 sağlık/preview | `tests/audio-analysis.test.ts`, `tests/audio-smoke.spec.ts`, `tests/studio.spec.ts` | Gerçek pre-safety ses ölçümü; dinleme pending |

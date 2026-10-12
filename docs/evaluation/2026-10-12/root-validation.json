@@ -1,0 +1,61 @@
+{
+  "date": "2026-10-12",
+  "sourceCommit": "825e34a22ce1ce8601fa2ea22e98e4a028688709",
+  "branch": "feature/studio-experience",
+  "unit": {
+    "passed": 578,
+    "files": 39,
+    "seconds": 57.1
+  },
+  "chromium": {
+    "passed": 70,
+    "minutes": 5.1,
+    "recipes": 25,
+    "fixtureProvider": true,
+    "audio": true,
+    "port": 4325
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "build": "passed",
+  "buildWarnings": [
+    "client chunk >500kB"
+  ],
+  "liveProductGeneration": "not_run",
+  "humanListening": "not_run",
+  "lifecycleScript": "not_run",
+  "sqliteScript": "not_run",
+  "orca": {
+    "runId": "run_6e9b9369b377",
+    "tasksCompleted": 3,
+    "dispatchesCompleted": 3,
+    "resourcesReleased": 3
+  },
+  "cleanup": {
+    "observedPids": [
+      92662,
+      92663,
+      92664,
+      92696,
+      92707
+    ],
+    "alive": [],
+    "listenerPortsChecked": [
+      4322,
+      4323,
+      4324,
+      4325,
+      4318
+    ],
+    "listenersRemaining": [],
+    "fixtureDirectoriesRemaining": [],
+    "userApp4310": "untouched"
+  },
+  "artifactHashes": {
+    "root-e2e.log": "6dfb49111c176279dcbeaeaa685d95e18ae5700a1d05a164b3db5ddd406b19c2",
+    "root-orca-final.json": "622051e5c79e0672560536054073d22b0722f3afcc4e1c26259b20d80dc5a571",
+    "root-orca-tasks-final.json": "8e433e7e7dcfe9bd9de0c1e4e3f9123124827253aa315771aba1b3697c61b699",
+    "root-unit-initial.log": "c10472483b5601200983dade20cb5437b2313951d1addc1e50f801ed7566e965",
+    "root-unit.log": "96756491e8a5af728493aebccc1a855a4fd45add81bb67363c3dade4aeb7be6a"
+  }
+}
