@@ -19,4 +19,4 @@ User-authorized implementation extends the existing v1 without closing historica
 
 ## Open product input
 
-Asked whether low volume affects all Elmali playback or particular generations, and requested optional favorite artists/tracks/mood references. Work proceeds from measured evidence while those preferences are pending.
+User confirmed Elmali is generally quieter than other applications, supporting a master-output correction. User wants creative freedom and declined a fixed artist/style direction: no permanent taste preset; keep broad knowledge and optional Sen seç / Beni şaşırt choices.
