@@ -64,8 +64,8 @@ it('mounted production Fast prompt carries reviewed context and safe knowledge c
   await app.inject({ method: 'POST', url: `/api/projects/${project.id}/runs`, headers,
     payload: { commandId: 'run', message: 'techno 120 bpm 30 seconds', mode: 'fast', expectedDraftVersion: 0 } });
   await new Promise(resolve => setImmediate(resolve));
-  expect(provider.prompts[0]).toContain('elmali-strudel-v1');
   const context = JSON.parse(provider.prompts[0]);
+  expect(context.composition.skill.version).toMatch(/^elmali-strudel-v2:[a-f0-9]{64}$/);
   expect(context.composition.inventory.recipes).toHaveLength(3);
   expect(context.composition.inventory.recipes.every((recipe: {status:string}) => recipe.status === 'runtime_verified')).toBe(true);
   expect(context.composition.brief.durationSeconds).toBe(30);
