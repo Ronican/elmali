@@ -118,7 +118,7 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
   let generateCommand: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string } | null = null;
   let decisionCommand: { id: string; command: ProposalDecisionCommand } | null = null;
   let cancelCommand: { id: string; commandId: string } | null = null;
-  let inputCommand: { id: string; commandId: string; requestId: string; response: unknown } | null = null;
+  let inputCommand: { id: string; commandId: string; requestId: string; response: unknown; runtimeId?: string } | null = null;
   function reconcileInput() {
     if (inputCommand && !state.snapshot?.runs.some(run => run.id === inputCommand!.id && activeRun(run) && run.inputRequest?.requestId === inputCommand!.requestId)) inputCommand = null;
   }
@@ -207,8 +207,11 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       const run = state.snapshot?.runs.find(item => activeRun(item) && item.inputRequest?.requestId === requestId);
       if (!run) throw new Error('Bu soru artık açık değil.');
       if (inputCommand && (inputCommand.id !== run.id || inputCommand.requestId !== requestId || JSON.stringify(inputCommand.response) !== JSON.stringify(response))) throw new Error('Önce önceki yanıtı yeniden deneyin.');
-      inputCommand ??= { id: run.id, commandId: crypto.randomUUID(), requestId, response };
-      try { await api.input(run.id, inputCommand); inputCommand = null; await refresh(); }
+      if (!inputCommand) {
+        const runtimeId = await options.runtimeId?.();
+        inputCommand = { id: run.id, commandId: crypto.randomUUID(), requestId, response, ...(runtimeId ? { runtimeId } : {}) };
+      }
+      try { await api.input(run.id, { commandId: inputCommand.commandId, requestId, response, ...(inputCommand.runtimeId ? { runtimeId: inputCommand.runtimeId } : {}) }); inputCommand = null; await refresh(); }
       catch (error) { if (error instanceof ApiFailure && error.status >= 400 && error.status < 500) { inputCommand = null; await refresh(); } throw error; }
     }),
     decide: (actionType: ProposalDecisionCommand['action'], documents?: { resolvedCode?: string; nextCandidateCode?: string }) => action(async () => {

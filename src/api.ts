@@ -52,7 +52,7 @@ export function createApi(fetcher: typeof fetch = fetch) {
     restore: (id: string, command: RestoreCommand) => request<ProjectSnapshot>(`${path(id)}/restore`, 'POST', command),
     generate: (id: string, command: { commandId: string; message: string; mode: GenerationMode; expectedDraftVersion: number; runtimeId?: string }) => request<{ run: Run; runId: string }>(`${path(id)}/runs`, 'POST', command),
     cancel: (id: string, command: { commandId: string }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/cancel`, 'POST', command),
-    input: (id: string, command: { commandId: string; requestId: string; response: unknown }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/input`, 'POST', command),
+    input: (id: string, command: { commandId: string; requestId: string; response: unknown; runtimeId?: string }) => request<{ run: Run }>(`/api/runs/${encodeURIComponent(id)}/input`, 'POST', command),
     candidate: (id: string, command: { commandId: string; candidateCode: string; expectedProposalVersion: number }) => request<{ proposal: Proposal }>(`/api/proposals/${encodeURIComponent(id)}`, 'PATCH', command),
     decide: (id: string, command: ProposalDecisionCommand) => request<{ proposal: Proposal; draft: Draft; revision?: Revision }>(`/api/proposals/${encodeURIComponent(id)}/decisions`, 'POST', command),
     events(id: string, after: number, receive: (event: AppEvent) => void, connection: (connected: boolean) => void) {

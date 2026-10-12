@@ -35,6 +35,25 @@ function fixture() {
 }
 function running(): Run { return { id: 'run', projectId: 'a', mode: 'standard', status: 'running', deadline: '', providerIds: {}, inputSnapshot: { code: '', codeHash: '', draftVersion: 0, message: 'tempo', brief: '', sourceIds: [] } }; }
 
+test('question retry sends only contract fields and retains the same command after response loss', async () => {
+  const { api, projects } = fixture();
+  projects.a.runs = [{ ...running(), status: 'waiting_input', inputRequest: { requestId: 'question', kind: 'question', prompt: 'Nasıl olsun?', questions: [{ id: 'mood', question: 'Nasıl olsun?', options: ['Rahat', 'Hareketli'] }] } }];
+  const commands: unknown[] = [];
+  api.input = async (_id, command) => {
+    commands.push(command);
+    if (commands.length === 1) throw new Error('response lost');
+    projects.a.runs = [running()]; return { run: projects.a.runs[0] };
+  };
+  const studio = createProjectState(api); await studio.initialize('a');
+  try {
+    await expect(studio.input('question', { mood: ['Rahat'] })).rejects.toThrow('response lost');
+    await studio.input('question', { mood: ['Rahat'] });
+    expect(commands).toHaveLength(2); expect(commands[1]).toEqual(commands[0]);
+    expect(Object.keys(commands[0] as object).sort()).toEqual(['commandId', 'requestId', 'response']);
+    expect(studio.getState().snapshot?.runs[0].status).toBe('running');
+  } finally { studio.dispose(); }
+});
+
 test('a completed run refreshes newly persisted source metadata while preserving a dirty draft', async () => {
   const { api, projects } = fixture(); let receive: ((event: AppEvent) => void) | undefined; let reads = 0;
   projects.a.runs = [running()];

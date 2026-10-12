@@ -18,6 +18,7 @@ import { clarificationSchema, parseGenerationResponse } from './clarification.ts
 
 export type RunProvider = Pick<ReturnType<typeof createCodexProvider>, 'connect' | 'startThread' | 'startTurn' | 'subscribe' | 'answerInput' | 'cancel' | 'close'> &
   Partial<Pick<ReturnType<typeof createCodexProvider>, 'pauseDeadline' | 'resumeDeadline'>>;
+interface RunInputCommand { commandId: string; requestId: string; response: unknown; runtimeId?: string }
 export const candidateSchema = { type: 'object', properties: { code: { type: 'string' }, explanation: { type: 'string' }, sourceIds: { type: 'array', items: { type: 'string' } }, samples: { type: 'array', items: { type: 'string' } } }, required: ['code','explanation','sourceIds','samples'], additionalProperties: false };
 const generationSchema = { ...candidateSchema, properties: { ...candidateSchema.properties, clarification: clarificationSchema }, required: [...candidateSchema.required, 'clarification'] };
 export function parseCandidate(text: string, sampleNames: readonly string[] = [], sourceIds: readonly string[] = []): { code: string; explanation: string; sourceIds: string[]; samples: string[] } {
@@ -412,11 +413,12 @@ export function createRunService({ store, provider, inputTimeoutMs = 300_000, sa
       if (state.get(id).foregroundHeld) await cleanup(id);
       return result;
     },
-    input(id: string, input: { commandId: string; requestId: string; response: unknown }) {
+    input(id: string, input: RunInputCommand, validateRuntime?: () => void) {
       assertId(id); assertId(input.requestId);
       return store.command(input.commandId, { operation: 'answerInput', runId: id, ...input }, () => {
         const run = state.get(id); const request = run.inputRequests?.find(r => r.requestId === input.requestId);
         if (!activeRun(run) || run.status !== 'waiting_input' || !request || !run.providerIds.threadId) throw new StoreError(409, 'VERSION_CONFLICT', 'Soru artık açık değil.');
+        if (input.runtimeId !== undefined) { assertId(input.runtimeId); validateRuntime?.(); run.runtimeId = input.runtimeId; }
         if (request.kind === 'permission') {
           if (input.response !== 'decline' && input.response !== 'cancel') throw new StoreError(400, 'VALIDATION_FAILED', 'İzole runtime araç izni vermez.');
         } else {
@@ -479,6 +481,12 @@ export function registerRunRoutes(app: FastifyInstance, { service, validation, g
       return reply.code(202).send(service.start(request.params.id, input, validateRuntime));
     });
     routes.post<{ Params: { id: string } }>('/api/runs/:id/cancel', async request => service.cancel(request.params.id, requestBody(request.body, ['commandId'])));
-    routes.post<{ Params: { id: string } }>('/api/runs/:id/input', async request => service.input(request.params.id, requestBody(request.body, ['commandId','requestId','response'])));
+    routes.post<{ Params: { id: string } }>('/api/runs/:id/input', async request => {
+      const input = requestBody<RunInputCommand>(request.body, ['commandId','requestId','response','runtimeId']);
+      return service.input(request.params.id, input, () => {
+        if (!validation || !getSessionOwner) throw new StoreError(400, 'VALIDATION_FAILED', 'Runtime owner unavailable.');
+        validation.getOwnedRuntime(getSessionOwner(request), input.runtimeId!);
+      });
+    });
   });
 }

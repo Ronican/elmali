@@ -12,7 +12,7 @@ test('plain-language composition questions survive reload and continue silently 
   const snapshot = () => page.request.get(`/api/projects/${projectId}`).then(response => response.json());
   const before = await snapshot();
   await page.reload(); await expect(questions).toBeVisible();
-  await questions.getByRole('textbox').fill('Sıcak house, yağmurlu bir akşam gibi');
+  await questions.getByLabel('Rahat mı, hareketli mi olsun?').fill('Sıcak house, yağmurlu bir akşam gibi');
   await questions.getByRole('button', { name: 'Yanıtı gönder', exact: true }).click();
   await expect(questions).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toBeVisible();
@@ -21,6 +21,8 @@ test('plain-language composition questions survive reload and continue silently 
   expect(after.runs).toHaveLength(1); expect(after.runs[0].status).toBe('completed');
   expect(after.runs[0].providerIds.threadId).toBe(before.runs[0].providerIds.threadId);
   expect(after.runs[0].providerIds.turnId).not.toBe(before.runs[0].providerIds.turnId);
+  expect(after.runs[0].runtimeId).not.toBe(before.runs[0].runtimeId);
+  expect(after.validations.at(-1).checks.runtime.status).toBe('passed');
   expect(after.draft).toEqual(before.draft);
   expect(after.messages.some((item: { role: string; content: string }) => item.role === 'user' && item.content.includes('yağmurlu'))).toBe(true);
 });

@@ -42,7 +42,7 @@ Audio runtime uygulamadan ayrı opaque origin/sandbox içinde çalışır, app A
 | `PATCH /api/projects/:id/draft` | code, expectedVersion, commandId | Yeni version; eski yazı 409. |
 | `POST /api/projects/:id/runs` | message, mode, expectedDraftVersion, commandId, runtimeId? | 202 + runId; taslak uyuşmazlığında 409, aktif işte `RUN_ACTIVE`. Runtime varsa bu tarayıcıya doğrulama atanır. |
 | `POST /api/runs/:id/cancel` | commandId | İdempotent iptal talebi; terminal sonuç korunur. |
-| `POST /api/runs/:id/input` | requestId, response, commandId | Yalnız o run'ın hâlâ açık sorusu için geçerli. |
+| `POST /api/runs/:id/input` | requestId, response, commandId, runtimeId? | Yalnız o run'ın hâlâ açık sorusu için geçerli. Runtime verilirse oturum sahipliği doğrulanır; reload sonrası sonraki kod kontrolü yeni lease'e atanır. |
 | `PATCH /api/proposals/:id` | candidateCode, expectedProposalVersion, commandId | Aday version artar; kod kontrolü stale olur. |
 | `POST /api/proposals/:id/decisions` | action, resolvedCode?, nextCandidateCode?, expectedDraftVersion, expectedProposalVersion, commandId | Kabul/ret/all/kapat; çalışma metni, kalan aday ve karar aynı transaction'da güncellenir. |
 | `POST /api/projects/:id/restore` | revisionId, expectedDraftVersion, commandId | Geçmişi silmeden yeni çalışma sürümü. |

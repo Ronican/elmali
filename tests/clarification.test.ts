@@ -80,6 +80,22 @@ it('cancelled clarification rejects late answers and preserves the draft', async
   expect(f.service.state.get(id)).toMatchObject({ status: 'cancelled', foregroundHeld: false });
 });
 
+it('a reply can bind a fresh owned silent runtime after reload and rejects foreign leases', async () => {
+  const f = await fixture(); const { id, requestId } = await ask(f);
+  const runtime = f.validation.register('foreign-session', { commandId: 'foreign-runtime', runtimeEpoch: 1, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version });
+  const payload = { commandId: 'answer', requestId, response: { direction: ['Rahat'] }, runtimeId: runtime.runtimeId };
+  const send = () => f.app.inject({ method: 'POST', url: `/api/runs/${id}/input`, headers: f.headers, payload });
+  expect((await send()).statusCode).toBe(403);
+  expect(f.service.state.get(id).status).toBe('waiting_input');
+  const registered = await f.app.inject({ method: 'POST', url: '/api/runtimes', headers: f.headers,
+    payload: { commandId: 'owned-runtime', runtimeEpoch: 2, engineVersion: f.product.engineVersion, sampleManifestVersion: f.product.sampleManifest.version } });
+  expect(registered.statusCode).toBe(201);
+  payload.runtimeId = registered.json().runtimeId;
+  expect((await send()).statusCode).toBe(200); await settle();
+  expect(f.service.state.get(id).runtimeId).toBe(payload.runtimeId);
+  expect(f.provider.starts).toBe(2);
+});
+
 it('late events from the question turn cannot replace the resumed turn or reopen questions', async () => {
   const f = await fixture(); const { id, requestId } = await ask(f);
   let release!: () => void;
