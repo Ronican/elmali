@@ -54,6 +54,17 @@ function normalize(value: string) {
   return value.replaceAll('ı', 'i').replaceAll('İ', 'I').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 }
+// Small bilingual intent vocabulary; aliases still decide specific genres, never trust.
+const musicalTerms: [RegExp, string[]][] = [
+  [/^(akor|chord|armoni|harmony)/, ['chord', 'harmony', 'akor', 'armoni']],
+  [/^(sicak|warm)/, ['warm', 'sicak']], [/^(ruhlu|soulful)/, ['soulful', 'ruhlu']],
+  [/^(senkop|syncopat)/, ['syncopation', 'senkop']], [/^(davul|drum)/, ['drum', 'drums', 'davul']],
+  [/^(bas|basi|baslar|bass)$/, ['bass', 'bas']], [/^(melodi|melodic|melody)/, ['melody', 'melodi']],
+  [/^(nota|notes?)$/, ['note', 'nota']], [/^(dizi|scale)/, ['scale', 'dizi']],
+  [/^(tini|timbre)/, ['timbre', 'tini']], [/^(duzenleme|aranjman|arrangement)/, ['arrangement', 'duzenleme']],
+  [/^(gerilim|tension)/, ['tension', 'gerilim']], [/^(bosluk|space)/, ['space', 'bosluk']],
+  [/^(varyasyon|variation)/, ['variation', 'varyasyon']], [/^(yedili|seventh)/, ['seventh', 'yedili']],
+];
 function status(value: Record<string, unknown>, recipe = false) {
   if (!['candidate', 'sourced', 'stale', 'rejected', ...(recipe ? ['runtime_verified'] : [])].includes(value.status as string)) throw invalid();
   if (value.status === 'stale' || value.status === 'rejected') text(value.reason);
@@ -153,7 +164,8 @@ export function createRetrieval(store: ReturnType<typeof createStore>) {
     return store.transaction(db => {
       const corpusVersion = db.prepare('SELECT version FROM knowledge_corpus').get()?.version as string ?? null;
       // Only generated quoted tokens reach MATCH; source text stays inert data.
-      const match = [...new Set(tokens)].map(token => `"${token}"`).join(' OR ');
+      const expanded = musicalTerms.filter(([pattern]) => tokens.some(token => pattern.test(token))).flatMap(([, terms]) => terms);
+      const match = [...new Set([...tokens, ...expanded])].map(token => `"${token}"`).join(' OR ');
       const filters = ['k.corpusVersion=?']; const params: SQLInputValue[] = [corpusVersion];
       if (request.family) { filters.push('k.family=?'); params.push(request.family); }
       if (request.genreId) { filters.push('k.genreId=?'); params.push(request.genreId); }

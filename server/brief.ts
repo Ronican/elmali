@@ -18,7 +18,7 @@ export function boundedText(value: string, bytes: number): string {
   for (const character of value) { size += Buffer.byteLength(character); if (size > bytes) break; result += character; }
   return result;
 }
-const musical = /koru|dokunma|değiştirme|preserve|keep|unchanged|bpm|saniye|seconds?|enerji|energy|bass|bas\b|davul|drum|hi.?hat|kick|melodi|melody|groove|techno|tekno|house|tempo|makam|seyir/i;
+const musical = /koru|dokunma|değiştirme|preserve|keep|unchanged|bpm|saniye|seconds?|enerji|energy|bass|bas\b|davul|drum|hi.?hat|kick|melodi|melody|groove|techno|tekno|house|tempo|makam|seyir|akor|chord|armoni|harmony|nota|note|dizi|scale|motif|soru.?cevap|call.?response|senkop|syncopat|swing|tını|timbre|sıcak|warm|ruhlu|soulful|gerilim|tension|çözül|release|varyasyon|variation|boşluk|space|phrase|cümle|dinamik|dynamic|enstrüman|instrument/i;
 const preservation = /koru|dokunma|değiştirme|preserve|keep|unchanged|don't change/i;
 export function buildBrief(input: BriefInput): MusicalBrief {
   assertId(input.projectId); assertText(input.request, 32 * 1024); assertText(input.draft.code, 256 * 1024); assertVersion(input.draft.version);

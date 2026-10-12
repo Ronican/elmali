@@ -126,6 +126,14 @@ function recipe(id: string): Recipe {
     status: 'runtime_verified', engineVersion: 'fixture-engine', sampleManifestVersion: 'fixture-samples',
     validation: { runtime: 'passed', evidence: 'synthetic-test-only-not-a-real-runtime-claim', checkedAt: '2026-10-11' }, listening: 'pending' };
 }
+it.each(['akorları sıcak yap', 'warm chords', 'AKORLARI SICAK YAP'])('finds the harmony example across TR/EN intent: %s', query => {
+  const retrieval = createRetrieval(open(directory())); const corpus = structuredClone(aliasCorpus);
+  corpus.recipes = [{ ...recipe('warm-chords'), title: 'Warm chord voicing', aliases: { tr: ['Yumuşak armoni'], en: ['warm chord voicing'] },
+    tags: ['chord', 'harmony', 'warm'], purpose: 'Close chord voicing with a quiet upper voice.' },
+  { ...recipe('plain-drums'), title: 'Steady drums', aliases: { tr: ['Düz ritim'], en: ['steady drums'] }, tags: ['drum'], purpose: 'Steady kick.' }];
+  retrieval.ingest(corpus);
+  expect(retrieval.search({ query, engineVersion: 'fixture-engine', sampleManifestVersion: 'fixture-samples' }).recipes[0]?.id).toBe('warm-chords');
+});
 it('returns at most three version-matched verified recipes; sourced/pending/failed/stale never qualify', () => {
   const retrieval = createRetrieval(open(directory())); const corpus = structuredClone(aliasCorpus);
   corpus.recipes = Array.from({ length: 5 }, (_, i) => recipe(`recipe-${i}`));

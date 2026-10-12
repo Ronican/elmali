@@ -1,5 +1,5 @@
 import type { BriefInput } from './brief.ts';
-import { buildBrief } from './brief.ts';
+import { boundedText, buildBrief } from './brief.ts';
 import type { RetrievalResult, createRetrieval } from './retrieval.ts';
 import type { PreferenceProjection } from './preferences.ts';
 import { assertId, assertText, StoreError } from './store.ts';
@@ -31,9 +31,10 @@ export function buildCompositionContext(input: CompositionInput) {
     [...input.projectPreferences.decisions, ...input.projectPreferences.preferences].some(preference => preference.projectId !== input.briefInput.projectId || preference.scope !== 'project'))) throw invalid();
   const brief = buildBrief(input.briefInput);
   const genreText = brief.constraints.filter(constraint => /techno|tekno|house/i.test(constraint.text)).at(-1)?.text;
-  const terms = (genreText ?? (brief.genreInfluences.join(' ') || brief.request)).match(/[\p{L}\p{N}_-]+/gu)?.slice(0, 24) ?? [];
+  const words = (text: string) => text.match(/[\p{L}\p{N}_-]+/gu)?.filter(term => Buffer.byteLength(term) <= 128) ?? [];
+  const terms = [...new Set([...words(brief.request).slice(0, 16), ...words(genreText ?? brief.genreInfluences.join(' ')).slice(0, 8)])];
   // Retrieval query has its own small lexical budget; the complete request remains in the brief.
-  const query = terms.filter(term => Buffer.byteLength(term) <= 128).slice(0, 24).join(' ');
+  const query = boundedText(terms.join(' '), 512);
   const selected: RetrievalResult = query && Buffer.byteLength(query) <= 512 ? input.retrieval.search({ query,
     engineVersion: input.engineVersion, sampleManifestVersion: input.sampleManifest.version })
     : { cards: [], recipes: [], sources: [], sourceIds: [], corpusVersion: null };

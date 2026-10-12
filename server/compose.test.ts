@@ -6,6 +6,7 @@ import { buildCompositionContext, prepareComposition, validateCompositionCandida
 import { codeHash, createStore } from './store.ts';
 import { createRetrieval, loadCatalog } from './retrieval.ts';
 import { createResearch } from './research.ts';
+import type { Message } from '../shared/types.ts';
 
 const paths: string[] = []; const stores: ReturnType<typeof createStore>[] = [];
 afterEach(() => { stores.splice(0).reverse().forEach(store => store.close()); paths.splice(0).forEach(path => rmSync(path, { recursive: true, force: true })); });
@@ -15,7 +16,7 @@ function input() {
   const store = createStore({ dataDir }); stores.push(store); const retrieval = createRetrieval(store);
   retrieval.ingest(loadCatalog(new URL('../knowledge/', import.meta.url).pathname));
   return { briefInput: { projectId: 'project', request: 'Dub techno ile deep house karışımı, 128 BPM, 60 saniye. Davulları koru.',
-    draft: { projectId: 'project', code: 's("elmali_kick*4")', codeHash: codeHash('s("elmali_kick*4")'), version: 1, updatedAt: '2026-10-11T00:00:00Z' }, messages: [], proposals: [] },
+    draft: { projectId: 'project', code: 's("elmali_kick*4")', codeHash: codeHash('s("elmali_kick*4")'), version: 1, updatedAt: '2026-10-11T00:00:00Z' }, messages: [] as Message[], proposals: [] },
     retrieval, engineVersion: 'fixture-engine', sampleManifest: manifest, skill: { version: 'fixture-v1', text: 'Synthetic supplied skill; never runtime evidence.' } };
 }
 it('rejects model invented source IDs and sample names against actual selected inventory', () => {
@@ -104,6 +105,21 @@ it('reports missing source/skill/recipe explicitly, without inventing a verified
   const context = buildCompositionContext({ ...options, skill: null });
   expect(context.inventory.cards).toEqual([]); expect(context.inventory.recipes).toEqual([]);
   expect(context.gaps.join(' ')).toContain('skill missing'); expect(context.gaps.join(' ')).toContain('research or clarification');
+});
+it('retrieves the current musical edit together with the latest genre context', () => {
+  const options = input();
+  options.briefInput.request = 'Senkoplu bas ve sıcak yedili akorlar ekle.';
+  options.briefInput.messages = [{ id: 'previous', projectId: 'project', role: 'user' as const,
+    content: 'Deep house yap.', sourceIds: [], createdAt: '2026-10-11' }];
+  const queries: string[] = [];
+  const search = options.retrieval.search;
+  options.retrieval.search = request => { queries.push(request.query); return search(request); };
+  const context = buildCompositionContext(options);
+  expect(queries[0]).toMatch(/senkoplu/i);
+  expect(queries[0]).toMatch(/akorlar/i);
+  expect(queries[0]).toMatch(/deep house/i);
+  expect(context.inventory.cards.some(card => card.id === 'deep-house')).toBe(true);
+  expect(context.brief.currentDraft).toEqual(options.briefInput.draft);
 });
 it('rejects external or traversing sample paths and duplicate sample inventory names', () => {
   const options = input();

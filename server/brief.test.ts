@@ -49,6 +49,16 @@ it('rejects foreign project messages and mismatched code hashes', () => {
   input.messages = []; input.draft.codeHash = codeHash('wrong');
   expect(() => buildBrief(input)).toThrow('snapshot');
 });
+it('retains early harmony, timbre and development intent after conversational history is condensed', () => {
+  const input = historyInput();
+  input.messages[0].content = 'Yedili akorlar sıcak olsun. Motif soru cevap şeklinde gelişsin. Leave space between phrases.';
+  input.request = 'Biraz daha ruhlu yap.';
+  const brief = buildBrief(input);
+  expect(brief.constraints.map(item => item.text)).toEqual(expect.arrayContaining([
+    'Yedili akorlar sıcak olsun.', 'Motif soru cevap şeklinde gelişsin.', 'Leave space between phrases.', 'Biraz daha ruhlu yap.',
+  ]));
+  expect(brief.history.some(message => message.content.includes('Yedili'))).toBe(false);
+});
 it('bounds history but refuses to silently drop explicit constraints when summary budget is exceeded', () => {
   const input = historyInput(); input.messages[2].content = 'davulları koru '.repeat(2000);
   expect(() => buildBrief(input)).toThrow('boyutu');
