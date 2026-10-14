@@ -10,7 +10,7 @@ Original practical synthesis, reviewed 2026-10-12. Instrument name, musical role
 | Pad / strings | Slow onset, sustained background | Quiet sine/triangle with longer attack/release; this is a synth pad, not sampled strings. |
 | Pluck / guitar-like role | Fast onset, quick decay, notes with space | Triangle or filtered sawtooth, low sustain, short decay; no guitar instrument installed. |
 | Lead | Foreground melodic identity | Filtered sawtooth/square for edge, triangle for softness; use rests and restrained gain. |
-| Tom / rim / hat role | Percussive pulse and register contrast | Short pitched tones approximate punctuation; noise/cymbal/snare/clap samples unavailable. |
+| Percussion | Transients, metallic/noise texture and rhythmic contrast | Local synthesized closed/open hats, clap, snare, shaker, conga, bongo and tom; use exact manifest names. These are drum-machine samples, not acoustic recordings. No rim sample or automatic hat choke group. |
 | Vocal / brass / acoustic instruments | Formants, breath, expressive articulation | No corresponding voices or soundfonts. Offer a synthesized melodic role without pretending it is a recording. |
 
 A sine is smooth with one principal frequency; triangle is softer than a rich sawtooth, while square has a hollow/buzzy character. Pitch chooses note height; the waveform's harmonics help determine colour. Playing the same notes with different envelope/filter settings changes articulation without rewriting the melody.

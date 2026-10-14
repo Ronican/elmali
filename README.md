@@ -166,7 +166,7 @@ React / CodeMirror ── HTTP komutları + SSE ── Fastify
 
 Orca bu repository'nin geliştirme koordinasyonunda kullanılır; uygulamanın çalışma bağımlılığı veya her müzik isteğinde açılan bir coding-worker ağı değildir. UI UX Pro Max / Impeccable arayüz geliştirme rehberleridir; müzik üretiminde yüklenen içerik Strudel bilgi paketidir.
 
-Ses envanteri `sine`, `triangle`, `square`, `sawtooth` ve yerel `elmali_kick` ile sınırlıdır. Sabit 4/4 ve 30–90 s form doğrulanmıştır; bütün Strudel REPL API'si desteklenmiş sayılmaz. Motor/sample sürümleri [NOTICE](public/audio/NOTICE.txt) ve [manifest](public/audio/manifest.json) içindedir.
+Ses envanteri dört temel synth (`sine`, `triangle`, `square`, `sawtooth`) ve dokuz yerel sentezlenmiş vurmalı sample içerir: kick, kapalı/açık hi-hat, clap, snare, shaker, conga, bongo ve tom. Bunlar akustik kayıt değil, özgün CC0 davul makinesi sesleridir. Sohbetteki “Ses paleti” listesinden tam adları görebilirsiniz. Sabit 4/4 ve 30–90 s form doğrulanmıştır; bütün Strudel REPL API'si desteklenmiş sayılmaz. Motor/sample sürümleri [NOTICE](public/audio/NOTICE.txt) ve [manifest](public/audio/manifest.json) içindedir.
 
 HTTP/SSE ve audio sözleşmesi [contracts](docs/contracts.md) ile [shared/types.ts](shared/types.ts) içinde. TypeScript tipi runtime input doğrulamasının yerine geçmez. API değişiminde server, istemci, event tüketicisi ve fixture'lar birlikte ele alınır.
 
@@ -337,4 +337,4 @@ Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/k�
 
 Play sonrası sohbetin üstündeki **Canlı düzenleme · 4 ölçü** seçeneğini açın. Bu sekmeden gönderdiğiniz yeni istekler kontrol edilip kabul edilir ve aynı BPM'de eski/yeni sesler dört ölçü boyunca karışır. Stop, proje değişimi ve sayfa yenileme bu yetkiyi kapatır. Eski öneriler kendiliğinden kabul edilmez. Tempo değişikliği veya stale kod manuel inceleme ister; mevcut müzik korunur. Normal kabul yalnız kaydeder.
 
-Bu ilk dilim bütün sürümler arasında crossfade yapar; enstrümanları sırayla yeniden orkestre etme veya BPM rampası henüz yoktur. Mevcut sesler ve ekleme sırası [envanter raporunda](docs/reports/2026-10-14-instrument-inventory.md) ayrılmıştır. Yeni sample bankası eklenmemiştir.
+Bu ilk dilim bütün sürümler arasında crossfade yapar; enstrümanları sırayla yeniden orkestre etme veya BPM rampası henüz yoktur. Mevcut sesler ve ekleme sırası [envanter raporunda](docs/reports/2026-10-14-instrument-inventory.md) ayrılmıştır. Sonraki perküsyon-v2 diliminde sekiz ses eklendi; ayrıntılar [paket raporunda](docs/reports/2026-10-14-percussion-pack.md).

@@ -1,0 +1,218 @@
+{
+  "id": "elmali-deep-house-conversation",
+  "checkedAt": "2026-10-12T18:06:06.644Z",
+  "codeHash": "deb7ecc698965a5c06eef66dca406b96c365a8a788d1303b887ce0723e34cec6",
+  "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+  "sampleManifestVersion": "elmali-cc0-kick-v1",
+  "runtimeEpoch": 6,
+  "bpm": 120,
+  "loopCycles": 30,
+  "durationSeconds": 60,
+  "checks": {
+    "syntax": {
+      "status": "passed"
+    },
+    "runtime": {
+      "status": "passed"
+    },
+    "sample": {
+      "status": "passed"
+    },
+    "audioHealth": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "health": {
+    "type": "health",
+    "codeHash": "deb7ecc698965a5c06eef66dca406b96c365a8a788d1303b887ce0723e34cec6",
+    "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+    "sampleManifestVersion": "elmali-cc0-kick-v1",
+    "runtimeEpoch": 6,
+    "peak": 0.16575872898101807,
+    "clippedSamples": 0,
+    "sampleCount": 358400,
+    "windowStart": 0.2089795918367347,
+    "windowEnd": 4.272471655328798,
+    "measuredSeconds": 4.063492063492066,
+    "rms": 0.025858683891196166,
+    "reason": null,
+    "check": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "scheduled": [
+    {
+      "cycle": 0,
+      "time": 0.20580498866213154,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0,
+      "time": 0.20580498866213154,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 0.125,
+      "time": 0.45580498866213154,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 0.25,
+      "time": 0.7058049886621316,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.25,
+      "time": 0.7058049886621316,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 0.5,
+      "time": 1.2058049886621316,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.5,
+      "time": 1.2058049886621316,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 0.625,
+      "time": 1.4558049886621316,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 0.75,
+      "time": 1.7058049886621316,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.75,
+      "time": 1.7058049886621316,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 0.875,
+      "time": 1.9558049886621316,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1,
+      "time": 2.2058049886621314,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1,
+      "time": 2.2058049886621314,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1.125,
+      "time": 2.4558049886621314,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1.25,
+      "time": 2.7058049886621314,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.25,
+      "time": 2.7058049886621314,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1.5,
+      "time": 3.2058049886621314,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.5,
+      "time": 3.2058049886621314,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1.625,
+      "time": 3.4558049886621314,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1.75,
+      "time": 3.7058049886621314,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.75,
+      "time": 3.7058049886621314,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1.875,
+      "time": 3.9558049886621314,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 2,
+      "time": 4.205804988662131,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 2,
+      "time": 4.205804988662131,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 2.125,
+      "time": 4.455804988662131,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 2.25,
+      "time": 4.705804988662131,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 2.25,
+      "time": 4.705804988662131,
+      "bpm": 120,
+      "sound": "triangle"
+    }
+  ],
+  "listening": "pending",
+  "method": "Actual isolated Chromium on port4323; native Play click; full 30-bar prepare/query; continuous first pre-safety AudioWorklet window >=4s with scheduled events. This is not a full-loop listening or genre-quality review.",
+  "sourceCommit": "62b0ce0c071aafdc99074f42ee3b942b8c9f27a1",
+  "runtimeSourceHashes": {
+    "src/audio/eval-worker.ts": "a239e784ced74c0b1f38e38051403c4227ae7f4cf205551400f3a8a5140fb501",
+    "src/audio/events.ts": "f57e81808fd7b131507b216648b61a4c9ead86c32bbbefbe7cb58a10c7c72db1",
+    "src/audio/frame.ts": "c3f4a2bfc36e830729b91f43e6f0a77bbee9dab677feb1bf335f6e2eb71ec72b",
+    "src/audio/controller.ts": "ce782a5da64d7b9f0fac50ef6b9bd98fb905c6447498a9d0ee6cbc1240675217"
+  }
+}

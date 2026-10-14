@@ -1,0 +1,209 @@
+{
+  "date": "2026-10-14",
+  "sourceBase": "d00963b",
+  "sampleManifestVersion": "elmali-cc0-percussion-v2",
+  "command": "ELMALI_TEST_PORT=4326 npm run test:e2e -- tests/audio-smoke.spec.ts tests/percussion-ui.spec.ts tests/live-editing.spec.ts tests/studio-design.spec.ts --grep-invert 'T09 every original recipe'",
+  "provider": "fixture; no real Codex generation",
+  "listening": "not_run",
+  "scope": "Four-second pre-safety signal measurements; not musical quality acceptance",
+  "measurements": [
+    {
+      "sound": "elmali_kick",
+      "health": {
+        "type": "health",
+        "codeHash": "ff8ebe4687d3b20b0a8a8879f34bae4b55b5a50de4e8d4364da814ac81a86618",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 0,
+        "peak": 0.11841706186532974,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.256,
+        "windowEnd": 4.309333333333333,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.021070947371275545,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_closed_hat",
+      "health": {
+        "type": "health",
+        "codeHash": "71ead40d2f8062ab1f68de34acbf37e07383352b01e89ed47338d70b0a289807",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 1,
+        "peak": 0.1231672465801239,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.24533333333333332,
+        "windowEnd": 4.298666666666667,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.007163210448979996,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_open_hat",
+      "health": {
+        "type": "health",
+        "codeHash": "345a7f2013136e8d6e593f2d5a44b6937e6ec14bf14ab7b1ea13ad526f174147",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 2,
+        "peak": 0.11515825986862183,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.256,
+        "windowEnd": 4.309333333333333,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.014472648520928381,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_clap",
+      "health": {
+        "type": "health",
+        "codeHash": "e8bdc83bee9e0003921ba7e300ce1004093e508559d665fdb3a0742b58dc24ef",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 3,
+        "peak": 0.11081676185131073,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.2613333333333333,
+        "windowEnd": 4.314666666666667,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.008155498157201936,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_snare",
+      "health": {
+        "type": "health",
+        "codeHash": "73fe35bc95c000eb31412f74b6d57bb6efd47fabb1f97fedbfe63957d89f6470",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 4,
+        "peak": 0.10938900709152222,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.24533333333333332,
+        "windowEnd": 4.298666666666667,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.009522809915192838,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_shaker",
+      "health": {
+        "type": "health",
+        "codeHash": "122cd86daf92217c5df39cc1323a4beb11e130d1d66557272cdf1790b23a61e3",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 5,
+        "peak": 0.09964609146118164,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.352,
+        "windowEnd": 4.405333333333333,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.004949431144699068,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_conga",
+      "health": {
+        "type": "health",
+        "codeHash": "f3910871f83873f11d39e9cb31858dcaf58b75d892ea59be00f63d88848f3528",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 6,
+        "peak": 0.1102219745516777,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.26666666666666666,
+        "windowEnd": 4.32,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.0170764710424722,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_bongo",
+      "health": {
+        "type": "health",
+        "codeHash": "277527dc19a363bf4b4f78f0bd8acda3ce4ed0a304b199520c65a5027d6401ee",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 7,
+        "peak": 0.1110723465681076,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.25066666666666665,
+        "windowEnd": 4.304,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.0135500400267418,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    },
+    {
+      "sound": "elmali_tom",
+      "health": {
+        "type": "health",
+        "codeHash": "9fe9491ae67a4c615660622bebacbadad64b98e5f600e71272604d344fd9dd41",
+        "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+        "sampleManifestVersion": "elmali-cc0-percussion-v2",
+        "runtimeEpoch": 8,
+        "peak": 0.11377327889204025,
+        "clippedSamples": 0,
+        "sampleCount": 389120,
+        "windowStart": 0.24533333333333332,
+        "windowEnd": 4.298666666666667,
+        "measuredSeconds": 4.053333333333332,
+        "rms": 0.016512484757665927,
+        "reason": null,
+        "check": {
+          "status": "passed",
+          "message": "MEASURED_OUTPUT"
+        }
+      }
+    }
+  ]
+}

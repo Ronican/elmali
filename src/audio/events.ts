@@ -1,5 +1,6 @@
 export const ENGINE_VERSION = 'core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0';
-export const SAMPLE_MANIFEST_VERSION = 'elmali-cc0-kick-v1';
+export const SAMPLE_MANIFEST_VERSION = 'elmali-cc0-percussion-v2';
+export const SAMPLE_NAMES = ['elmali_kick', 'elmali_closed_hat', 'elmali_open_hat', 'elmali_clap', 'elmali_snare', 'elmali_shaker', 'elmali_conga', 'elmali_bongo', 'elmali_tom'];
 export const MAX_EVENTS = 2048;
 export type SoundValue = Record<string, string | number> & { s: string };
 export type AudioEvent = { begin: number; end: number; value: SoundValue };
@@ -11,7 +12,7 @@ const ranges: Record<string, [number, number]> = {
   room: [0, 1], roomsize: [0, 4], delay: [0, 1], delaytime: [0.01, 2],
   delayfeedback: [0, 0.75], cutoff: [20, 20000], resonance: [0, 10],
 };
-const sounds = ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick'];
+const sounds = ['sine', 'sawtooth', 'triangle', 'square', ...SAMPLE_NAMES];
 
 // Every value reaching trusted synthesis is data, never a callback, URL or engine command.
 export function validatePattern(input: unknown): PreparedPattern {

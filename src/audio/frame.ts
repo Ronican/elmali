@@ -4,11 +4,11 @@ import {
   getAudioContext, initAudio, registerSynthSounds, registerSound,
   superdough, getSuperdoughAudioController, getSound,
 } from '@strudel/webaudio';
-import { validatePattern, type PreparedPattern } from './events.ts';
+import { validatePattern, SAMPLE_NAMES, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
 import { assessSignal, type SignalWindow } from './analysis.ts';
 
-type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer; durationSeconds?: number; volume?: number; transitionBars?: number };
+type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply'; code?: string; samples?: Record<string, ArrayBuffer>; durationSeconds?: number; volume?: number; transitionBars?: number };
 let port: MessagePort;
 let epoch = 0;
 let prepareSerial = 0;
@@ -110,18 +110,21 @@ async function prepare(data: Command) {
     worker.onerror = () => finish(null, 'EVALUATION_FAILED');
   });
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
-  if (pattern.events.some((event) => event.value.s === 'elmali_kick') && !(data.sample instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
-  if (data.sample && pattern.events.some(event => event.value.s === 'elmali_kick')) {
+  for (const name of new Set(pattern.events.map(event => event.value.s).filter(name => SAMPLE_NAMES.includes(name)))) {
+    const bytes = data.samples?.[name];
+    if (!(bytes instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
     const ctx: AudioContext = audioContext = getAudioContext();
-    const buffer = await ctx.decodeAudioData(data.sample);
-    registerSound('elmali_kick', (time: number, _value: unknown, onended: () => void) => {
+    const buffer = await ctx.decodeAudioData(bytes);
+    if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
+    registerSound(name, (time: number, value: { speed?: number }, onended: () => void) => {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
+      source.playbackRate.value = value.speed ?? 1;
       source.onended = onended;
       source.start(time);
       return { node: source, stop: (at: number) => source.stop(at) };
     }, { type: 'sample', license: 'CC0-1.0' });
-    if (clock) wrapSound('elmali_kick', ctx);
+    if (clock) wrapSound(name, ctx);
   }
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
   prepared = { identity: data, pattern };
@@ -186,7 +189,7 @@ function wrapSound(name: string, ctx: AudioContext) {
         return { ...handle, node: gain };
       }
       return handle;
-    }, { type: name === 'elmali_kick' ? 'sample' : 'synth' });
+    }, { type: SAMPLE_NAMES.includes(name) ? 'sample' : 'synth' });
 }
 
 async function play(data: Command) {
@@ -200,7 +203,7 @@ async function play(data: Command) {
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
   if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   registerSynthSounds();
-  for (const name of ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick']) wrapSound(name, ctx);
+  for (const name of ['sine', 'sawtooth', 'triangle', 'square', ...SAMPLE_NAMES]) wrapSound(name, ctx);
   active = selected;
   activeCommand = data;
   originTime = ctx.currentTime + 0.2;

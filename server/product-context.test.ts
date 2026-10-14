@@ -12,7 +12,7 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
   try {
     const first = loadProductContext(store);
     expect(first.knowledge.snapshot().cards.length).toBeGreaterThan(10);
-    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(25);
+    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(26);
     const before = first.knowledge.snapshot();
     first.knowledge.markSource(before.sources[0].id, 'rejected', 'withdrawn by owner');
     loadProductContext(store);
@@ -21,6 +21,8 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 it.each([
+  ['Kapalı açık hi-hat trampet shaker konga bongo tom perküsyon', 'percussion'],
+  ['Closed open hi-hat clap snare shaker percussion', 'percussion'],
   ['Sıcak yedili akorlar', 'chord'],
   ['Warm seventh chords', 'chord'],
   ['Hipnotik tekno motif', 'motif'],
@@ -74,5 +76,22 @@ it('packaged artifact tampering fails closed and learned records survive repeate
     writeFileSync(join(pack, 'skills/strudel/SKILL.md'), 'unreviewed replacement');
     expect(() => loadProductContext(store, pack)).toThrow('hash mismatch');
     expect(first.knowledge.snapshot().sources.find(item => item.id === source.id)?.status).toBe('candidate');
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+it('revalidates packaged stale recipes with new reviewed evidence while preserving withdrawn-source quarantine', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-pack-upgrade-'));
+  const store = createStore({ dataDir: dir });
+  try {
+    const first = loadProductContext(store);
+    first.knowledge.invalidateVersions({ engineVersion: 'other-engine', sampleManifestVersion: 'old-pack' });
+    expect(first.knowledge.snapshot().recipes.every(recipe => recipe.status === 'stale')).toBe(true);
+    const recovered = loadProductContext(store);
+    expect(recovered.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(26);
+    const sourceId = recovered.knowledge.snapshot().recipes[0].sourceIds[0];
+    recovered.knowledge.markSource(sourceId, 'rejected', 'withdrawn');
+    const quarantined = loadProductContext(store).knowledge.snapshot().recipes.filter(recipe => recipe.sourceIds.includes(sourceId));
+    expect(quarantined.length).toBeGreaterThan(0);
+    expect(quarantined.every(recipe => recipe.status === 'stale')).toBe(true);
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });

@@ -31,3 +31,7 @@ describe('untrusted event data boundary learned in G02', () => {
     expect(() => validatePattern({ bpm: 120, loopCycles, events: [event] })).toThrow('UNSUPPORTED_DURATION');
   });
 });
+
+it.each(['elmali_closed_hat', 'elmali_open_hat', 'elmali_clap', 'elmali_snare', 'elmali_shaker', 'elmali_conga', 'elmali_bongo', 'elmali_tom'])('accepts the packaged percussion sound %s without broadening other controls', sound => {
+  expect(validatePattern({ bpm: 120, loopCycles: 30, events: [{ begin: 0, end: 0.25, value: { s: sound, gain: 0.25 } }] }).events[0].value.s).toBe(sound);
+});

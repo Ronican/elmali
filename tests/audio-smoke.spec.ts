@@ -1,3 +1,4 @@
+import { SAMPLE_MANIFEST_VERSION } from '../src/audio/events';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import type { KnowledgeCorpus } from '../server/retrieval.ts';
 import type { BoundaryUpdate, AudioHealth } from '../src/audio/controller.ts';
@@ -670,7 +671,7 @@ test('T09 every original recipe executes in pinned isolated runtime with nonzero
       const controller = (window as unknown as { audioTest: { controller: { validation: Record<string, unknown>; health: AudioHealth } } }).audioTest.controller;
       return { ...controller.validation, health: controller.health };
     });
-    expect(actual).toMatchObject({ bpm: 120, durationSeconds: 60, loopCycles: 30, engineVersion: recipe.engineVersion, sampleManifestVersion: recipe.sampleManifestVersion });
+    expect(actual).toMatchObject({ bpm: 120, durationSeconds: 60, loopCycles: 30, engineVersion: recipe.engineVersion, sampleManifestVersion: SAMPLE_MANIFEST_VERSION });
     const observed = await readEvidence(page);
     expect(actual.health.peak).toBeGreaterThan(0.0001);
     expect(observed.evidence.evidence.every(event => event.bpm === 120)).toBe(true);
@@ -779,12 +780,12 @@ test('four-bar crossfade overlaps sources on one clock and completes only after 
   await expect(page.locator('#status')).toHaveText('stopped');
 });
 
-test('a sample first prepared during playback also enters through the four-bar gain ramp', async ({ page }) => {
+for (const sound of ['elmali_kick', 'elmali_closed_hat', 'elmali_conga']) test(`sample ${sound} first prepared during playback enters through the four-bar gain ramp`, async ({ page }) => {
   await open(page);
   await prepare(page, 'setcpm(60); s("~")');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.locator('#status')).toHaveText('playing');
-  await prepare(page, 'setcpm(60); s("elmali_kick*4").gain(0.3)');
+  await prepare(page, `setcpm(60); s("${sound}*4").gain(0.3)`);
   await page.evaluate(async () => {
     await (window as unknown as { audioTest: { controller: { scheduleApply(bars: 4): Promise<void> } } }).audioTest.controller.scheduleApply(4);
   });
@@ -795,5 +796,43 @@ test('a sample first prepared during playback also enters through the four-bar g
   const late = Math.max(...meters.filter(m => m.time > boundary + 2.5 && m.time < boundary + 4).map(m => m.peak));
   expect(late).toBeGreaterThan(0);
   expect(early).toBeLessThan(late * 0.75);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});
+
+test('each percussion-v2 sample produces healthy audio individually and Stop releases it', async ({ page }) => {
+  const manifest = JSON.parse(await readFile('public/audio/manifest.json', 'utf8')) as { samples: { name: string }[] };
+  test.setTimeout(90_000);
+  await open(page);
+  for (const sample of manifest.samples) {
+    await prepare(page, `setcpm(30); s("${sample.name}*4").gain(0.25)`);
+    await expect(page.locator('#result')).toHaveText('ok');
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.locator('#status')).toHaveText('playing');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth | null } } }).audioTest.controller.health?.check.status), { timeout: 8000 }).toBe('passed');
+    const health = await page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth } } }).audioTest.controller.health);
+    expect(health.clippedSamples).toBe(0);
+    expect(health.peak).toBeGreaterThan(0.0001);
+    expect(health.peak).toBeLessThan(1);
+    console.log('Percussion individual health', sample.name, JSON.stringify(health));
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(page.locator('#status')).toHaveText('stopped');
+  }
+});
+
+test('new sample integrity failure preserves playback and percussion samples honor playback speed', async ({ page }) => {
+  const rates: number[] = [];
+  page.on('console', message => { if (message.text().startsWith('Percussion playback rate:')) rates.push(Number(message.text().split(':')[1])); });
+  await page.addInitScript(() => {
+    const original = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) { console.log(`Percussion playback rate:${this.playbackRate.value}`); return original.apply(this, args); };
+  });
+  await open(page);
+  await prepare(page, 'setcpm(30); s("elmali_bongo*4").speed(2).gain(0.25)');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(() => rates.includes(2)).toBe(true);
+  await page.route('**/audio/elmali-clap-v1.wav', route => route.fulfill({ contentType: 'audio/wav', body: Buffer.from('damaged') }));
+  await prepare(page, 's("elmali_clap")');
+  await expect(page.locator('#result')).toHaveText('SAMPLE_INTEGRITY');
+  await expect(page.locator('#status')).toHaveText('playing');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });

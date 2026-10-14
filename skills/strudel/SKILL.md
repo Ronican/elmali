@@ -5,7 +5,7 @@ description: Write and repair Elmali's bounded Strudel techno/house patterns usi
 
 # Elmali Strudel
 
-Use for music code generation or a targeted edit in this application. Engine: core/mini/transpiler1.2.6; webaudio/superdough1.3.0. Sample manifest: elmali-cc0-kick-v1. This vocabulary is narrower than the public Strudel REPL. Changed versions invalidate earlier runtime checks.
+Use for music code generation or a targeted edit in this application. Engine: core/mini/transpiler1.2.6; webaudio/superdough1.3.0. Sample manifest: elmali-cc0-percussion-v2. This vocabulary is narrower than the public Strudel REPL. Changed versions invalidate earlier runtime checks.
 
 ## Compose a musical idea
 
@@ -39,7 +39,21 @@ Start from the relevant original role in [recipes.json](../../knowledge/strudel/
 
 ## Safe sound and effects vocabulary
 
-Explicit `.s(...)`: sine,triangle,square,sawtooth,elmali_kick only. Local kick is a deterministic originalCC0 mathematical waveform with manifest SHA-256; never fetch/replace samples or assume public `bd`/`hh` banks are installed. High short triangle tones are synthetic percussion, not a real sampled hi-hat. Use notes as MIDI0..127 or pitch namesa–g with optional#/b and octave0..8.
+Explicit `.s(...)`: sine,triangle,square,sawtooth plus the local sample names below. All percussion samples are original deterministic drum-machine synthesis, CC0-1.0 with manifest SHA-256; they are not acoustic recordings. Never fetch/replace samples or assume public `bd`/`hh` banks are installed.
+
+| User wording | Exact sound |
+|---|---|
+| kick, bas davul | elmali_kick |
+| closed hi-hat, kapalı hi-hat | elmali_closed_hat |
+| open hi-hat, açık hi-hat | elmali_open_hat |
+| clap, el çırpma | elmali_clap |
+| snare, trampet | elmali_snare |
+| shaker, çalkalayıcı | elmali_shaker |
+| conga, konga | elmali_conga |
+| bongo | elmali_bongo |
+| tom | elmali_tom |
+
+Use samples for their named percussion roles. Choose a few complementary layers rather than automatically stacking the full inventory. Open hats do not automatically choke when a closed hat plays: arrange rests/short envelopes deliberately. Samples have only index 0; speed 0.25..4 changes playback rate and duration. They have no rooted melodic-note mapping; use synthesizers for pitched melodies. Use notes as MIDI0..127 or pitch names a–g with optional #/b and octave0..8 for synth voices.
 
 Allowed numeric controls after execution:
 

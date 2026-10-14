@@ -121,3 +121,7 @@ Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Güncel task/dispatch ve sahipli
 ## 14 Ekim 2026 — canlı düzenleme dilimi
 
 Kullanıcı açıp kapatılabilir, dört ölçülük canlı geçiş seçti. İlgili sözleşmeler AUD-01/02/03/04/09 ve UI-05 korunarak isteğe bağlı trusted UI akışı genişletildi. Aynı BPM crossfade, yerel run sahipliği, exact aday kontrolü/kabulü, Stop/reload/manuel edit korumaları ve enstrüman envanteri bu dilimdedir. Tempo rampası ve katman kimliğine göre sıralı orkestrasyon açık kalır. Eski T15 kabul boşlukları bu çalışmayla kapanmaz.
+
+## 14 Ekim 2026 — perküsyon-v2
+
+Kullanıcı onayıyla sekiz özgün sentezlenmiş yerel vurmalı ses eklenir. Dosya üretimi/CC0 kökeni, hash'li manifest, validator/yükleyici/crossfade, Strudel yönergesi ve Türkçe/İngilizce retrieval örneği birlikte güncellenir. 25 eski tarif yeni sample sürümünde tekrar ölçülür; yeni paket örneğiyle toplam 26. Eski kanıtlar `docs/evaluation/2026-10-14/pre-percussion-v1/` altında korunur. Gerçek provider çağrısı yoktur; insan dinlemesi ayrı açık kalır.

@@ -1,0 +1,194 @@
+{
+  "id": "elmali-hypnotic-techno-rotation",
+  "checkedAt": "2026-10-12T18:07:13.676Z",
+  "codeHash": "1104398c061108937e31a489346416b71190c4cdcac1e1c497ad8767b052204a",
+  "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+  "sampleManifestVersion": "elmali-cc0-kick-v1",
+  "runtimeEpoch": 18,
+  "bpm": 120,
+  "loopCycles": 30,
+  "durationSeconds": 60,
+  "checks": {
+    "syntax": {
+      "status": "passed"
+    },
+    "runtime": {
+      "status": "passed"
+    },
+    "sample": {
+      "status": "passed"
+    },
+    "audioHealth": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "health": {
+    "type": "health",
+    "codeHash": "1104398c061108937e31a489346416b71190c4cdcac1e1c497ad8767b052204a",
+    "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+    "sampleManifestVersion": "elmali-cc0-kick-v1",
+    "runtimeEpoch": 18,
+    "peak": 0.1766548901796341,
+    "clippedSamples": 0,
+    "sampleCount": 389120,
+    "windowStart": 0.29333333333333333,
+    "windowEnd": 4.346666666666667,
+    "measuredSeconds": 4.053333333333332,
+    "rms": 0.02331024187445443,
+    "reason": null,
+    "check": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "scheduled": [
+    {
+      "cycle": 0,
+      "time": 0.2906666666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0,
+      "time": 0.2906666666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 0,
+      "time": 0.2906666666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 0.25,
+      "time": 0.7906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.3333333333333333,
+      "time": 0.9573333333333334,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 0.5,
+      "time": 1.2906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.6666666666666666,
+      "time": 1.6239999999999999,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 0.75,
+      "time": 1.7906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 0.75,
+      "time": 1.7906666666666666,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1,
+      "time": 2.2906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1,
+      "time": 2.2906666666666666,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1,
+      "time": 2.2906666666666666,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 1.25,
+      "time": 2.7906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.3333333333333333,
+      "time": 2.957333333333333,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1.5,
+      "time": 3.2906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.6666666666666667,
+      "time": 3.624,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 1.75,
+      "time": 3.7906666666666666,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 1.75,
+      "time": 3.7906666666666666,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 2,
+      "time": 4.290666666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 2,
+      "time": 4.290666666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 2,
+      "time": 4.290666666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 2.25,
+      "time": 4.790666666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 2.3333333333333335,
+      "time": 4.957333333333334,
+      "bpm": 120,
+      "sound": "triangle"
+    }
+  ],
+  "listening": "pending",
+  "method": "Actual isolated Chromium on port4323; native Play click; full 30-bar prepare/query; continuous first pre-safety AudioWorklet window >=4s with scheduled events. This is not a full-loop listening or genre-quality review.",
+  "sourceCommit": "62b0ce0c071aafdc99074f42ee3b942b8c9f27a1",
+  "runtimeSourceHashes": {
+    "src/audio/eval-worker.ts": "a239e784ced74c0b1f38e38051403c4227ae7f4cf205551400f3a8a5140fb501",
+    "src/audio/events.ts": "f57e81808fd7b131507b216648b61a4c9ead86c32bbbefbe7cb58a10c7c72db1",
+    "src/audio/frame.ts": "c3f4a2bfc36e830729b91f43e6f0a77bbee9dab677feb1bf335f6e2eb71ec72b",
+    "src/audio/controller.ts": "ce782a5da64d7b9f0fac50ef6b9bd98fb905c6447498a9d0ee6cbc1240675217"
+  }
+}

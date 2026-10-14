@@ -15,3 +15,7 @@ Manifestteki kick'in dosya boyutu ve SHA-256 değeri bu incelemede eşleşti. 44
 Yok: gerçek kapalı/açık hi-hat, clap, snare, shaker, conga/bongo/tom bankaları; piyano/Rhodes/organ, gitar, yaylı ve üflemeli sample bankaları; noise/FM/soundfont. Synth ile bir rolün taklit edilmesi bu enstrümanın gerçekten bulunduğu anlamına gelmez. Üst Strudel'in yetenekleri uygulamanın izin listesi değildir.
 
 Tech-house için önerilen ilk genişleme sırası bir ürün değerlendirmesidir: kapalı/açık hi-hat → clap/snare → shaker/conga/bongo → elektrik piyano/organ. Bunlar henüz kurulmadı. Ayrı ses kökeni/lisans, yerel asset + checksum, manifest sürümü, validator ve yükleyici, composition envanteri/Strudel bilgi paketi, tarif uyumluluğu ve gerçek ses/dinleme kanıtı birlikte güncellenmeli. Yalnız RAG metnine çalgı adı eklemek çalışır destek sağlamaz. Mevcut tarifleri hash değiştirerek doğrulanmış saymak uygun değil.
+
+## Sonraki geliştirme
+
+Bu raporun başlangıç envanteri tarihsel durumdur. Aynı gün kullanıcı onayıyla percussion-v2 paketi eklendi: sekiz özgün sentezlenmiş vurmalı sample. Güncel kapsam ve yeni test kanıtı [paket raporunda](2026-10-14-percussion-pack.md); akustik kayıt/soundfont eklenmedi.

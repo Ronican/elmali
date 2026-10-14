@@ -355,4 +355,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 
 - [x] Aynı BPM için isteğe bağlı dört ölçülük canlı crossfade: yerel uygulama ve teknik doğrulama tamamlandı. [Yeni kanıt ve sınırlar](../docs/reports/2026-10-14-live-editing.md). İnsan dinlemesi henüz yapılmadı.
 - [ ] Farklı BPM arasında kademeli tempo rampası ve enstrüman bazında sıralı geçiş; ilk dilim bunu otomatik yapmaz.
-- [ ] Yeni sample bankası: köken/lisans/manifest/yükleyici/validator/bilgi paketi ve dinleme kanıtıyla birlikte. Mevcut [envanter](../docs/reports/2026-10-14-instrument-inventory.md) denetlendi; ses eklenmedi.
+- [ ] Yeni sample bankası: köken/lisans/manifest/yükleyici/validator/bilgi paketi ve dinleme kanıtıyla birlikte. İlk envanter denetiminden sonra aşağıdaki Perküsyon-v2 dilimi eklendi; insan dinlemesi açık.
+
+### Perküsyon-v2 paketi
+
+- [x] Sekiz yerel sample + izinli yükleyici + Strudel bilgisi + sürüm geçişi; [doğrulama raporu](../docs/reports/2026-10-14-percussion-pack.md).
+- [ ] Yeni seslerin ve yoğun mix/crossfade'in kullanıcı dinleme değerlendirmesi.

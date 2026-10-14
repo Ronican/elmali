@@ -36,3 +36,7 @@ Retrieval yetersizliği benchmark'ta görülmeden vektör veritabanı eklenmez. 
 Vitest: metadata/alias, kaynak filtresi, Türkçe karakterler, bozuk içerik ve sürüm eskimesi. Motorla tarif testleri audio-runtime üzerinden. Kalite setinde basit tür, benzer tür ayrımı, tür karışımı ve mevcut jam'de hedefli düzenleme bulunur. 10–15 ilk dinleme senaryosu başlangıç kalibrasyonudur; kapsam matrisi içindeki her türün bilgi testinin yerine geçmez.
 
 Kaynak bilgisi ve kontrolleri bitmeden hazır topluluk skill'leri güvenilir paket diye kurulmaz. Başlangıç örnekleri için [araştırmadaki skill incelemesi](docs/research/2026-10-11-local-ai-music-studio.md) referanstır.
+
+### Yerel perküsyon-v2 — 14 Ekim 2026
+
+`elmali-cc0-percussion-v2` önceki kick'i byte-identical korur; kapalı/açık hi-hat, clap, snare, shaker, conga, bongo ve tom için sekiz özgün, deterministik sentezlenmiş CC0 sample ekler. Akustik kayıt, harici bank veya synth noise API'si açılmaz. Ürün bağlamı manifestteki gerçek isimleri, Strudel rol eşlemesini ve güncel sürümle yeniden ölçülen tarifleri kullanır. Eski kanıt tarihli arşivde kalır. Sürüm değişmiş paket tarifleri yalnız exact kod/sürüm/hash/sağlık kanıtı ve geçerli kaynaklarla yeniden doğrulanabilir; kaynak karantinası korunur.

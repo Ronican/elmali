@@ -258,12 +258,15 @@ export function createAudioController(options: {
       const oldState = bridge.state;
       if (oldState !== 'playing' && oldState !== 'queued') state('preparing');
       try {
-        const sampleResponse = await fetch(manifest.samples[0].path, { credentials: 'omit', redirect: 'error' });
-        if (!sampleResponse.ok) throw new Error('MISSING_SAMPLE');
-        const sample = await sampleResponse.arrayBuffer();
-        if (sample.byteLength !== manifest.samples[0].bytes || await hash(sample) !== manifest.samples[0].sha256) throw new Error('SAMPLE_INTEGRITY');
+        const samples = Object.fromEntries(await Promise.all(manifest.samples.map(async item => {
+          const response = await fetch(item.path, { credentials: 'omit', redirect: 'error' });
+          if (!response.ok) throw new Error('MISSING_SAMPLE');
+          const bytes = await response.arrayBuffer();
+          if (bytes.byteLength !== item.bytes || await hash(bytes) !== item.sha256) throw new Error('SAMPLE_INTEGRITY');
+          return [item.name, bytes];
+        })));
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
-        const result = await command('prepare', identity, 'validationResult', { code: input.code, sample, durationSeconds });
+        const result = await command('prepare', identity, 'validationResult', { code: input.code, samples, durationSeconds });
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
         if (typeof result.bpm !== 'number' || typeof result.loopCycles !== 'number' || typeof result.durationSeconds !== 'number' || result.durationSeconds < 30 || result.durationSeconds > 90) throw new Error('INVALID_TRANSPORT');
         validation = { ...identity, bpm: result.bpm, loopCycles: result.loopCycles, durationSeconds: result.durationSeconds, checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } };

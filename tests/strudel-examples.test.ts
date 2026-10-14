@@ -14,7 +14,7 @@ test('shared source IDs reuse exact canonical provenance instead of replacing tr
 });
 
 test('original recipes separate unverified candidates from pinned hash-bound runtime evidence and listening', () => {
-  expect(corpus.recipes).toHaveLength(25);
+  expect(corpus.recipes).toHaveLength(26);
   expect(new Set(corpus.recipes.map(recipe => recipe.code)).size).toBe(corpus.recipes.length);
   expect(new Set(corpus.recipes.flatMap(recipe => recipe.tags)).size).toBeGreaterThan(5);
   for (const role of ['drum', 'bass', 'melody', 'effects', 'arrangement']) expect(corpus.recipes.some(recipe => recipe.tags.includes(role))).toBe(true);

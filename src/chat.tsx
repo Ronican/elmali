@@ -1,3 +1,4 @@
+import { Instruments } from './instruments';
 import { useRef, useState } from 'react';
 import type { InputRequest, RunStatus } from '../shared/types';
 import { proposalReview } from './proposals';
@@ -74,6 +75,7 @@ export function Chat({ studio, state, onReview }: { studio: ProjectState; state:
         {state.tasks.length > 0 && <ul className="task-list" aria-label="Model görevleri">{state.tasks.map(event => <li key={event.data.taskId}>{event.data.name} · {runText[event.data.status]}{event.data.threadId && <details><summary>Teknik görev bilgisi</summary><p>Oturum: {event.data.threadId}{event.data.turnId && ` · Tur: ${event.data.turnId}`}</p></details>}{event.data.result && <p>{event.data.result === 'Run finished.' ? 'Üretim tamamlandı.' : event.data.result}</p>}</li>)}</ul>}
       </details>}
       <KnowledgePanel knowledge={state.knowledge} error={state.knowledgeError} />
+      <Instruments />
     </div>
     {(pending || state.pendingDecision) && <div className="proposal-ready">
       <p><strong>{review?.stale ? 'Çalışma kodunuz değişti.' : 'Öneriniz hazır.'}</strong> {review?.stale ? 'Bu öneriyi kapatıp güncel koddan yeni bir istek gönderin.' : 'Tüm değişiklikleri tek seferde kabul edebilirsiniz. Kabul kaydeder; sesi başlatmaz.'}</p>
