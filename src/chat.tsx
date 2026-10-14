@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { InputRequest, RunStatus } from '../shared/types';
+import { proposalReview } from './proposals';
 import { activeRun } from './events';
 import type { ProjectState, StudioState } from './project-state';
 import { KnowledgePanel, SourceList } from './sources';
@@ -47,6 +48,8 @@ export function Chat({ studio, state, onReview }: { studio: ProjectState; state:
   const active = state.snapshot?.runs.find(activeRun);
   const latest = state.snapshot?.runs.at(-1);
   const pending = state.snapshot?.proposals.some(item => ['pending', 'stale'].includes(item.status));
+  const review = proposalReview(state);
+  const decisionBusy = state.busy || state.pendingDecision || !!state.pendingRestore;
   const send = (cancel = false) => {
     if (!message.trim() || state.busy) return;
     const current = message;
@@ -72,7 +75,16 @@ export function Chat({ studio, state, onReview }: { studio: ProjectState; state:
       </details>}
       <KnowledgePanel knowledge={state.knowledge} error={state.knowledgeError} />
     </div>
-    {pending && <div className="proposal-ready"><p><strong>Öneriniz hazır.</strong> Kabul etmeden çalışma kodunuz değişmez.</p><button className="primary" onClick={onReview}>Öneriyi incele</button></div>}
+    {(pending || state.pendingDecision) && <div className="proposal-ready">
+      <p><strong>{review?.stale ? 'Çalışma kodunuz değişti.' : 'Öneriniz hazır.'}</strong> {review?.stale ? 'Bu öneriyi kapatıp güncel koddan yeni bir istek gönderin.' : 'Tüm değişiklikleri tek seferde kabul edebilirsiniz. Kabul kaydeder; sesi başlatmaz.'}</p>
+      <div className="proposal-ready-actions">
+        <button className="primary" aria-label="Sohbetten tümünü kabul et" disabled={decisionBusy || !review || review.stale || (!review.hunks.length && !review.durationChanged)} onClick={() => void studio.decide('accept_all').catch(() => {})}>Tümünü kabul et</button>
+        <button aria-label="Sohbetten öneriyi kapat" disabled={decisionBusy || !review} onClick={() => void studio.decide('close').catch(() => {})}>Öneriyi kapat</button>
+        <button onClick={onReview}>Öneriyi incele</button>
+      </div>
+      {review && !review.stale && !review.hunks.length && !review.durationChanged && <p>Yeni değişiklik yok. Devam etmek için öneriyi kapatabilirsiniz.</p>}
+      {state.pendingDecision && <div role="status"><p>Kararın sonucu henüz kesinleşmedi. Aynı kararı güvenle yeniden sorgulayabilirsiniz.</p><button disabled={state.busy} onClick={() => void studio.decide('close').catch(() => {})}>Karar sonucunu yeniden al</button></div>}
+    </div>}
     {state.pendingCancel && <button disabled={state.busy} onClick={() => void studio.cancel().catch(() => {})}>İptal sonucunu yeniden al</button>}
     {state.pendingGenerate && <button disabled={state.busy} onClick={() => { const sent = state.pendingGenerate!; void studio.generate(sent).then(() => setMessage(value => value === sent ? '' : value)).catch(() => {}); }}>Gönderimin sonucunu yeniden al</button>}
     <div className="composer"><label htmlFor="message">Mesajınız</label><textarea id="message" ref={composer} placeholder={project ? 'Örn. Gece yürüyüşü için sakin, sıcak bir ritim…' : 'Önce bir proje oluşturun…'} value={message} onChange={event => setMessage(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); if (!active && !pending) send(); } }} aria-describedby="composer-help" /><div className="composer-footer"><small id="composer-help">{pending ? 'Yeni istek için öneriyi kabul edin veya kapatın.' : active ? 'Yazdığınız sonraki mesaj burada korunur.' : 'Enter gönderir · Shift+Enter yeni satır'}</small><button className="primary" disabled={!project || state.busy || !!active || !!pending || !message.trim()} onClick={() => send()}>Gönder</button></div>{active && message.trim() && <button className="cancel-and-send" disabled={state.busy || pending} onClick={() => send(true)}>İptal et ve gönder</button>}</div>

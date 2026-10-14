@@ -110,6 +110,7 @@ summary span { overflow-wrap: anywhere; }
 .task-list li { margin: 8px 0; }
 .proposal-ready { margin: 0 16px 12px; padding: 12px; border: 1px solid var(--control-border); border-radius: 8px; flex-shrink: 0; }
 .proposal-ready p { font-size: 13px; margin-bottom: 8px; }
+.proposal-ready-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .proposal-ready strong { color: var(--accent); }
 .composer { margin: 0 16px 16px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--editor); flex-shrink: 0; overflow: hidden; }
 .composer label { display: block; padding: 12px 12px 0; font-size: 13px; font-weight: 600; }
@@ -241,7 +242,8 @@ summary span { overflow-wrap: anywhere; }
   .composer { margin: 0 12px 12px; }
   .composer textarea { font-size: 16px; }
   .proposal-ready { margin: 0 12px 12px; }
-  .proposal-ready button { width: 100%; }
+  .proposal-ready-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .proposal-ready-actions .primary { grid-column: 1 / -1; }
   .transport { gap: 6px 12px; grid-template-columns: minmax(0, 1fr) 112px; padding-block: 10px max(10px, env(safe-area-inset-bottom)); }
   .transport-buttons { gap: 6px; }
   .transport-buttons button { flex: 1; padding: 6px 8px; font-size: 13px; }
