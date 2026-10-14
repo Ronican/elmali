@@ -332,3 +332,9 @@ Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/k�
 | Plan / ilerleme | [Plan](tasks/plan.md), [Todo](tasks/todo.md) |
 | Teknik kanıt / review | [Validation](docs/validation.md), [deneyler](docs/experiments/), [raporlar](docs/reports/) |
 | Devralma / dinleme | [Orchestration](docs/orchestration.md), [T15](docs/reports/T15-real-evaluation.md), [dinleme](docs/evaluation/2026-10-11/LISTENING.md) |
+
+### Canlı düzenleme ve enstrüman envanteri (14 Ekim 2026)
+
+Play sonrası sohbetin üstündeki **Canlı düzenleme · 4 ölçü** seçeneğini açın. Bu sekmeden gönderdiğiniz yeni istekler kontrol edilip kabul edilir ve aynı BPM'de eski/yeni sesler dört ölçü boyunca karışır. Stop, proje değişimi ve sayfa yenileme bu yetkiyi kapatır. Eski öneriler kendiliğinden kabul edilmez. Tempo değişikliği veya stale kod manuel inceleme ister; mevcut müzik korunur. Normal kabul yalnız kaydeder.
+
+Bu ilk dilim bütün sürümler arasında crossfade yapar; enstrümanları sırayla yeniden orkestre etme veya BPM rampası henüz yoktur. Mevcut sesler ve ekleme sırası [envanter raporunda](docs/reports/2026-10-14-instrument-inventory.md) ayrılmıştır. Yeni sample bankası eklenmemiştir.

@@ -6,6 +6,7 @@ import { createProjectState } from './project-state';
 import { Chat } from './chat';
 import { usePanelLayout } from './panel-layout';
 import { ProposalPanel } from './proposal-panel';
+import { createLiveEditing } from './live-editing';
 import { createTransport } from './transport';
 import { TransportPanel, ValidationPanel } from './transport-panel';
 import { createValidationClient } from './validation-client';
@@ -18,7 +19,11 @@ export default function App() {
   const [api] = useState(() => createApi());
   const validationClient = useRef<ReturnType<typeof createValidationClient> | null>(null);
   const [transport] = useState(() => createTransport());
-  const [studio] = useState(() => createProjectState(api, { beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); }, runtimeId: () => validationClient.current!.ensure() }));
+  const liveRef = useRef<ReturnType<typeof createLiveEditing> | null>(null);
+  const [studio] = useState(() => createProjectState(api, { onGenerated: runId => liveRef.current?.registerRun(runId), beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); }, runtimeId: () => validationClient.current!.ensure() }));
+  const [liveEditing] = useState(() => createLiveEditing(studio, transport));
+  liveRef.current = liveEditing;
+  const live = useSyncExternalStore(liveEditing.subscribe, liveEditing.getState);
   const state = useSyncExternalStore(studio.subscribe, studio.getState);
   const audio = useSyncExternalStore(transport.subscribe, transport.getState);
   const started = useRef(false);
@@ -36,10 +41,10 @@ export default function App() {
   useEffect(() => {
     mounted.current = true;
     validationClient.current ??= createValidationClient(api, studio, transport);
-    const close = () => { validationClient.current?.dispose(); studio.dispose(); void transport.dispose(); };
+    const close = () => { liveEditing.dispose(); validationClient.current?.dispose(); studio.dispose(); void transport.dispose(); };
     window.addEventListener('pagehide', close);
     return () => { window.removeEventListener('pagehide', close); mounted.current = false; queueMicrotask(() => { if (!mounted.current) close(); }); };
-  }, [api, studio, transport]);
+  }, [api, studio, transport, liveEditing]);
   useEffect(() => {
     if (project) {
       try { localStorage.setItem(selectedKey, project.id); } catch { /* Project data stays on the server when selection storage is unavailable. */ }
@@ -107,6 +112,7 @@ export default function App() {
       <div className="narrow-tabs" role="tablist" aria-label="Stüdyo panelleri">{(['chat', 'code'] as const).map(item => <button role="tab" id={`${item}-tab`} aria-controls={`${item}-panel`} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} key={item} onClick={() => setTab(item)} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 'chat' : event.key === 'End' ? 'code' : item === 'chat' ? 'code' : 'chat'; setTab(next); document.getElementById(`${next}-tab`)?.focus(); } }}>{item === 'chat' ? 'Sohbet' : 'Kod'}</button>)}</div>
       <div ref={panelLayout.workspace} className={`workspace${panelLayout.dragging ? ' resizing' : ''}`} style={{ '--chat-width': panelLayout.width } as CSSProperties}>
         <section role="tabpanel" id="chat-panel" className={`panel chat-panel ${tab === 'chat' ? 'selected-panel' : ''}`} aria-labelledby="chat-heading">
+          <div className="live-editing"><label><input type="checkbox" checked={live.enabled} disabled={!live.enabled && (live.busy || audio.status !== 'playing')} onChange={event => liveEditing.setEnabled(event.target.checked)} /> Canlı düzenleme · 4 ölçü</label><p role="status">{live.message || 'Play sonrası açın. Yeni istekler kontrol edilip otomatik kaydedilir ve müziğe geçer. Stop veya sayfa yenileme modu kapatır.'}</p></div>
           <Chat studio={studio} state={state} onReview={reviewProposal} />
         </section>
         <div className="resize-rail" {...panelLayout.separator} />

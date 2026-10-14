@@ -350,3 +350,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 | T15.2 | E01–E11 birleşmiş kodda; gerçek Codex/audio ile temel akış | I/B/X | T15.1 |
 | T15.3 | 10–15 istek/edit çifti iki mod; gecikme ölçümü ve dinleme pending ayrı | X | T15.2 |
 | T15.4 | Temiz kurulum/start/backup/recovery komutları tekrar üretilebilir | S/I | T01/T04; T15.2–3 sonuçları geldikçe kanıt eklenir |
+
+## 14 Ekim 2026 — canlı düzenleme
+
+- [x] Aynı BPM için isteğe bağlı dört ölçülük canlı crossfade: yerel uygulama ve teknik doğrulama tamamlandı. [Yeni kanıt ve sınırlar](../docs/reports/2026-10-14-live-editing.md). İnsan dinlemesi henüz yapılmadı.
+- [ ] Farklı BPM arasında kademeli tempo rampası ve enstrüman bazında sıralı geçiş; ilk dilim bunu otomatik yapmaz.
+- [ ] Yeni sample bankası: köken/lisans/manifest/yükleyici/validator/bilgi paketi ve dinleme kanıtıyla birlikte. Mevcut [envanter](../docs/reports/2026-10-14-instrument-inventory.md) denetlendi; ses eklenmedi.

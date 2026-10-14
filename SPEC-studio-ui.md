@@ -46,3 +46,7 @@ Kaydetme hatası görünür kalır; başarılıymış gibi işaretlenmez. Proje 
 İlk müzik üret; bası azalt; AI çalışırken elle düzenle; kısmi kabul yap; hatalı kodu düzelt; çalarken yeni sürümü kuyruğa al; kuyruğu Stop ile iptal et; preview yap; bağlantıyı kes/aç; projeyi kapat/aç. Her senaryoda kod kaybı, yanlış sürümün çalması ve sessiz onay olmaması aranır.
 
 Vitest durum geçişleri; Playwright klavye, diff, transport ve reload. Son görsel kontrol gerçek tarayıcı screenshot ve interaksiyonlarla yapılır. Kullanıcının müzikal beğenisi UI otomasyonuyla test edilmiş sayılmaz.
+
+### Canlı düzenleme — 14 Ekim 2026
+
+Sohbette açıkça seçilen “Canlı düzenleme · 4 ölçü”, yalnız Play ile başlayan mevcut müzik üzerinde yeni yerel istekleri otomatik kontrol/kabul/uygulama akışına alır. Varsayılan kapalıdır; sayfa yenilemesinde kalıcı yetki oluşturmaz. Tempo uyuşmazlığı, eski öneri ve işlem hatası görünür mesajla manuel incelemeye bırakılır. Kabulün normal davranışı değişmez. Mevcut öneriler veya başka sekme istekleri modu açmakla kabul edilmez.

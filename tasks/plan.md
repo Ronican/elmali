@@ -117,3 +117,7 @@ T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturum
 Kullanıcı davranışları ve durum/API sözleşmeleri şimdi yazılıdır. Strudel izolasyon tekniği, kurulu Codex'in etkin araç ayarları, ölçü geçişi ve alt görev yönetiminin gerçek mekanizması deney kapılarıdır. Bu dört teknik ayrıntıya kanıt olmadan kesin paket/API adı atamak planı daha güvenilir yapmaz; deneyin çıktısı ve kabul şartı şimdiden tanımlanmıştır.
 
 Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Güncel task/dispatch ve sahiplik docs/orchestration.md'dedir; ilk tam ürün akışı T06 entegrasyonunda doğrulanır.
+
+## 14 Ekim 2026 — canlı düzenleme dilimi
+
+Kullanıcı açıp kapatılabilir, dört ölçülük canlı geçiş seçti. İlgili sözleşmeler AUD-01/02/03/04/09 ve UI-05 korunarak isteğe bağlı trusted UI akışı genişletildi. Aynı BPM crossfade, yerel run sahipliği, exact aday kontrolü/kabulü, Stop/reload/manuel edit korumaları ve enstrüman envanteri bu dilimdedir. Tempo rampası ve katman kimliğine göre sıralı orkestrasyon açık kalır. Eski T15 kabul boşlukları bu çalışmayla kapanmaz.

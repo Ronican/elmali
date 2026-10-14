@@ -143,3 +143,9 @@ G01/G02 erken; G03 kontrol edilen düzenleme fazında; G04 modlardan önce yapı
 | E11 | UI-01–08 | İlk üretim, hedefli edit, klavye ve reload | T15 |
 
 Performans denemeleri aynı istek/seed/model ayarı ve sıcak/soğuk koşulları kaydeder. İlk küçük örneklemde ölçülen süreler raporlanır; anlamlı örneklem olmadan percentile veya tür başarı yüzdesiyle kesin sonuç verilmez. Kullanıcı beğenisi ayrıca istenir; otomatik test geçmişse dinleme değerlendirmesi yapılmış sayılmaz.
+
+### İsteğe bağlı canlı geçiş (14 Ekim 2026)
+
+Trusted parent `scheduleApply` komutuna yalnız `transitionBars: 4` ekleyebilir. Runtime başka değerleri, farklı BPM'yi ve sürmekte olan fade üzerine yeni Apply'ı reddeder. Kuyruk kimliği/hash/epoch sözleşmesi değişmez; smooth işlem için `applied` başlangıç sınırını tanımlar ama ancak dört ölçü tamamlanınca gönderilir. Karma çıkış geçiş sırasında yeni kodun sağlık kanıtı sayılmaz; yeni sağlık penceresi fade sonundan başlar.
+
+Canlı UI yalnız o sekmede başarılı generate yanıtının `runId` bilgisini kaydeder; yeni SSE görünmesi tek başına otomatik kabul yetkisi değildir. Enable anında mevcut run'lar kapsam dışıdır. Aday prepare → halen aynı baz/adayı doğrula → mevcut accept_all transaction → aynı değişmez adayı smooth Apply sırasıyla yürür. Belirsiz kabul yeniden otomatik denenmez; mevcut receipt retry arayüzü korunur. Stop/mod kapatma/epoch/proje değişikliği geç sonucu ses uygulamasına dönüştürmez.

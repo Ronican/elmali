@@ -78,7 +78,7 @@ export function createTransport(factory: typeof createAudioController = createAu
       const audio = await prepared(snapshot); if (current !== ticket) return;
       await audio.play(gesture); activeSelection = selected;
     }),
-    apply: (select: () => Promise<Selection>) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; const audio = await prepared(snapshot); if (current !== ticket) return; await audio.scheduleApply(); }),
+    apply: (select: () => Promise<Selection>, transitionBars?: 4) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; const audio = await prepared(snapshot); if (current !== ticket) return; await audio.scheduleApply(transitionBars); }),
     preview: (event: Event, select: () => Promise<Selection>) => action(async current => {
       const gesture = event;
       const snapshot = await capture(await select()); if (current !== ticket) return;

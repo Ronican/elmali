@@ -752,3 +752,48 @@ test('T07 Play captures prepared snapshot before async audio resume while newer 
   expect(selected).toBe(144);
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });
+
+test('four-bar crossfade overlaps sources on one clock and completes only after its ramp', async ({ page }) => {
+  test.setTimeout(30_000);
+  await open(page);
+  await prepare(page, 'setcpm(60); note("c3*4").s("sine").gain(0.15)');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('playing');
+  await prepare(page, 'setcpm(60); note("g3*4").s("triangle").gain(0.15)');
+  await page.evaluate(async () => {
+    await (window as unknown as { audioTest: { controller: { scheduleApply(bars: 4): Promise<void> } } }).audioTest.controller.scheduleApply(4);
+  });
+  const queued = (await readEvidence(page)).queued.at(-1)!;
+  await expect.poll(async () => (await readEvidence(page)).evidence.audioTime).toBeGreaterThan(queued.targetTime + 1);
+  const during = await readEvidence(page);
+  expect(during.applied).toHaveLength(0);
+  const notes = during.evidence.evidence.filter(event => event.time >= queued.targetTime && event.time < queued.targetTime + 4);
+  expect(notes.some(event => event.sound === 'sine')).toBe(true);
+  expect(notes.some(event => event.sound === 'triangle')).toBe(true);
+  await expect.poll(async () => (await readEvidence(page)).applied.length, { timeout: 8000 }).toBe(1);
+  const after = await readEvidence(page);
+  expect(after.evidence.audioTime).toBeGreaterThanOrEqual(queued.targetTime + 4);
+  expect(after.evidence.evidence.filter(event => event.time >= queued.targetTime + 4).every(event => event.sound === 'triangle')).toBe(true);
+  expect(after.meters.some(window => window.time > queued.targetTime + 1 && window.time < queued.targetTime + 3 && window.peak > 0)).toBe(true);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+});
+
+test('a sample first prepared during playback also enters through the four-bar gain ramp', async ({ page }) => {
+  await open(page);
+  await prepare(page, 'setcpm(60); s("~")');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('playing');
+  await prepare(page, 'setcpm(60); s("elmali_kick*4").gain(0.3)');
+  await page.evaluate(async () => {
+    await (window as unknown as { audioTest: { controller: { scheduleApply(bars: 4): Promise<void> } } }).audioTest.controller.scheduleApply(4);
+  });
+  const boundary = (await readEvidence(page)).queued.at(-1)!.targetTime;
+  await expect.poll(async () => (await readEvidence(page)).applied.length, { timeout: 8000 }).toBe(1);
+  const meters = (await readEvidence(page)).meters;
+  const early = Math.max(...meters.filter(m => m.time > boundary + 0.2 && m.time < boundary + 1.5).map(m => m.peak));
+  const late = Math.max(...meters.filter(m => m.time > boundary + 2.5 && m.time < boundary + 4).map(m => m.peak));
+  expect(late).toBeGreaterThan(0);
+  expect(early).toBeLessThan(late * 0.75);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+});

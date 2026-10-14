@@ -37,3 +37,9 @@ Runtime dar, tipli mesajlarla kontrol edilir; proje/provider kimlikleri yalnız 
 G02, Strudel'in CPU çalıştırma ve ses kısmını güvenli biçimde ayırmayı dener. Gerekirse worker veya ayrı denetlenen runtime süreci kullanılır; uygulanabilir yöntem kanıtlandıktan sonra sınır sabitlenir. UI ile aynı kilitlenebilir bağlam, test başarısızsa kabul edilmez. Karar görevleri ve fallback sınırı [contracts.md](docs/contracts.md) içinde.
 
 Doğrulama: pattern/tempo için hedef testler; gerçek Chromium ve gerçek sample ile playback, clock, Stop, preview ve kötü kod senaryoları. Offline render API'si çalıştırılarak doğrulanmadan var sayılmaz.
+
+## Açık canlı düzenleme seçeneği — 14 Ekim 2026
+
+Kullanıcı Play sonrasında bu sekmede “Canlı düzenleme · 4 ölçü” seçeneğini açabilir. Yalnız açılıştan sonraki, bu sekmeden gönderilmiş ve başarılı sonuçlanmış istekler kapsanır. Tam aday tekrar hazırlanır; stale/manuel edit, belirsiz karar veya tempo uyuşmazlığında otomatik kabul yapılmaz. Kabul ve ses uygulama ayrı işlemler kalır; bu mod ikisini kullanıcı seçimiyle ardışık yürütür. Mod kapalıyken AUD-02 aynen korunur.
+
+Aynı BPM'de `scheduleApply(transitionBars: 4)` eski ölçü sınırında başlayan, dört ölçülük tamamlayıcı doğrusal kaynak kazancı geçişidir. Tek clock eski ve yeni event'leri planlar; eski efekt kuyrukları doğal sönümlenir. Tamamlanma bildirimi rampanın sonunda gelir; geçiş sırasında yeni uygulama reddedilir ve mevcut geçiş korunur. Stop bütün kaynakları ve geçişi iptal eder. Stop, proje değişimi, preview veya reload canlı modu kapatır. Dinamik tempo rampası ve enstrüman kimliğine göre sırayla yeniden orkestrasyon bu ilk crossfade diliminin dışında, açık geliştirmedir. Teknik kesintisizlik insan dinlemesi/beğenisi anlamına gelmez.

@@ -11,9 +11,10 @@ export type AudioValidation = ValidationIdentity & {
   checks: ValidationChecks;
 };
 export type AudioEvidence = { peak: number; outputPeak: number; audioTime: number; evidence: { cycle: number; time: number; bpm: number; sound: string }[] };
-export type BoundaryUpdate = { targetCycle: number; targetTime: number; priorCommitted?: { codeHash: string; targetCycle: number; targetTime: number }; requestedAt?: number };
+export type BoundaryUpdate = { transitionBars?: 4; targetCycle: number; targetTime: number; priorCommitted?: { codeHash: string; targetCycle: number; targetTime: number }; requestedAt?: number };
 function boundaryUpdate(data: Record<string, unknown>): BoundaryUpdate {
   const value: BoundaryUpdate = { targetCycle: Number(data.targetCycle), targetTime: Number(data.targetTime) };
+  if (data.transitionBars === 4) value.transitionBars = 4;
   const prior = data.priorCommitted as BoundaryUpdate['priorCommitted'];
   if (prior && typeof prior.codeHash === 'string' && Number.isFinite(prior.targetCycle) && Number.isFinite(prior.targetTime) && typeof data.requestedAt === 'number' && Number.isFinite(data.requestedAt)) {
     value.priorCommitted = { ...prior };
@@ -295,11 +296,11 @@ export function createAudioController(options: {
       if (previewPending || bridge.state === 'previewing') await stop();
     },
     exitPreview: () => stop(),
-    async scheduleApply() {
+    async scheduleApply(transitionBars?: 4) {
       const identity = requireValidation();
       if (!releaseLock || !bridge.active) throw new Error('NOT_PLAYING');
       if (bridge.state === 'previewing' || previewPending) throw new Error('PREVIEW_ACTIVE');
-      await command('scheduleApply', identity, 'transportState');
+      await command('scheduleApply', identity, 'transportState', transitionBars ? { transitionBars } : {});
       if (identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('CANCELLED');
       bridge.queued = copyIdentity(identity);
     },
