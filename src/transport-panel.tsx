@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { StudioState, ProjectState } from './project-state';
 import type { StudioTransport, TransportView, Selection } from './transport';
 import { validFor } from './transport';
@@ -31,7 +30,7 @@ export function ValidationPanel({ state, audio, transport, studio }: { state: St
     <p>Kaydetme ve ses sağlık ölçümü müzikal beğeni değerlendirmesi değildir.</p>
   </details>;
 }
-export function TransportPanel({ state, audio, transport, studio, children }: { state: StudioState; audio: TransportView; transport: StudioTransport; studio: ProjectState; children?: ReactNode }) {
+export function TransportPanel({ state, audio, transport, studio }: { state: StudioState; audio: TransportView; transport: StudioTransport; studio: ProjectState }) {
   const run = (work: Promise<unknown>) => { void work.catch(() => {}); };
   const playing = audio.status === 'playing' || audio.status === 'queued';
   const ready = !!state.snapshot && state.save?.code === state.snapshot.draft.code && validFor(audio.validation, { code: state.snapshot.draft.code, codeHash: state.snapshot.draft.codeHash, durationSeconds: workingDuration(state) }, transport.controller?.runtimeEpoch ?? -1);
@@ -43,7 +42,6 @@ export function TransportPanel({ state, audio, transport, studio, children }: { 
     {audio.status === 'previewing' && <button onClick={() => run(transport.exitPreview())}>Önizlemeyi kapat</button>}
   </div><div className="transport-state" role="status" aria-label="Ses durumu"><strong>{audio.status === 'queued' && audio.boundary?.transitionBars === 4 ? '4 ölçülük yumuşak geçiş' : statuses[audio.status]}{audio.bpm && ` · BPM ${audio.bpm}`}</strong><span>Çalan sürüm {audio.activeLabel} · Bekleyen sürüm {audio.queuedLabel}</span><details className="transport-details"><summary>Döngü bilgisi</summary><span aria-label="Döngü süresi">Çalan döngü: {audio.durationSeconds?.toFixed(2) ?? '—'} s · Kontrol edilmiş döngü: {audio.validation?.durationSeconds.toFixed(2) ?? '—'} s</span></details>{audio.boundary && <span>{audio.boundary.priorCommitted ? 'Önceki seçim sınırda çalacak; son Uygula sonraki güvenli ölçüye ertelendi.' : `Hedef ölçü ${audio.boundary.targetCycle}`}</span>}</div>
     <label className="volume"><span>Ses seviyesi <span>{Math.round(audio.volume * 100)}%</span></span><input type="range" aria-label="Ses seviyesi" min="0" max="100" value={audio.volume * 100} onChange={event => run(transport.setVolume(Number(event.target.value) / 100))} /></label>
-    {children}
     <small id="transport-help">{playing ? !ready ? 'Uygula için güncel çalışma kodunu kontrol edin.' : 'Uygula, değişikliği sonraki ölçüde duyurur. Stop sesi ve bekleyen geçişi durdurur.' : !state.save?.code.trim() ? 'Başlamak için bir öneriyi kabul edin veya çalışma kodunu yazın.' : 'Play ile dinleyin. Çalarken yeni kabul ettiğiniz kod için kontrol edip Uygula seçin.'}</small>
     {audio.error && <p className="audio-error" role="alert">{errorText[audio.error] ?? audio.error}</p>}
   </footer>;
