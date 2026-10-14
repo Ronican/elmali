@@ -112,7 +112,6 @@ export default function App() {
       <div className="narrow-tabs" role="tablist" aria-label="Stüdyo panelleri">{(['chat', 'code'] as const).map(item => <button role="tab" id={`${item}-tab`} aria-controls={`${item}-panel`} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} key={item} onClick={() => setTab(item)} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 'chat' : event.key === 'End' ? 'code' : item === 'chat' ? 'code' : 'chat'; setTab(next); document.getElementById(`${next}-tab`)?.focus(); } }}>{item === 'chat' ? 'Sohbet' : 'Kod'}</button>)}</div>
       <div ref={panelLayout.workspace} className={`workspace${panelLayout.dragging ? ' resizing' : ''}`} style={{ '--chat-width': panelLayout.width } as CSSProperties}>
         <section role="tabpanel" id="chat-panel" className={`panel chat-panel ${tab === 'chat' ? 'selected-panel' : ''}`} aria-labelledby="chat-heading">
-          <div className="live-editing"><label><input type="checkbox" checked={live.enabled} disabled={!live.enabled && (live.busy || audio.status !== 'playing')} onChange={event => liveEditing.setEnabled(event.target.checked)} /> Canlı düzenleme · 4 ölçü</label><p role="status">{live.message || 'Play sonrası açın. Yeni istekler kontrol edilip otomatik kaydedilir ve müziğe geçer. Stop veya sayfa yenileme modu kapatır.'}</p></div>
           <Chat studio={studio} state={state} onReview={reviewProposal} />
         </section>
         <div className="resize-rail" {...panelLayout.separator} />
@@ -128,7 +127,14 @@ export default function App() {
         </section>
       </div>
       </div>
-      <TransportPanel state={state} audio={audio} studio={studio} transport={transport} />
+      <TransportPanel state={state} audio={audio} studio={studio} transport={transport}>
+        <div className="live-editing">
+          <div className="live-editing-controls"><label><input type="checkbox" checked={live.enabled} disabled={!live.enabled && (live.busy || audio.status !== 'playing')} onChange={event => liveEditing.setEnabled(event.target.checked)} /> Canlı düzenleme · 4 ölçü</label>
+            <details className="live-editing-help"><summary aria-label="Canlı düzenleme nasıl çalışır?">Nasıl çalışır?</summary><p>Play sonrası açın. Yeni istekler kontrol edilip otomatik kaydedilir ve aynı BPM’de 4 ölçü boyunca müziğe geçer. Stop veya sayfa yenileme modu kapatır.</p></details>
+          </div>
+          {live.message && <p role="status">{live.message}</p>}
+        </div>
+      </TransportPanel>
     </main>
   );
 }
