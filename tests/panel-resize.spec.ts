@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+
+test('panel boundary follows horizontal dragging, persists and resets', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 850 });
+  await page.goto('/');
+  const divider = page.getByRole('separator', { name: 'Panel genişliği' });
+  await expect(divider).toBeVisible();
+  const width = () => page.locator('#chat-panel').evaluate(el => el.getBoundingClientRect().width);
+  const initial = await width();
+  const box = (await divider.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect.poll(width).toBeCloseTo(initial + 120, 0);
+  const expanded = await width();
+  await divider.press('ArrowLeft');
+  expect(await width()).toBeLessThan(expanded);
+  const saved = await width();
+  await page.reload();
+  await expect.poll(width).toBeCloseTo(saved, 0);
+  await page.setViewportSize({ width: 375, height: 850 });
+  await expect(divider).toBeHidden();
+  await expect(page.getByRole('tab', { name: 'Sohbet', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 850 });
+  await expect.poll(width).toBeCloseTo(saved, 0);
+  await page.getByRole('button', { name: 'Panel düzenini sıfırla' }).click();
+  await expect.poll(width).toBeCloseTo(initial, 0);
+});
+
+test('panel limits and cancelled pointer leave keyboard resizing usable', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 850 });
+  await page.goto('/');
+  const divider = page.getByRole('separator', { name: 'Panel genişliği' });
+  await divider.press('Home');
+  expect((await page.locator('#chat-panel').boundingBox())!.width).toBeGreaterThanOrEqual(279);
+  await divider.press('End');
+  expect((await page.locator('#code-panel').boundingBox())!.width).toBeGreaterThanOrEqual(279);
+  const box = (await divider.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 30, box.y + box.height / 2);
+  const draggedWidth = (await page.locator('#chat-panel').boundingBox())!.width;
+  await divider.dispatchEvent('pointercancel', { pointerId: 1 });
+  await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2);
+  await page.mouse.up();
+  expect((await page.locator('#chat-panel').boundingBox())!.width).toBeCloseTo(draggedWidth, 0);
+  const previous = Number(await divider.getAttribute('aria-valuenow'));
+  await divider.press('ArrowLeft');
+  expect(Number(await divider.getAttribute('aria-valuenow'))).toBeLessThan(previous);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

@@ -26,9 +26,11 @@ test('keyboard resize and narrow tabs keep editor and transport accessible', asy
   await page.getByLabel('Yeni proje adı').fill('Klavye ve ekran');
   await page.getByRole('button', { name: 'Proje oluştur', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Çalışma kodu', exact: true })).toBeFocused();
-  const width = page.getByRole('slider', { name: 'Sohbet paneli genişliği' });
-  await width.focus(); await width.press('ArrowUp');
-  await expect(width).not.toHaveValue('36');
+  const width = page.getByRole('separator', { name: 'Panel genişliği' });
+  await width.focus();
+  const previousWidth = Number(await width.getAttribute('aria-valuenow'));
+  await width.press('ArrowRight');
+  expect(Number(await width.getAttribute('aria-valuenow'))).toBeGreaterThan(previousWidth);
   const editor = page.getByRole('textbox', { name: 'Çalışma kodu', exact: true });
   await editor.fill('s("bd*4")');
   await editor.press('ControlOrMeta+s');

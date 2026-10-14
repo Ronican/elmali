@@ -4,6 +4,7 @@ import { ApiFailure, createApi } from './api';
 import { CodeEditor } from './editor';
 import { createProjectState } from './project-state';
 import { Chat } from './chat';
+import { usePanelLayout } from './panel-layout';
 import { ProposalPanel } from './proposal-panel';
 import { createTransport } from './transport';
 import { TransportPanel, ValidationPanel } from './transport-panel';
@@ -25,7 +26,7 @@ export default function App() {
   const [name, setName] = useState('');
   const [showCreate, setShowCreate] = useState(() => !selectedProject());
   const [tab, setTab] = useState<'chat' | 'code'>(() => window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code');
-  const [split, setSplit] = useState(36);
+  const panelLayout = usePanelLayout();
   const editorHeading = useRef<HTMLHeadingElement>(null);
   const project = state.snapshot?.project;
   const run = (work: Promise<unknown>) => { void work.catch(() => {}); };
@@ -97,18 +98,18 @@ export default function App() {
         <form onSubmit={event => { event.preventDefault(); run(studio.create(name.trim()).then(() => { setName(''); setShowCreate(false); setTab(window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code'); })); }}>
           <label htmlFor="project-name">Yeni proje adı</label><input id="project-name" value={name} onChange={event => setName(event.target.value)} placeholder="Örn. Gece seansı" required maxLength={64} disabled={state.busy} />
           <button className="primary" type="submit" disabled={state.busy || !name.trim()}>Proje oluştur</button>
-        </form></details><p className="workflow-hint">{state.busy ? 'İşlem sürüyor…' : project ? 'Fikrini anlat → Öneriyi kabul et → Play ile dinle' : 'Başlamak için projenize bir ad verin.'}</p>
+        </form></details><p className="workflow-hint">{state.busy ? 'İşlem sürüyor…' : project ? 'Fikrini anlat → Öneriyi kabul et → Play ile dinle' : 'Başlamak için projenize bir ad verin.'}</p><button className="layout-reset" onClick={panelLayout.reset}>Panel düzenini sıfırla</button>
       </section>
       {error && <section className="error-banner" role="alert"><div><strong>{conflict ? 'Başka bir sekme taslağı değiştirdi.' : 'İşlem tamamlanamadı.'}</strong><p>{error.message} {state.pendingRestore && 'Geri almanın sonucu bekleniyor; editör yeniden denemeye kadar salt okunur.'} {saveError && 'Çalışma kodunuz bu editörde korunuyor. Proje değiştirmeden önce kaydı çözün.'}</p></div>
         <div className="error-actions">{saveError && <button onClick={downloadDraft}>Yerel metni indir</button>}
           {conflict ? <button disabled={state.busy} onClick={() => run(studio.inspectConflict())}>Sunucudaki sürümü incele</button> : saveError ? <button disabled={state.busy} onClick={() => run(studio.flush())}>Kaydı yeniden dene</button> : state.pendingRestore ? <button disabled={state.busy} onClick={() => run(studio.restore(state.pendingRestore!))}>Geri almayı yeniden dene</button> : state.pendingMode ? <button disabled={state.busy} onClick={() => run(studio.retryMode())}>Modu yeniden kaydet</button> : !project && <button disabled={state.busy} onClick={() => run(studio.initialize(selectedProject()))}>Bağlantıyı yeniden dene</button>}</div>
       </section>}
       <div className="narrow-tabs" role="tablist" aria-label="Stüdyo panelleri">{(['chat', 'code'] as const).map(item => <button role="tab" id={`${item}-tab`} aria-controls={`${item}-panel`} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} key={item} onClick={() => setTab(item)} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 'chat' : event.key === 'End' ? 'code' : item === 'chat' ? 'code' : 'chat'; setTab(next); document.getElementById(`${next}-tab`)?.focus(); } }}>{item === 'chat' ? 'Sohbet' : 'Kod'}</button>)}</div>
-      <div className="workspace" style={{ '--chat-width': `${split}%` } as CSSProperties}>
+      <div ref={panelLayout.workspace} className={`workspace${panelLayout.dragging ? ' resizing' : ''}`} style={{ '--chat-width': panelLayout.width } as CSSProperties}>
         <section role="tabpanel" id="chat-panel" className={`panel chat-panel ${tab === 'chat' ? 'selected-panel' : ''}`} aria-labelledby="chat-heading">
           <Chat studio={studio} state={state} onReview={reviewProposal} />
         </section>
-        <div className="resize-rail"><label htmlFor="panel-width">Panel genişliği</label><input id="panel-width" type="range" min="24" max="52" value={split} aria-label="Sohbet paneli genişliği" onChange={event => setSplit(Number(event.target.value))} /></div>
+        <div className="resize-rail" {...panelLayout.separator} />
         <section role="tabpanel" id="code-panel" className={`panel code-panel ${tab === 'code' ? 'selected-panel' : ''}`} aria-labelledby="code-heading">
           <div className="panel-header"><div><h2 id="code-heading" ref={editorHeading} tabIndex={-1}>Çalışma kodu</h2><p className="panel-caption">Taslağınız · değişiklikler otomatik kaydedilir.</p></div><span className={`save-status ${state.save?.status ?? ''}`} role="status" aria-label="Kayıt durumu">{state.save ? statusText[state.save.status] : 'Proje bekleniyor'}</span></div>
           {project && state.save && !state.save.code && <p className="draft-hint">Sohbette müziğinizi tarif edin. Kabul ettiğiniz kod burada görünür; isterseniz kendiniz de yazabilirsiniz.</p>}
