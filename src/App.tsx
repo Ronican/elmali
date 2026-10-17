@@ -1,3 +1,4 @@
+import { SampleWorkshop } from './sample-workshop';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 import { ApiFailure, createApi } from './api';
@@ -28,6 +29,7 @@ export default function App() {
   const audio = useSyncExternalStore(transport.subscribe, transport.getState);
   const started = useRef(false);
   const mounted = useRef(false);
+  const [section, setSection] = useState<'studio' | 'samples'>('studio');
   const [name, setName] = useState('');
   const [showCreate, setShowCreate] = useState(() => !selectedProject());
   const [tab, setTab] = useState<'chat' | 'code'>(() => window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code');
@@ -98,6 +100,9 @@ export default function App() {
           <span role="status" aria-label="Mod kayıt durumu">{state.pendingMode ? 'Mod kaydedilmedi' : project ? `${project.mode === 'fast' ? 'Fast' : 'Standard'} kaydedildi` : 'Proje seçin'}</span>
         </div>
       </header>
+      <nav className="section-tabs" aria-label="Çalışma alanı"><button aria-pressed={section === 'studio'} onClick={() => setSection('studio')}>Stüdyo</button><button aria-pressed={section === 'samples'} onClick={() => setSection('samples')}>Sample Atölyesi · Kütüphanem</button></nav>
+      <div hidden={section !== 'samples'}><SampleWorkshop api={api} studio={studio} transport={transport} onStudio={() => setSection('studio')} /></div>
+      <div className="studio-section" hidden={section !== 'studio'}>
       <section className="project-strip" aria-label="Yeni proje">
         <details className="project-create" open={!project || showCreate} onToggle={event => { if (project) setShowCreate(event.currentTarget.open); }}><summary>Yeni proje</summary>
         <form onSubmit={event => { event.preventDefault(); run(studio.create(name.trim()).then(() => { setName(''); setShowCreate(false); setTab(window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code'); })); }}>
@@ -131,6 +136,7 @@ export default function App() {
           <details className="history"><summary>Revizyon geçmişi <span>{state.snapshot?.revisions.length ?? 0}</span></summary>{state.snapshot?.revisions.length ? <><p>Geri alma çalışma kodunu değiştirir. Manuel taslaklar otomatik revizyon oluşturmaz.</p><button onClick={downloadDraft}>Yerel metni indir</button><ul>{state.snapshot.revisions.map((revision, index) => <li key={revision.id}><div><strong>Revizyon {index + 1}</strong><small>{revision.origin === 'restore' ? 'Geri alınmış' : revision.origin === 'proposal' ? 'Öneriden' : 'Manuel'} · {new Date(revision.createdAt).toLocaleString('tr-TR')}</small><details className="revision-code"><summary>Kodu incele</summary><pre>{revision.code || '(Boş belge)'}</pre></details></div><button disabled={state.busy || !!state.pendingRestore} onClick={() => run(studio.restore(revision.id))} aria-label={`Revizyon ${index + 1} geri al`}>Geri al</button></li>)}</ul></> : <p>Henüz bir revizyon yok.</p>}</details>
           <ValidationPanel state={state} audio={audio} studio={studio} transport={transport} />
         </section>
+      </div>
       </div>
       </div>
       <TransportPanel state={state} audio={audio} studio={studio} transport={transport} />

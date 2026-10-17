@@ -104,3 +104,7 @@ Geçici test SQLite'ından7 gerçek run başlangıcı gözlendi: yakalama anınd
 ## R01 bulgularının çözümü
 
 Bağımsız [R01 review](reports/R01-foundation-review.md) iki gerçek hata üretti. Play sırasında yeni prepare'ın seçilen snapshot'ı değiştirmesi011a9a5→root6405ae9 ile düzeltildi; gerçek Chromium eşzamanlı prepare/startup testi ve kayıp Play cevabında Stop testi26/26 içinde geçti. Eşleşen malformed RPC error'ın promise'ini sahipsiz bırakması636cade→roota69f49f ile düzeltildi; root21/21 transport/provider fixture testi geçti. [Düzeltme raporu](reports/R01-codex-fix.md) sahte saatte null/array/primitive hataların bütün bekleyenleri kapatıp timer bırakmadığını kaydeder. Bu Codex düzeltmesi için gerçek model çağrısı gerekmedi.
+
+## 17 Ekim 2026 — Sample Atölyesi
+
+Ayrı üretim projesi, yerel source+WAV kütüphanesi, v4 migration ve offline render için [yeni rapor](reports/2026-10-17-sample-workshop.md). Bu dilim gerçek Codex kalite değerlendirmesi veya Safari/audio insan dinleme kabulünü kapatmaz.

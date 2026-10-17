@@ -80,3 +80,7 @@ Yapılmayacaklar: token kopyalamak, sınırsız model döngüsü, ana UI/server 
 Her modüldeki gereksinim ID'si iş listesi ve test senaryosunda kullanılır. Teknik sözleşmedeki G01–G04 deneyleri kanıt olmadan kapatılmaz. Görev bittiğinde iş listesine komut, sonuç ve ilgili kanıt kaydı eklenir.
 
 Ürün bitişi: PRJ/AUD/KNW/AGT/UI gereksinimleri karşılanır; otomatik kontroller geçer; gerçek Codex oturumu ve tarayıcıda temel akış denenir; kullanıcı dinleme sonuçları ile ölçülmemiş kalite alanları ayrı raporlanır. Tüm techno/house alanında eşit kalite iddia etmek bir kabul kestirmesi değildir.
+
+## Sample Atölyesi kapsam genişlemesi — 17 Ekim 2026
+
+Kullanıcı onayıyla yerel sample kütüphanesi ve bu atölyeye ait WAV dışa aktarma eklendi. Önceki v1 export dışı tanımı bu dilim için geçerli değildir; MIDI/upload/cloud kapsamı değişmez. Akış, saklama ve açık devam işleri [Sample Atölyesi sözleşmesinde](SPEC-sample-workshop.md).

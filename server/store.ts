@@ -5,7 +5,9 @@ import { backup, DatabaseSync } from 'node:sqlite';
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, Message, Project, Proposal, Revision, Run, ProjectSnapshot } from '../shared/types.ts';
 import { sql as initialSql, version as initialVersion } from './migrations/001.ts';
 import { sql as knowledgeSql, version as knowledgeVersion } from './migrations/002.ts';
-import { sql as durationSql, version as schemaVersion } from './migrations/003.ts';
+import { sql as durationSql, version as durationVersion } from './migrations/003.ts';
+
+import { sql as samplesSql, version as schemaVersion } from './migrations/004.ts';
 
 export class StoreError extends Error {
   readonly code: ApiError['error']['code'];
@@ -50,7 +52,7 @@ export async function restoreBackup({ backupPath, dataDir }: { backupPath: strin
   const source = new DatabaseSync(sourcePath, { readOnly: true });
   try {
     if (source.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
-        ![initialVersion, knowledgeVersion, schemaVersion].includes(Number(source.prepare('PRAGMA user_version').get()?.user_version))) {
+        ![initialVersion, knowledgeVersion, durationVersion, schemaVersion].includes(Number(source.prepare('PRAGMA user_version').get()?.user_version))) {
       throw new StoreError(400, 'VALIDATION_FAILED', 'Yedek şeması veya bütünlüğü geçersiz.');
     }
     const target = freshDirectory(dataDir, dirname(sourcePath));
@@ -84,7 +86,7 @@ export function createStore({ dataDir }: { dataDir: string }) {
   }
   try {
     const originalVersion = Number(db.prepare('PRAGMA user_version').get()?.user_version);
-    if ([initialVersion, knowledgeVersion].includes(originalVersion)) {
+    if ([initialVersion, knowledgeVersion, durationVersion].includes(originalVersion)) {
       // VACUUM INTO includes committed WAL pages in a consistent SQLite snapshot.
       db.prepare('VACUUM INTO ?').run(join(root, `pre-migration-v${originalVersion}-${randomUUID()}.sqlite`));
     }
@@ -100,8 +102,12 @@ export function createStore({ dataDir }: { dataDir: string }) {
         db.exec(knowledgeSql);
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(knowledgeVersion, new Date().toISOString());
       }
-      if (current < schemaVersion) {
+      if (current < durationVersion) {
         db.exec(durationSql);
+        db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(durationVersion, new Date().toISOString());
+      }
+      if (current < schemaVersion) {
+        db.exec(samplesSql);
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(schemaVersion, new Date().toISOString());
         db.exec(`PRAGMA user_version = ${schemaVersion}`);
       }

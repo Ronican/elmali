@@ -32,7 +32,7 @@ test('native event survives awaited flush; selected immutable snapshot is valida
   const factory: typeof createAudioController = () => ({
     state: 'stopped', get validation() { return validation; }, active: null, queued: null, runtimeEpoch: 0, volume: 0.5, health: null,
     prepare: async snapshot => { prepared = snapshot as AudioSnapshot; validation = value; return value; },
-    play: async event => { played = event; }, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+    play: async event => { played = event; }, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, exportSample: async () => ({wav:new ArrayBuffer(44),bpm:120,bars:16}), invalidatePreview: async () => {},
   });
   const transport = createTransport(factory); const event = new Event('click');
   await transport.play(event, async () => { await Promise.resolve(); return { code, label: 'Taslak v1' }; });
@@ -44,7 +44,7 @@ test('failed evaluation exposes a failed check for exact selected code while act
   const value = await identity();
   const factory: typeof createAudioController = () => ({
     state: 'playing', validation: null, active: value, queued: null, runtimeEpoch: 0, volume: 0.5, health: null,
-    prepare: async () => { throw new Error('EVALUATION_FAILED'); }, play: async () => {}, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+    prepare: async () => { throw new Error('EVALUATION_FAILED'); }, play: async () => {}, scheduleApply: async () => {}, stop: async () => {}, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, exportSample: async () => ({wav:new ArrayBuffer(44),bpm:120,bars:16}), invalidatePreview: async () => {},
   });
   const transport = createTransport(factory);
   await expect(transport.check(async () => ({ code: 'note(', label: 'Invalid draft' }))).rejects.toThrow('EVALUATION_FAILED');
@@ -65,7 +65,7 @@ test('same-code duration checks cannot relabel the active snapshot; queued Apply
       prepare: async input => { const seconds = typeof input === 'string' ? 60 : input.durationSeconds ?? 60; value = { ...initial, durationSeconds: seconds, loopCycles: seconds / 2 }; return value; },
       play: async () => { active = value; },
       scheduleApply: async () => { queued = value; callbacks?.onQueued?.({ targetCycle: 2, targetTime: 4 }); },
-      stop: async () => { active = queued = null; }, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, invalidatePreview: async () => {},
+      stop: async () => { active = queued = null; }, dispose: async () => {}, setVolume: async () => {}, preview: async () => {}, exitPreview: async () => {}, exportSample: async () => ({wav:new ArrayBuffer(44),bpm:120,bars:16}), invalidatePreview: async () => {},
     };
   };
   const transport = createTransport(factory);

@@ -161,7 +161,7 @@ export function createAudioController(options: {
         waiting.delete(requestId);
         reject(new Error('AUDIO_TIMEOUT'));
         if (type !== 'prepare' && type !== 'stop') void stop().then(() => state('error', 'AUDIO_TIMEOUT'));
-      }, type === 'stop' ? 500 : 4000);
+      }, type === 'stop' ? 500 : type === 'render' ? 30000 : 4000);
       waiting.set(requestId, { resolve, reject, timeout });
       port.postMessage({ ...identity, requestId, type, ...extra });
     });
@@ -276,6 +276,15 @@ export function createAudioController(options: {
         if (ticket === prepareSerial && identity.runtimeEpoch === bridge.runtimeEpoch) state(bridge.state === 'playing' || bridge.state === 'queued' ? bridge.state : 'error', cause instanceof Error ? cause.message : 'PREPARE_FAILED');
         throw cause;
       }
+    },
+    async exportSample(snapshot: AudioSnapshot): Promise<{wav: ArrayBuffer; bpm: number; bars: number}> {
+      await stop();
+      try {
+        const metadata = await this.prepare(snapshot);
+        const result = await command('render', requireValidation(), 'renderResult');
+        if (!(result.wav instanceof ArrayBuffer) || result.wav.byteLength > 16 * 1024 * 1024 || result.wav.byteLength < 44) throw new Error('INVALID_WAV');
+        return {wav:result.wav,bpm:metadata.bpm,bars:metadata.loopCycles};
+      } finally { await stop(); }
     },
     async play(event?: Event) {
       requireGesture(event);

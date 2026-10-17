@@ -129,3 +129,7 @@ Kullanıcı onayıyla sekiz özgün sentezlenmiş yerel vurmalı ses eklenir. Do
 ## 17 Ekim 2026 — RAG ve müzikal kapsam (T11/KNW devamı)
 
 Mevcut perküsyon/canlı düzenleme dilimlerinin devamı olarak `codex/panel-resize`, başlangıç0c95dbd üzerinde solo çalışma; önceki kullanıcı özellikleri korunur. Sıra: kapsam ayrımı RED/GREEN → kaynaklı12 gelişim kartı ve geçici FTS → yapılandırılmış öneri planı → mevcut Standard judge rubriği →30 sentetik istek karşılaştırması → geniş test/browser doğrulaması. Ortak dosyalar tek yazar; yeni provider/dependency/migration/model bütçesi yok. Gerçek model ve kullanıcı A/B dinleme değerlendirmesi ayrı, yapılmadı. Kanıt: docs/reports/2026-10-17-musical-rag.md.
+
+## 17 Ekim 2026 — Sample Atölyesi
+
+Devam eden `codex/panel-resize`, başlangıç `f5b0ce0`; kullanıcı geliştirmelerinin devamı. Solo sahiplik: UI/API/migration/audio/tests/docs. Sıra: kalıcı snapshot RED → v4 migration/receipt → izole offline render keşfi → waveform/kütüphane → shared audio ownership → fixture browser → geniş regression. Referans: SPEC-sample-workshop.md. Harici model seçimi, kısa loop/one-shot, waveform edit ve senkron WAV import açık; ilk dilimin kapsamı ayrı raporlanır. Ücretli/gerçek Codex deneyi bu koşuda yapılmaz.

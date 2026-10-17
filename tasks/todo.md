@@ -366,3 +366,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 
 - [x] T11/KNW devamı: kapsam ayrımı,12 gelişim kartı, yapılandırılmış öneri planı ve mevcut judge entegrasyonu; [teknik kanıt](../docs/reports/2026-10-17-musical-rag.md).
 - [ ] Gerçek modelle eski/yeni beste A/B karşılaştırması ve kullanıcı dinlemesi; otomatik niyet başarısı müzikal kalite kabulü değildir. T15.3 açık kalır.
+
+## 17 Ekim 2026 — Sample Atölyesi ve kalıcı kütüphane
+
+- [x] Atölye formu, ayrı sample projesi, kalıcı kaynak+WAV snapshot, waveform, filtre/arama, preview/Stop, WAV indirme ve öneri yoluyla parçaya uyarlama: 673/673 unit ve31/31 browser. [Kanıt](../docs/reports/2026-10-17-sample-workshop.md).
+- [ ] Kısa loop/one-shot, waveform kırpma ve ana parçayla senkron WAV import.
+- [ ] Harici/yerel audio model karşılaştırması ve gerçek Codex/insan dinlemesi. T15.3 açık.

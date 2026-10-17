@@ -1,19 +1,21 @@
+import { encodeWav } from './wav.ts';
 import { automateCrossfade } from './crossfade.ts';
 import { createClock } from '@strudel/core';
 import {
-  getAudioContext, initAudio, registerSynthSounds, registerSound,
+  getAudioContext, setAudioContext, setSuperdoughAudioController, initAudio, registerSynthSounds, registerSound,
   superdough, getSuperdoughAudioController, getSound,
 } from '@strudel/webaudio';
 import { validatePattern, SAMPLE_NAMES, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
 import { assessSignal, type SignalWindow } from './analysis.ts';
 
-type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply'; code?: string; samples?: Record<string, ArrayBuffer>; durationSeconds?: number; volume?: number; transitionBars?: number };
+type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply' | 'render'; code?: string; samples?: Record<string, ArrayBuffer>; durationSeconds?: number; volume?: number; transitionBars?: number };
 let port: MessagePort;
 let epoch = 0;
 let prepareSerial = 0;
 type Prepared = { identity: ValidationIdentity; pattern: PreparedPattern };
 let prepared: Prepared | null = null;
+let sampleBytes: Record<string, ArrayBuffer> = {};
 let active: Prepared | null = null;
 let clock: { start(): void; stop(): void; getPhase(): number } | null = null;
 let audioContext: AudioContext | null = null;
@@ -114,7 +116,7 @@ async function prepare(data: Command) {
     const bytes = data.samples?.[name];
     if (!(bytes instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
     const ctx: AudioContext = audioContext = getAudioContext();
-    const buffer = await ctx.decodeAudioData(bytes);
+    const buffer = await ctx.decodeAudioData(bytes.slice(0));
     if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
     registerSound(name, (time: number, value: { speed?: number }, onended: () => void) => {
       const source = ctx.createBufferSource();
@@ -127,8 +129,34 @@ async function prepare(data: Command) {
     if (clock) wrapSound(name, ctx);
   }
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
+  sampleBytes = data.samples ?? {};
   prepared = { identity: data, pattern };
   reply(data, 'validationResult', { bpm: pattern.bpm, loopCycles: pattern.loopCycles, durationSeconds: pattern.loopCycles * 240 / pattern.bpm });
+}
+
+async function render(data: Command) {
+  if (!prepared || prepared.identity.codeHash !== data.codeHash || clock) throw new Error('NOT_PREPARED');
+  const pattern = prepared.pattern;
+  const rate = 44100;
+  const seconds = pattern.loopCycles * 240 / pattern.bpm;
+  if (audioContext && audioContext.state !== 'closed') await audioContext.close();
+  audioContext = null;
+  const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
+  setAudioContext(ctx); setSuperdoughAudioController(null);
+  await initAudio({ disableWorklets: true, maxPolyphony: 32 });
+  registerSynthSounds();
+  for (const name of new Set(pattern.events.map(event => event.value.s).filter(name => SAMPLE_NAMES.includes(name)))) {
+    const buffer = await ctx.decodeAudioData(sampleBytes[name].slice(0));
+    registerSound(name, (time: number, value: {speed?: number}, onended: () => void) => {
+      const source = ctx.createBufferSource(); source.buffer = buffer; source.playbackRate.value = value.speed ?? 1; source.onended = onended; source.start(time);
+      return {node:source,stop:(at:number)=>source.stop(at)};
+    }, {type:'sample',license:'CC0-1.0'});
+  }
+  for (const event of pattern.events) await superdough({...event.value}, event.begin * 240 / pattern.bpm, (event.end-event.begin)*240/pattern.bpm, pattern.bpm/240, event.begin);
+  const buffer = await ctx.startRendering();
+  if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
+  const wav = encodeWav([buffer.getChannelData(0),buffer.getChannelData(1)],rate);
+  reply(data,'renderResult',{wav});
 }
 
 function schedule(data: Command) {
@@ -330,6 +358,7 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (data.runtimeEpoch !== epoch) return;
     try {
       if (data.type === 'prepare') await prepare(data);
+      else if (data.type === 'render') await render(data);
       else if (data.type === 'play' || data.type === 'preview') await play(data);
       else if (data.type === 'scheduleApply') schedule(data);
       else if (data.type === 'volume') {

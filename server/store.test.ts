@@ -48,8 +48,8 @@ it('reopens the real file, preserves schema migration and indexes persisted mess
   const reopened = createStore({ dataDir }); cleanups.push(() => reopened.close());
   expect(reopened.getProject(project.id).messages[0].content).toBe('techno house ritim');
   reopened.transaction(db => {
-    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
-    expect(db.prepare('SELECT count(*) AS n FROM schema_migrations').get()?.n).toBe(3);
+    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(4);
+    expect(db.prepare('SELECT count(*) AS n FROM schema_migrations').get()?.n).toBe(4);
     expect(db.prepare('SELECT content FROM message_search WHERE message_search MATCH ? AND projectId = ?').get('techno AND house', project.id)?.content).toBe('techno house ritim');
   });
 });

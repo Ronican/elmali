@@ -1,0 +1,45 @@
+
+> elmali@0.1.0 test:e2e
+> playwright test tests/sample-workshop.spec.ts tests/studio.spec.ts tests/live-editing.spec.ts tests/quick-approval.spec.ts tests/clarification.spec.ts
+
+[WebServer] (node:26212) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+Running 31 tests using 1 worker
+
+(node:26213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/clarification.spec.ts:3:1 › plain-language composition questions survive reload and continue silently on the same thread (1.8s)
+  ✓   2 [chromium] › tests/live-editing.spec.ts:14:1 › live mode is opt-in, cannot autoplay and reload stays silent (1.2s)
+  ✓   3 [chromium] › tests/live-editing.spec.ts:27:1 › live request saves and crossfades without approval; Stop closes live mode (1.6s)
+  ✓   4 [chromium] › tests/live-editing.spec.ts:46:1 › live tempo mismatch keeps current music and proposal for explicit review (1.1s)
+  ✓   5 [chromium] › tests/live-editing.spec.ts:59:1 › enabling live mode does not accept an existing proposal; Stop during a new acceptance prevents late playback (2.3s)
+  ✓   6 [chromium] › tests/quick-approval.spec.ts:3:34 › approve beside composer preserves next message and stays silent at 375px (985ms)
+  ✓   7 [chromium] › tests/quick-approval.spec.ts:3:34 › approve beside composer preserves next message and stays silent at 1200px (1.0s)
+  ✓   8 [chromium] › tests/quick-approval.spec.ts:29:1 › stale proposal cannot be accepted from chat and can be closed without losing manual code (865ms)
+  ✓   9 [chromium] › tests/quick-approval.spec.ts:46:1 › chat retries a lost acceptance response with the same receipt and only one revision (1.1s)
+  ✓  10 [chromium] › tests/sample-workshop.spec.ts:3:1 › sample library persists a code snapshot, filters it and exports audible WAV (2.5s)
+  ✓  11 [chromium] › tests/sample-workshop.spec.ts:27:1 › library audio owns the shared lock, Stop releases it and reload stays silent (2.8s)
+  ✓  12 [chromium] › tests/sample-workshop.spec.ts:42:1 › sample generation uses an independent project and existing proposal acceptance (961ms)
+  ✓  13 [chromium] › tests/sample-workshop.spec.ts:52:1 › invalid and silent drafts never become saved sample files (1.8s)
+  ✓  14 [chromium] › tests/studio.spec.ts:13:1 › opening and reloading a project registers fresh silent leases without model or audio (691ms)
+  ✓  15 [chromium] › tests/studio.spec.ts:33:1 › Turkish chat produces an independent candidate; acceptance saves and stays silent (1.2s)
+  ✓  16 [chromium] › tests/studio.spec.ts:60:1 › Standard reports actual child review tasks and mounted knowledge coverage (1.0s)
+  ✓  17 [chromium] › tests/studio.spec.ts:85:1 › manual edit after partial acceptance makes the remaining hunk stale (1.9s)
+  ✓  18 [chromium] › tests/studio.spec.ts:96:1 › reject A, accept B and reload preserves only the accepted change (1.2s)
+  ✓  19 [chromium] › tests/studio.spec.ts:112:1 › accept A, reload and accept B rebases without making B stale (1.2s)
+  ✓  20 [chromium] › tests/studio.spec.ts:124:1 › manual edit during generation makes the proposal stale and preserves manual text (2.1s)
+  ✓  21 [chromium] › tests/studio.spec.ts:136:1 › candidate edits persist independently and lost decision response retries one revision (1.9s)
+  ✓  22 [chromium] › tests/studio.spec.ts:160:1 › question cancellation clears obsolete input and preserves an unsent next message (2.2s)
+  ✓  23 [chromium] › tests/studio.spec.ts:176:1 › actual SSE disconnection refreshes the snapshot without another generation (2.0s)
+  ✓  24 [chromium] › tests/studio.spec.ts:188:1 › failed autosave prevents generation and keeps the message and draft (543ms)
+  ✓  25 [chromium] › tests/studio.spec.ts:201:3 › actual UI audio @audio › assigned browser validation persists through actual HTTP and SQLite without autoplay (902ms)
+  ✓  26 [chromium] › tests/studio.spec.ts:217:3 › actual UI audio @audio › equal-code duration acceptance survives reload and real Play selects the accepted loop (1.3s)
+  ✓  27 [chromium] › tests/studio.spec.ts:227:3 › actual UI audio @audio › invalid candidate acceptance saves code; failed check preserves active sound and blocks Apply (1.4s)
+  ✓  28 [chromium] › tests/studio.spec.ts:241:3 › actual UI audio @audio › failed autosave prevents Play and Apply selection without replacing active audio (966ms)
+  ✓  29 [chromium] › tests/studio.spec.ts:255:3 › actual UI audio @audio › first Play flushes, measures real output; Apply captures immutable queue and Stop clears it (7.7s)
+  ✓  30 [chromium] › tests/studio.spec.ts:285:3 › actual UI audio @audio › candidate Preview stops main, edits invalidate it and exit never resumes main (1.6s)
+  ✓  31 [chromium] › tests/studio.spec.ts:299:3 › actual UI audio @audio › other tab reports audio ownership and project change stops and releases it (1.6s)
+
+  31 passed (53.9s)

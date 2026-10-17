@@ -344,3 +344,9 @@ Bu ilk dilim bütün sürümler arasında crossfade yapar; enstrümanları sıra
 17 Ekim 2026: mevcut yerel aramaya12 kaynak bağlantılı gelişim kartı, aktif istek kapsamı ve yapılandırılmış öneri planı eklendi. `Sıfırdan 118 BPM afro house yap` eski koruma taleplerini devreden çıkarır; `Bası koru; tekrarları azalt, melodide soru cevap ve boşluk ekle` korunacak role dokunmadan gelişim bağlamı getirir. Standard mevcut inceleme adımında plan/kod uyumunu kontrol eder; Fast ek judge çağrısı açmaz. Ek kurulum, API anahtarı veya vektör sunucusu gerekmez; normal `npm run dev` yeterlidir. Çalışan eski backend yeni kodu almak için yeniden başlatılmalıdır.
 
 Önerilen form sesle doğrulanmış kalite iddiası değildir. Çevrimdışı30 niyet senaryosu `node scripts/evaluate-musical-context.ts` ile çalışır; model/ses/kullanıcı verisi kullanmaz. [Uygulama ve doğrulama raporu](docs/reports/2026-10-17-musical-rag.md).
+
+## Sample Atölyesi ve kütüphane
+
+Üstte **Sample Atölyesi · Kütüphanem** düğmesini açın. Tür, tempo ve ses tarifini yazıp **Yeni sample üret** seçin. Ayrı sample projesinde öneriyi kabul edin; atölyeye dönüp **Çalışma kodunu kütüphaneye kaydet** seçin. Kayıt, WAV dosyasını ve düzenlenebilir kodu yerel SQLite içinde saklar; tekrar açılışta kütüphane korunur. Karttan dinleyebilir, WAV indirebilir veya yeni projede düzenleyebilirsiniz. Ana projeyi üst menüden seçip **Seçili parçaya uyarlama öner** ile sample motifini normal öneri/kabul akışına taşıyabilirsiniz.
+
+Yaklaşık 30/60/90 saniye tam ölçüye hizalanır; kart gerçek BPM, ölçü ve süreyi gösterir. Önizleme ana sesi durdurur, Stop her ikisini de yönetir. WAV'lar disk alanı kullanır (30 saniye yaklaşık 5.3 MB). Harici ses modeli, kısa one-shot, waveform kırpma ve ana parçayla senkron WAV import henüz eklenmedi. [Kapsam ve sınırlar](SPEC-sample-workshop.md).
