@@ -836,3 +836,13 @@ test('new sample integrity failure preserves playback and percussion samples hon
   await expect(page.locator('#status')).toHaveText('playing');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 });
+
+for (const code of [
+  "s('[elmali_closed_hat@5 elmali_closed_hat@4] ~ elmali_shaker ~').gain(0.1)",
+  "s('[x@5 x@4] ~ x ~'.replaceAll('x', 'elmali_closed_hat')).gain(0.1)",
+  "n('[0@5 0@4] ~ 0 ~').s(pure('elmali_closed_hat')).gain(0.1)",
+]) test(`runtime mini strings prepare: ${code}`, async ({ page }) => {
+  await open(page);
+  await prepare(page, `setcpm(126/4); ${code}`);
+  await expect(page.locator('#result')).toHaveText('ok');
+});
