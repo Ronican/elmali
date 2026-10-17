@@ -1,0 +1,731 @@
+{
+  "suite": "synthetic-intent-v1",
+  "baselineSource": "0c95dbd",
+  "scope": "Intent and constraint resolution only; not real model, retrieval accuracy or musical listening acceptance.",
+  "providerCalls": 0,
+  "listening": "not_run",
+  "total": 30,
+  "modePassed": 30,
+  "preservationPassed": 30,
+  "baselinePreservationPassed": 14,
+  "results": [
+    {
+      "id": "intent-01",
+      "request": "Sıfırdan 100 BPM house yap.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [],
+      "actualRoles": [],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-02",
+      "request": "Baştan yeni bir parça oluştur.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [],
+      "actualRoles": [],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-03",
+      "request": "Start over at 110 BPM.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [],
+      "actualRoles": [],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-04",
+      "request": "Compose from scratch.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [],
+      "actualRoles": [],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-05",
+      "request": "Make a completely new track.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [],
+      "actualRoles": [],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-06",
+      "request": "Sıfırdan yap, bası koru.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [
+        "bass"
+      ],
+      "actualRoles": [
+        "bass"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-07",
+      "request": "From scratch; keep drums.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [
+        "drums"
+      ],
+      "actualRoles": [
+        "drums"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-08",
+      "request": "Baştan yaz. Melodiyi koru.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [
+        "melody"
+      ],
+      "actualRoles": [
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-09",
+      "request": "Sıfırdan yap; akorları koru.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [
+        "harmony"
+      ],
+      "actualRoles": [
+        "harmony"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-10",
+      "request": "Sıfırdan house yap; bası ve davulları koru.",
+      "mode": "fresh",
+      "expectedMode": "fresh",
+      "expectedRoles": [
+        "bass",
+        "drums"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-11",
+      "request": "Bası tamamen değiştir.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-12",
+      "request": "Replace the drums.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-13",
+      "request": "Melodiyi yenile.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-14",
+      "request": "Change chords.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-15",
+      "request": "Bası ve melodiyi değiştir.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "drums",
+        "harmony"
+      ],
+      "actualRoles": [
+        "drums",
+        "harmony"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-16",
+      "request": "Sıfırdan yapma, sadece bası kıs.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-17",
+      "request": "Do not start over; lower bass gain.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-18",
+      "request": "Davullara dokunma.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-19",
+      "request": "Yalnız ses seviyesini azalt.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-20",
+      "request": "Sıcak bir tını ekle.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-21",
+      "request": "Parçayı afro house tarzına dönüştür.",
+      "mode": "transform",
+      "expectedMode": "transform",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-22",
+      "request": "Change the genre to techno.",
+      "mode": "transform",
+      "expectedMode": "transform",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-23",
+      "request": "Transform into deep house, replace bass.",
+      "mode": "transform",
+      "expectedMode": "transform",
+      "expectedRoles": [
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": false
+    },
+    {
+      "id": "intent-24",
+      "request": "Tarzı değiştirme; bası kıs.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-25",
+      "request": "Don’t transform; keep bass.",
+      "mode": "edit",
+      "expectedMode": "edit",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-26",
+      "request": "Tekrarları azalt; soru cevap ekle.",
+      "mode": "develop",
+      "expectedMode": "develop",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-27",
+      "request": "Add variation every 8 bars.",
+      "mode": "develop",
+      "expectedMode": "develop",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-28",
+      "request": "Gariplik ekle, bası koru.",
+      "mode": "develop",
+      "expectedMode": "develop",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-29",
+      "request": "Evolve the motif.",
+      "mode": "develop",
+      "expectedMode": "develop",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    },
+    {
+      "id": "intent-30",
+      "request": "Müzikal gelişim istiyorum.",
+      "mode": "develop",
+      "expectedMode": "develop",
+      "expectedRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "actualRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "modePassed": true,
+      "preservationPassed": true,
+      "baselineRoles": [
+        "bass",
+        "drums",
+        "harmony",
+        "melody"
+      ],
+      "baselinePreservationPassed": true
+    }
+  ]
+}

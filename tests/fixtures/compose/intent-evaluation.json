@@ -1,0 +1,376 @@
+[
+  {
+    "id": "intent-01",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıfırdan 100 BPM house yap.",
+    "mode": "fresh",
+    "preservedRoles": []
+  },
+  {
+    "id": "intent-02",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Baştan yeni bir parça oluştur.",
+    "mode": "fresh",
+    "preservedRoles": []
+  },
+  {
+    "id": "intent-03",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Start over at 110 BPM.",
+    "mode": "fresh",
+    "preservedRoles": []
+  },
+  {
+    "id": "intent-04",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Compose from scratch.",
+    "mode": "fresh",
+    "preservedRoles": []
+  },
+  {
+    "id": "intent-05",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Make a completely new track.",
+    "mode": "fresh",
+    "preservedRoles": []
+  },
+  {
+    "id": "intent-06",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıfırdan yap, bası koru.",
+    "mode": "fresh",
+    "preservedRoles": [
+      "bass"
+    ]
+  },
+  {
+    "id": "intent-07",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "From scratch; keep drums.",
+    "mode": "fresh",
+    "preservedRoles": [
+      "drums"
+    ]
+  },
+  {
+    "id": "intent-08",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Baştan yaz. Melodiyi koru.",
+    "mode": "fresh",
+    "preservedRoles": [
+      "melody"
+    ]
+  },
+  {
+    "id": "intent-09",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıfırdan yap; akorları koru.",
+    "mode": "fresh",
+    "preservedRoles": [
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-10",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıfırdan house yap; bası ve davulları koru.",
+    "mode": "fresh",
+    "preservedRoles": [
+      "bass",
+      "drums"
+    ]
+  },
+  {
+    "id": "intent-11",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Bası tamamen değiştir.",
+    "mode": "edit",
+    "preservedRoles": [
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-12",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Replace the drums.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-13",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Melodiyi yenile.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-14",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Change chords.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody"
+    ]
+  },
+  {
+    "id": "intent-15",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Bası ve melodiyi değiştir.",
+    "mode": "edit",
+    "preservedRoles": [
+      "drums",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-16",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıfırdan yapma, sadece bası kıs.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-17",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Do not start over; lower bass gain.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-18",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Davullara dokunma.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-19",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Yalnız ses seviyesini azalt.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-20",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Sıcak bir tını ekle.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-21",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Parçayı afro house tarzına dönüştür.",
+    "mode": "transform",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-22",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Change the genre to techno.",
+    "mode": "transform",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-23",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Transform into deep house, replace bass.",
+    "mode": "transform",
+    "preservedRoles": [
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-24",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Tarzı değiştirme; bası kıs.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-25",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Don’t transform; keep bass.",
+    "mode": "edit",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-26",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Tekrarları azalt; soru cevap ekle.",
+    "mode": "develop",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-27",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Add variation every 8 bars.",
+    "mode": "develop",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-28",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Gariplik ekle, bası koru.",
+    "mode": "develop",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-29",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Evolve the motif.",
+    "mode": "develop",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  },
+  {
+    "id": "intent-30",
+    "history": [
+      "Techno, 128 BPM. Bası koru. Davulları koru. Melodiyi koru. Akorları koru."
+    ],
+    "request": "Müzikal gelişim istiyorum.",
+    "mode": "develop",
+    "preservedRoles": [
+      "bass",
+      "drums",
+      "melody",
+      "harmony"
+    ]
+  }
+]

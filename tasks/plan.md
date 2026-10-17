@@ -125,3 +125,7 @@ Kullanıcı açıp kapatılabilir, dört ölçülük canlı geçiş seçti. İlg
 ## 14 Ekim 2026 — perküsyon-v2
 
 Kullanıcı onayıyla sekiz özgün sentezlenmiş yerel vurmalı ses eklenir. Dosya üretimi/CC0 kökeni, hash'li manifest, validator/yükleyici/crossfade, Strudel yönergesi ve Türkçe/İngilizce retrieval örneği birlikte güncellenir. 25 eski tarif yeni sample sürümünde tekrar ölçülür; yeni paket örneğiyle toplam 26. Eski kanıtlar `docs/evaluation/2026-10-14/pre-percussion-v1/` altında korunur. Gerçek provider çağrısı yoktur; insan dinlemesi ayrı açık kalır.
+
+## 17 Ekim 2026 — RAG ve müzikal kapsam (T11/KNW devamı)
+
+Mevcut perküsyon/canlı düzenleme dilimlerinin devamı olarak `codex/panel-resize`, başlangıç0c95dbd üzerinde solo çalışma; önceki kullanıcı özellikleri korunur. Sıra: kapsam ayrımı RED/GREEN → kaynaklı12 gelişim kartı ve geçici FTS → yapılandırılmış öneri planı → mevcut Standard judge rubriği →30 sentetik istek karşılaştırması → geniş test/browser doğrulaması. Ortak dosyalar tek yazar; yeni provider/dependency/migration/model bütçesi yok. Gerçek model ve kullanıcı A/B dinleme değerlendirmesi ayrı, yapılmadı. Kanıt: docs/reports/2026-10-17-musical-rag.md.

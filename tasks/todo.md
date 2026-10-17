@@ -361,3 +361,8 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 
 - [x] Sekiz yerel sample + izinli yükleyici + Strudel bilgisi + sürüm geçişi; [doğrulama raporu](../docs/reports/2026-10-14-percussion-pack.md).
 - [ ] Yeni seslerin ve yoğun mix/crossfade'in kullanıcı dinleme değerlendirmesi.
+
+## 17 Ekim 2026 — küçük RAG, niyet ve müzikal inceleme
+
+- [x] T11/KNW devamı: kapsam ayrımı,12 gelişim kartı, yapılandırılmış öneri planı ve mevcut judge entegrasyonu; [teknik kanıt](../docs/reports/2026-10-17-musical-rag.md).
+- [ ] Gerçek modelle eski/yeni beste A/B karşılaştırması ve kullanıcı dinlemesi; otomatik niyet başarısı müzikal kalite kabulü değildir. T15.3 açık kalır.

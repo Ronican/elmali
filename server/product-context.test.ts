@@ -95,3 +95,21 @@ it('revalidates packaged stale recipes with new reviewed evidence while preservi
     expect(quarantined.every(recipe => recipe.status === 'stale')).toBe(true);
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+it('retrieves bounded development guidance, grounded examples and a plan without resurrecting old preferences', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-development-')); const store = createStore({ dataDir: dir });
+  try {
+    const product = loadProductContext(store);
+    const compose = () => buildCompositionContext({ briefInput: { projectId: 'music', request: 'Bası koru, tekrarları azalt; soru cevap ve boşluk ekle.',
+      draft: { projectId: 'music', code: 's("elmali_kick")', codeHash: codeHash('s("elmali_kick")'), version: 0, updatedAt: '2026-10-17' }, messages: [], proposals: [] },
+      retrieval: product.knowledge.retrieval, engineVersion: product.engineVersion, sampleManifest: product.sampleManifest, skill: product.skill });
+    const result = compose();
+    expect(result.development.cards.length).toBeGreaterThan(0);
+    expect(result.development.cards.length).toBeLessThanOrEqual(3);
+    expect(result.development.cards.every(card => card.role !== 'bass')).toBe(true);
+    expect(result.musicPlan).toMatchObject({ intent: 'develop', phraseBars: 8, listening: 'not_run' });
+    expect(result.inventory.recipes.length).toBeLessThanOrEqual(3);
+    for (const card of result.development.cards) expect(result.inventory.recipes.map(recipe => recipe.id)).toContain(card.exampleRecipeId);
+    product.knowledge.markSource('gold-expectation', 'rejected', 'test withdrawal');
+    expect(compose().development.cards.some(card => card.sourceIds.includes('gold-expectation'))).toBe(false);
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});

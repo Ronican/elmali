@@ -1,3 +1,4 @@
+import { validateDevelopmentCards } from './development.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,7 @@ import type { CompositionSkill, SampleInventory } from './compose.ts';
 
 // Reviewed T09/T10/T17 package bytes: changing these requires source/evidence review.
 export const packagedHashes: Readonly<Record<string, string>> = {
+  "knowledge/development.json": "fe20749caaf590142a21f20db6be174c2df45980c4aca90052987ac1b86d4358",
   "knowledge/strudel/evidence/elmali-percussion-pocket.json": "cc54f1870efd4cb2b24c782413450bd64dd9099cfac98308081193df41cb4e1b",
   "knowledge/strudel/evidence/elmali-minimal-techno-small-change.json": "31fe8fe21583adae0028aac977f99588bdcd078ca11c8d2c02db26fad5ee6fbf",
   "knowledge/strudel/evidence/elmali-hardgroove-techno-response.json": "43b1eb9d98724fb76e3e0024aeb273832b599539098c582715b9d214f05adfc5",
@@ -45,7 +47,7 @@ export const packagedHashes: Readonly<Record<string, string>> = {
   "knowledge/strudel/evidence/elmali-house-melody.json": "4a74ec21528f903129ed13323ebe50054b872436adf0add6a90865e8373e96bf",
   "knowledge/strudel/evidence/elmali-techno-echo.json": "a782669561160c908cd6f266a0e46972c0e76d85748721fd528c3a8aeaa2d2be",
   "knowledge/strudel/evidence/elmali-techno-arrangement.json": "e39c1c89e93e2374a7744747027d28653d8fb84e8ad584043d34c0c38ede77b7",
-  "skills/strudel/SKILL.md": "bfbe0b001720d054b1c070a7e8fe8c346e0db5469926e3252c438130325b50bf",
+  "skills/strudel/SKILL.md": "b60485e17b6b30edff26b8cf4865650d875d66371b1042c01b69dfadb1650cd3",
   "public/audio/manifest.json": "3a8e902c59a6b1249271d97e59557fcbd7c35dd62ff6eefc0898b70adb47c59b"
 };
 export const engineVersion = 'core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0';
@@ -81,6 +83,8 @@ export function loadProductContext(store: Store, root = productRoot()) {
     const sampleBytes = readFileSync(join(root, 'public', sample.path.slice(1)));
     if (sampleBytes.byteLength !== sample.bytes || createHash('sha256').update(sampleBytes).digest('hex') !== sample.sha256) throw new Error('Packaged sample hash/size mismatch.');
   }
+  const development = JSON.parse(bytes.get('knowledge/development.json')!);
+  validateDevelopmentCards(development);
   const recipes = JSON.parse(bytes.get('knowledge/strudel/recipes.json')!) as KnowledgeCorpus;
   validateCorpus(recipes);
   const catalog = loadCatalog(join(root, 'knowledge'));
@@ -116,8 +120,10 @@ export function loadProductContext(store: Store, root = productRoot()) {
   }
   return { knowledge, summary, engineVersion, sampleManifest: manifest,
     get skill(): CompositionSkill {
-      const sources = new Map(knowledge.snapshot().sources.map(source => [source.id, source]));
+      const current = knowledge.snapshot();
+      const sources = new Map(current.sources.map(source => [source.id, source]));
       return { version: `elmali-strudel-v2:${codeHash(Object.entries(packagedHashes).filter(([path]) => path.startsWith('skills/strudel/')).map(([, hash]) => hash).join(':'))}`,
+        development: { ...development, sources: current.sources, recipes: current.recipes },
         text: bytes.get('skills/strudel/SKILL.md')!, references: skillReferences.map(reference => ({
           id: reference.id, keywords: reference.keywords, text: bytes.get(`skills/strudel/references/${reference.id}.md`)!,
           sources: reference.sourceIds.map(id => { const source = sources.get(id); if (!source) throw new Error('Reviewed skill reference source missing.'); return source; }),
