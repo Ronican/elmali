@@ -65,8 +65,9 @@ test('Standard reports actual child review tasks and mounted knowledge coverage'
   await expect(page.getByRole('textbox', { name: 'Önerilen kod', exact: true })).toBeVisible();
   await expect(page.getByLabel('Model görevleri')).toContainText('Bağımsız inceleme · Tamamlandı');
   await expect(page.getByLabel('Model görevleri')).toContainText('studio-thread-');
-  await page.locator('.knowledge > summary').click();
-  await expect(page.locator('.knowledge')).toContainText('Motorla doğrulanmış tarif:');
+  const knowledgePanel = page.locator('.knowledge').filter({ has: page.getByText('Müzik bilgisi kapsamı', { exact: true }) });
+  await knowledgePanel.locator('summary').click();
+  await expect(knowledgePanel).toContainText('Motorla doğrulanmış tarif:');
   const id = await page.getByLabel('Proje seçimi').inputValue();
   const snapshot = await page.request.get(`/api/projects/${id}`).then(response => response.json());
   expect(snapshot.runs.at(-1).providerIds.childThreadIds).toHaveLength(1);

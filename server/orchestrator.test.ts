@@ -27,6 +27,9 @@ it('missing Standard local knowledge uses bounded public service and actual rese
   f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ ...JSON.parse(candidate), sourceIds: opened.map(source => source.id) }) });
   await new Promise(resolve => setImmediate(resolve));
   const reviewId = f.service.state.get(id).providerIds.childThreadIds![1];
+  const reviewInput = JSON.parse(f.provider.prompts.at(-1)!);
+  expect(reviewInput.musicalReview).toMatchObject({ version: 'elmali-music-review-v1', scope: 'code-and-plan-only; no listening or aesthetic score' });
+  expect(reviewInput.musicalReview.rubric.join(' ')).toContain('concrete code/request violations');
   f.provider.emit({ type: 'finished', status: 'completed', text: '{"summary":"Constraints checked; listening remains pending.","issues":[]}' }, reviewId);
   await new Promise(resolve => setImmediate(resolve));
   expect(f.service.state.get(id).status).toBe('completed');

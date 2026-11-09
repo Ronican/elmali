@@ -55,7 +55,7 @@ it('keeps trusted local context bounded with versions, source excerpts, inventor
   expect(context.inventory.cards.length).toBeLessThanOrEqual(6); expect(context.inventory.recipes.length).toBeLessThanOrEqual(3);
   expect(context.inventory.cards.map(card => card.id)).toContain('dub-techno'); expect(context.inventory.cards.map(card => card.id)).toContain('deep-house');
   expect(context.inventory.sourceIds).toEqual(context.inventory.sources.map(source => source.id));
-  expect(context.instructionPriority).toEqual(['backend_policy', 'caller_skill', 'user_request', 'source_excerpts']);
+  expect(context.instructionPriority).toEqual(['backend_policy', 'user_request', 'caller_skill', 'source_excerpts']);
   expect(context.context).toContain('BEGIN_COMPOSITION_DATA\n'); expect(context.context).toContain('\nEND_COMPOSITION_DATA');
   const data = JSON.parse(context.context.split('BEGIN_COMPOSITION_DATA\n')[1].split('\nEND_COMPOSITION_DATA')[0]);
   expect(data.brief.currentDraft.code).toBe('s("elmali_kick*4")'); expect(data.brief).toMatchObject({ tempoBpm: 128, durationSeconds: 60 });
@@ -162,4 +162,20 @@ it('rejects external or traversing sample paths and duplicate sample inventory n
     expect(() => buildCompositionContext({ ...options, sampleManifest: { version: 'v1', samples: [{ name: 'kick', path, license: 'test' }] } })).toThrow();
   }
   expect(() => buildCompositionContext({ ...options, sampleManifest: { ...manifest, samples: [...manifest.samples, ...manifest.samples] } })).toThrow();
+});
+it('rejects unchanged fresh/transform/development candidates without treating an explanation as a change', () => {
+  for (const request of ['Sıfırdan house yap.', 'Parçayı afro house tarzına dönüştür.', 'Tekrarları azalt.']) {
+    const options = input(); options.briefInput.request = request; const context = buildCompositionContext(options);
+    expect(() => validateCompositionCandidate({ code: options.briefInput.draft.code, explanation: 'Tamamen farklı yaptım.', sourceIds: [], samples: [] }, context)).toThrow('kod değişmedi');
+  }
+});
+it('fresh requests keep accepted historical preferences as audit only and do not retrieve old genre terms', () => {
+  const options = input(); options.briefInput.request = 'Sıfırdan yeni bir parça yap.';
+  options.briefInput.messages = [{ id: 'old', projectId: 'project', role: 'user', content: 'Dub techno yap. Bası koru.', sourceIds: [], createdAt: '2026-10-17' }];
+  const queries: string[] = []; const search = options.retrieval.search;
+  options.retrieval.search = query => { queries.push(query.query); return search(query); };
+  const context = buildCompositionContext(options);
+  expect(queries[0]).not.toContain('techno');
+  expect(context.brief.preserve).toEqual([]);
+  expect(context.context).toContain('audit data, not current instructions');
 });

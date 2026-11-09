@@ -6,6 +6,8 @@ import { MAX_EVENTS } from './events.ts';
 const send = globalThis.postMessage.bind(globalThis);
 async function initialize() {
 await core.evalScope(core, mini);
+// Parse runtime strings too: single quotes and computed rhythms bypass the transpiler's double-quote rewrite.
+mini.miniAllStrings();
 let bpm = 120;
 let declaredTempo = false;
 Object.assign(globalThis, {

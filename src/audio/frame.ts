@@ -1,18 +1,21 @@
+import { encodeWav } from './wav.ts';
+import { automateCrossfade } from './crossfade.ts';
 import { createClock } from '@strudel/core';
 import {
-  getAudioContext, initAudio, registerSynthSounds, registerSound,
+  getAudioContext, setAudioContext, setSuperdoughAudioController, initAudio, registerSynthSounds, registerSound,
   superdough, getSuperdoughAudioController, getSound,
 } from '@strudel/webaudio';
-import { validatePattern, type PreparedPattern } from './events.ts';
+import { validatePattern, SAMPLE_NAMES, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
 import { assessSignal, type SignalWindow } from './analysis.ts';
 
-type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply'; code?: string; sample?: ArrayBuffer; durationSeconds?: number; volume?: number };
+type Command = ValidationIdentity & { requestId: string; type: 'prepare' | 'play' | 'preview' | 'volume' | 'stop' | 'scheduleApply' | 'render'; code?: string; samples?: Record<string, ArrayBuffer>; durationSeconds?: number; volume?: number; transitionBars?: number };
 let port: MessagePort;
 let epoch = 0;
 let prepareSerial = 0;
 type Prepared = { identity: ValidationIdentity; pattern: PreparedPattern };
 let prepared: Prepared | null = null;
+let sampleBytes: Record<string, ArrayBuffer> = {};
 let active: Prepared | null = null;
 let clock: { start(): void; stop(): void; getPhase(): number } | null = null;
 let audioContext: AudioContext | null = null;
@@ -29,6 +32,12 @@ type Queued = { data: Command; prepared: Prepared; targetCycle: number; targetTi
 let queued: Queued | null = null;
 let audibleApply: Queued | null = null;
 let activeCommand: Command | null = null;
+type Fade = { old: Prepared; owner: Command; anchor: number; incoming: Command; start: number; end: number };
+let fade: Fade | null = null;
+const sourceGains = new Map<Command, Set<GainNode>>();
+function fadeSource(owner: Command, node: GainNode, now: number) {
+  if (fade && (owner === fade.owner || owner === fade.incoming)) automateCrossfade(node.gain, now, fade.start, fade.end, owner === fade.incoming);
+}
 const OWNER = Symbol('trusted-schedule-owner');
 const cancelled = new Set<Command>();
 const handles: { owner: Command; time: number; stop(at: number): void }[] = [];
@@ -49,6 +58,8 @@ async function stop(data: Command) {
   audibleApply = null;
   activeCommand = null;
   handles.length = 0;
+  fade = null;
+  sourceGains.clear();
   cancelled.clear();
   active = null;
   prepared = null;
@@ -101,26 +112,60 @@ async function prepare(data: Command) {
     worker.onerror = () => finish(null, 'EVALUATION_FAILED');
   });
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
-  if (pattern.events.some((event) => event.value.s === 'elmali_kick') && !(data.sample instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
-  if (data.sample && pattern.events.some(event => event.value.s === 'elmali_kick')) {
+  for (const name of new Set(pattern.events.map(event => event.value.s).filter(name => SAMPLE_NAMES.includes(name)))) {
+    const bytes = data.samples?.[name];
+    if (!(bytes instanceof ArrayBuffer)) throw new Error('MISSING_SAMPLE');
     const ctx: AudioContext = audioContext = getAudioContext();
-    const buffer = await ctx.decodeAudioData(data.sample);
-    registerSound('elmali_kick', (time: number, _value: unknown, onended: () => void) => {
+    const buffer = await ctx.decodeAudioData(bytes.slice(0));
+    if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
+    registerSound(name, (time: number, value: { speed?: number }, onended: () => void) => {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
+      source.playbackRate.value = value.speed ?? 1;
       source.onended = onended;
       source.start(time);
       return { node: source, stop: (at: number) => source.stop(at) };
     }, { type: 'sample', license: 'CC0-1.0' });
+    if (clock) wrapSound(name, ctx);
   }
   if (data.runtimeEpoch !== epoch || ticket !== prepareSerial) throw new Error('STALE_EPOCH');
+  sampleBytes = data.samples ?? {};
   prepared = { identity: data, pattern };
   reply(data, 'validationResult', { bpm: pattern.bpm, loopCycles: pattern.loopCycles, durationSeconds: pattern.loopCycles * 240 / pattern.bpm });
+}
+
+async function render(data: Command) {
+  if (!prepared || prepared.identity.codeHash !== data.codeHash || clock) throw new Error('NOT_PREPARED');
+  const pattern = prepared.pattern;
+  const rate = 44100;
+  const seconds = pattern.loopCycles * 240 / pattern.bpm;
+  if (audioContext && audioContext.state !== 'closed') await audioContext.close();
+  audioContext = null;
+  const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate);
+  setAudioContext(ctx); setSuperdoughAudioController(null);
+  await initAudio({ disableWorklets: true, maxPolyphony: 32 });
+  registerSynthSounds();
+  for (const name of new Set(pattern.events.map(event => event.value.s).filter(name => SAMPLE_NAMES.includes(name)))) {
+    const buffer = await ctx.decodeAudioData(sampleBytes[name].slice(0));
+    registerSound(name, (time: number, value: {speed?: number}, onended: () => void) => {
+      const source = ctx.createBufferSource(); source.buffer = buffer; source.playbackRate.value = value.speed ?? 1; source.onended = onended; source.start(time);
+      return {node:source,stop:(at:number)=>source.stop(at)};
+    }, {type:'sample',license:'CC0-1.0'});
+  }
+  for (const event of pattern.events) await superdough({...event.value}, event.begin * 240 / pattern.bpm, (event.end-event.begin)*240/pattern.bpm, pattern.bpm/240, event.begin);
+  const buffer = await ctx.startRendering();
+  if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
+  const wav = encodeWav([buffer.getChannelData(0),buffer.getChannelData(1)],rate);
+  reply(data,'renderResult',{wav});
 }
 
 function schedule(data: Command) {
   if (!active || !prepared || prepared.identity.codeHash !== data.codeHash) throw new Error('NOT_PREPARED');
   const ctx: AudioContext = getAudioContext();
+  if (data.transitionBars !== undefined && data.transitionBars !== 4) throw new Error('INVALID_TRANSITION');
+  if (fade && ctx.currentTime < fade.end) throw new Error('TRANSITION_ACTIVE');
+  if (data.transitionBars === 4 && prepared.pattern.bpm !== active.pattern.bpm) throw new Error('LIVE_TEMPO_CHANGE');
+  if (data.transitionBars === 4 && (queued || audibleApply)) throw new Error('TRANSITION_ACTIVE');
   if (audibleApply && ctx.currentTime < audibleApply.targetTime) {
     const replacing = audibleApply;
     cancelled.add(replacing.data);
@@ -142,7 +187,37 @@ function schedule(data: Command) {
   queued = { data, prepared, targetCycle, targetTime: originTime + targetCycle * secondsPerCycle };
   const deferral = priorCommitted ? { priorCommitted, requestedAt: ctx.currentTime } : {};
   if (priorCommitted) port.postMessage({ type: 'missedBoundary', runtimeEpoch: epoch, targetCycle: queued.targetCycle, targetTime: queued.targetTime, ...deferral });
-  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime, supersededRequestId, ...deferral });
+  reply(data, 'transportState', { state: 'queued', targetCycle: queued.targetCycle, targetTime: queued.targetTime, transitionBars: data.transitionBars, supersededRequestId, ...deferral });
+}
+
+function wrapSound(name: string, ctx: AudioContext) {
+    const sound = getSound(name);
+    if (!sound) return;
+    registerSound(name, async (time: number, value: Record<symbol, Command>, ended: () => void, cps: number) => {
+      const owner = value[OWNER];
+      let sourceGain: GainNode | null = null;
+      const handle = await sound.onTrigger(time, value, () => {
+        if (sourceGain) {
+          const nodes = sourceGains.get(owner); nodes?.delete(sourceGain);
+          if (!nodes?.size) sourceGains.delete(owner);
+          sourceGain.disconnect();
+        }
+        ended();
+      }, cps);
+      if (handle?.stop && owner) {
+        if (cancelled.has(owner)) handle.stop(ctx.currentTime);
+        else handles.push({ owner, time, stop: handle.stop });
+      }
+      if (handle?.node && owner) {
+        const gain = sourceGain = ctx.createGain();
+        const nodes = sourceGains.get(owner) ?? new Set<GainNode>();
+        sourceGains.set(owner, nodes); nodes.add(gain);
+        fadeSource(owner, gain, ctx.currentTime);
+        handle.node.connect(gain);
+        return { ...handle, node: gain };
+      }
+      return handle;
+    }, { type: SAMPLE_NAMES.includes(name) ? 'sample' : 'synth' });
 }
 
 async function play(data: Command) {
@@ -156,19 +231,7 @@ async function play(data: Command) {
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
   if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   registerSynthSounds();
-  for (const name of ['sine', 'sawtooth', 'triangle', 'square', 'elmali_kick']) {
-    const sound = getSound(name);
-    if (!sound) continue;
-    registerSound(name, async (time: number, value: Record<symbol, Command>, ended: () => void, cps: number) => {
-      const handle = await sound.onTrigger(time, value, ended, cps);
-      const owner = value[OWNER];
-      if (handle?.stop && owner) {
-        if (cancelled.has(owner)) handle.stop(ctx.currentTime);
-        else handles.push({ owner, time, stop: handle.stop });
-      }
-      return handle;
-    }, { type: name === 'elmali_kick' ? 'sample' : 'synth' });
-  }
+  for (const name of ['sine', 'sawtooth', 'triangle', 'square', ...SAMPLE_NAMES]) wrapSound(name, ctx);
   active = selected;
   activeCommand = data;
   originTime = ctx.currentTime + 0.2;
@@ -214,12 +277,16 @@ async function play(data: Command) {
   const samples = new Float32Array(analyser.fftSize);
   meterTimer = setInterval(() => {
     if (!analyser) return;
-    if (audibleApply && ctx.currentTime >= audibleApply.targetTime) {
+    if (audibleApply && ctx.currentTime >= (fade?.end ?? audibleApply.targetTime)) {
       healthIdentity = audibleApply.data;
-      healthStart = audibleApply.targetTime;
+      healthStart = fade?.end ?? audibleApply.targetTime;
       healthWindow = null;
       reply({ ...audibleApply.data, requestId: `${audibleApply.data.requestId}:applied` }, 'applied', { targetCycle: audibleApply.targetCycle, targetTime: audibleApply.targetTime });
       audibleApply = null;
+      if (fade) {
+        sourceGains.delete(fade.owner);
+        fade = null;
+      }
       cancelled.clear();
     }
     analyser.getFloatTimeDomainData(samples);
@@ -235,10 +302,15 @@ async function play(data: Command) {
         const secondsPerCycle = 240 / active.pattern.bpm;
         queued.targetCycle++;
         queued.targetTime += secondsPerCycle;
-        port.postMessage({ type: 'missedBoundary', runtimeEpoch: epoch, targetCycle: queued.targetCycle, targetTime: queued.targetTime });
+        port.postMessage({ type: 'missedBoundary', runtimeEpoch: epoch, targetCycle: queued.targetCycle, targetTime: queued.targetTime, transitionBars: queued.data.transitionBars });
       } else {
         const old = active;
         emit(old.pattern, phase, queued.targetTime, originTime);
+        if (queued.data.transitionBars === 4 && activeCommand) {
+          healthIdentity = null; healthWindow = null;
+          fade = { old, owner: activeCommand, anchor: originTime, incoming: queued.data, start: queued.targetTime, end: queued.targetTime + 4 * 240 / old.pattern.bpm };
+          for (const [owner, nodes] of sourceGains) for (const node of nodes) fadeSource(owner, node, ctx.currentTime);
+        }
         active = queued.prepared;
         activeCommand = queued.data;
         const boundary = queued.targetTime;
@@ -246,16 +318,18 @@ async function play(data: Command) {
         audibleApply = queued;
         queued = null;
         emit(active!.pattern, boundary, phase + duration, originTime);
+        if (fade) emit(fade.old.pattern, boundary, Math.min(phase + duration, fade.end), fade.anchor, 0.01, fade.owner);
         return;
       }
     }
     emit(active.pattern, phase, phase + duration, originTime);
+    if (fade && phase < fade.end) emit(fade.old.pattern, phase, Math.min(phase + duration, fade.end), fade.anchor, 0.01, fade.owner);
   }, 0.05);
   clock!.start();
   reply(data, 'transportState', { state: data.type === 'preview' ? 'previewing' : 'playing' });
 }
 
-function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number, minimumLead = 0.01) {
+function emit(pattern: PreparedPattern, begin: number, end: number, anchor: number, minimumLead = 0.01, owner = activeCommand) {
   const ctx: AudioContext = getAudioContext();
   const secondsPerCycle = 240 / pattern.bpm;
   const first = Math.max(0, Math.floor((begin - anchor) / (secondsPerCycle * pattern.loopCycles)));
@@ -267,7 +341,6 @@ function emit(pattern: PreparedPattern, begin: number, end: number, anchor: numb
       if (time < begin || time >= end || time < ctx.currentTime + minimumLead) continue;
       evidence.push({ cycle, time, bpm: pattern.bpm, sound: event.value.s });
       if (evidence.length > 128) evidence.shift();
-      const owner = activeCommand;
       for (let i = handles.length - 1; i >= 0; i--) if (handles[i].time <= ctx.currentTime) handles.splice(i, 1);
       void superdough({ ...event.value, [OWNER]: owner }, time, (event.end - event.begin) * secondsPerCycle, pattern.bpm / 240, cycle).catch(() => {
         if (owner && owner === activeCommand) reply({ ...owner, requestId: `${owner.requestId}:runtime` }, 'runtimeError', { error: 'SYNTHESIS_FAILED' });
@@ -285,6 +358,7 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (data.runtimeEpoch !== epoch) return;
     try {
       if (data.type === 'prepare') await prepare(data);
+      else if (data.type === 'render') await render(data);
       else if (data.type === 'play' || data.type === 'preview') await play(data);
       else if (data.type === 'scheduleApply') schedule(data);
       else if (data.type === 'volume') {

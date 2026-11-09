@@ -350,3 +350,25 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 | T15.2 | E01–E11 birleşmiş kodda; gerçek Codex/audio ile temel akış | I/B/X | T15.1 |
 | T15.3 | 10–15 istek/edit çifti iki mod; gecikme ölçümü ve dinleme pending ayrı | X | T15.2 |
 | T15.4 | Temiz kurulum/start/backup/recovery komutları tekrar üretilebilir | S/I | T01/T04; T15.2–3 sonuçları geldikçe kanıt eklenir |
+
+## 14 Ekim 2026 — canlı düzenleme
+
+- [x] Aynı BPM için isteğe bağlı dört ölçülük canlı crossfade: yerel uygulama ve teknik doğrulama tamamlandı. [Yeni kanıt ve sınırlar](../docs/reports/2026-10-14-live-editing.md). İnsan dinlemesi henüz yapılmadı.
+- [ ] Farklı BPM arasında kademeli tempo rampası ve enstrüman bazında sıralı geçiş; ilk dilim bunu otomatik yapmaz.
+- [ ] Yeni sample bankası: köken/lisans/manifest/yükleyici/validator/bilgi paketi ve dinleme kanıtıyla birlikte. İlk envanter denetiminden sonra aşağıdaki Perküsyon-v2 dilimi eklendi; insan dinlemesi açık.
+
+### Perküsyon-v2 paketi
+
+- [x] Sekiz yerel sample + izinli yükleyici + Strudel bilgisi + sürüm geçişi; [doğrulama raporu](../docs/reports/2026-10-14-percussion-pack.md).
+- [ ] Yeni seslerin ve yoğun mix/crossfade'in kullanıcı dinleme değerlendirmesi.
+
+## 17 Ekim 2026 — küçük RAG, niyet ve müzikal inceleme
+
+- [x] T11/KNW devamı: kapsam ayrımı,12 gelişim kartı, yapılandırılmış öneri planı ve mevcut judge entegrasyonu; [teknik kanıt](../docs/reports/2026-10-17-musical-rag.md).
+- [ ] Gerçek modelle eski/yeni beste A/B karşılaştırması ve kullanıcı dinlemesi; otomatik niyet başarısı müzikal kalite kabulü değildir. T15.3 açık kalır.
+
+## 17 Ekim 2026 — Sample Atölyesi ve kalıcı kütüphane
+
+- [x] Atölye formu, ayrı sample projesi, kalıcı kaynak+WAV snapshot, waveform, filtre/arama, preview/Stop, WAV indirme ve öneri yoluyla parçaya uyarlama: 673/673 unit ve31/31 browser. [Kanıt](../docs/reports/2026-10-17-sample-workshop.md).
+- [ ] Kısa loop/one-shot, waveform kırpma ve ana parçayla senkron WAV import.
+- [ ] Harici/yerel audio model karşılaştırması ve gerçek Codex/insan dinlemesi. T15.3 açık.

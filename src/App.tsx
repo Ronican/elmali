@@ -1,10 +1,13 @@
+import { SampleWorkshop } from './sample-workshop';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 import { ApiFailure, createApi } from './api';
 import { CodeEditor } from './editor';
 import { createProjectState } from './project-state';
 import { Chat } from './chat';
+import { usePanelLayout } from './panel-layout';
 import { ProposalPanel } from './proposal-panel';
+import { createLiveEditing } from './live-editing';
 import { createTransport } from './transport';
 import { TransportPanel, ValidationPanel } from './transport-panel';
 import { createValidationClient } from './validation-client';
@@ -17,15 +20,20 @@ export default function App() {
   const [api] = useState(() => createApi());
   const validationClient = useRef<ReturnType<typeof createValidationClient> | null>(null);
   const [transport] = useState(() => createTransport());
-  const [studio] = useState(() => createProjectState(api, { beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); }, runtimeId: () => validationClient.current!.ensure() }));
+  const liveRef = useRef<ReturnType<typeof createLiveEditing> | null>(null);
+  const [studio] = useState(() => createProjectState(api, { onGenerated: runId => liveRef.current?.registerRun(runId), beforeSwitch: () => transport.stop(), candidateChanged: () => { void transport.invalidatePreview().catch(() => {}); }, runtimeId: () => validationClient.current!.ensure() }));
+  const [liveEditing] = useState(() => createLiveEditing(studio, transport));
+  liveRef.current = liveEditing;
+  const live = useSyncExternalStore(liveEditing.subscribe, liveEditing.getState);
   const state = useSyncExternalStore(studio.subscribe, studio.getState);
   const audio = useSyncExternalStore(transport.subscribe, transport.getState);
   const started = useRef(false);
   const mounted = useRef(false);
+  const [section, setSection] = useState<'studio' | 'samples'>('studio');
   const [name, setName] = useState('');
   const [showCreate, setShowCreate] = useState(() => !selectedProject());
   const [tab, setTab] = useState<'chat' | 'code'>(() => window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code');
-  const [split, setSplit] = useState(36);
+  const panelLayout = usePanelLayout();
   const editorHeading = useRef<HTMLHeadingElement>(null);
   const project = state.snapshot?.project;
   const run = (work: Promise<unknown>) => { void work.catch(() => {}); };
@@ -35,10 +43,10 @@ export default function App() {
   useEffect(() => {
     mounted.current = true;
     validationClient.current ??= createValidationClient(api, studio, transport);
-    const close = () => { validationClient.current?.dispose(); studio.dispose(); void transport.dispose(); };
+    const close = () => { liveEditing.dispose(); validationClient.current?.dispose(); studio.dispose(); void transport.dispose(); };
     window.addEventListener('pagehide', close);
     return () => { window.removeEventListener('pagehide', close); mounted.current = false; queueMicrotask(() => { if (!mounted.current) close(); }); };
-  }, [api, studio, transport]);
+  }, [api, studio, transport, liveEditing]);
   useEffect(() => {
     if (project) {
       try { localStorage.setItem(selectedKey, project.id); } catch { /* Project data stays on the server when selection storage is unavailable. */ }
@@ -92,23 +100,32 @@ export default function App() {
           <span role="status" aria-label="Mod kayıt durumu">{state.pendingMode ? 'Mod kaydedilmedi' : project ? `${project.mode === 'fast' ? 'Fast' : 'Standard'} kaydedildi` : 'Proje seçin'}</span>
         </div>
       </header>
+      <nav className="section-tabs" aria-label="Çalışma alanı"><button aria-pressed={section === 'studio'} onClick={() => setSection('studio')}>Stüdyo</button><button aria-pressed={section === 'samples'} onClick={() => setSection('samples')}>Sample Atölyesi · Kütüphanem</button></nav>
+      <div hidden={section !== 'samples'}><SampleWorkshop api={api} studio={studio} transport={transport} onStudio={() => setSection('studio')} /></div>
+      <div className="studio-section" hidden={section !== 'studio'}>
       <section className="project-strip" aria-label="Yeni proje">
         <details className="project-create" open={!project || showCreate} onToggle={event => { if (project) setShowCreate(event.currentTarget.open); }}><summary>Yeni proje</summary>
         <form onSubmit={event => { event.preventDefault(); run(studio.create(name.trim()).then(() => { setName(''); setShowCreate(false); setTab(window.matchMedia('(max-width: 760px)').matches ? 'chat' : 'code'); })); }}>
           <label htmlFor="project-name">Yeni proje adı</label><input id="project-name" value={name} onChange={event => setName(event.target.value)} placeholder="Örn. Gece seansı" required maxLength={64} disabled={state.busy} />
           <button className="primary" type="submit" disabled={state.busy || !name.trim()}>Proje oluştur</button>
-        </form></details><p className="workflow-hint">{state.busy ? 'İşlem sürüyor…' : project ? 'Fikrini anlat → Öneriyi kabul et → Play ile dinle' : 'Başlamak için projenize bir ad verin.'}</p>
+        </form></details><p className="workflow-hint">{state.busy ? 'İşlem sürüyor…' : project ? 'Fikrini anlat → Öneriyi kabul et → Play ile dinle' : 'Başlamak için projenize bir ad verin.'}</p><button className="layout-reset" onClick={panelLayout.reset}>Panel düzenini sıfırla</button>
       </section>
       {error && <section className="error-banner" role="alert"><div><strong>{conflict ? 'Başka bir sekme taslağı değiştirdi.' : 'İşlem tamamlanamadı.'}</strong><p>{error.message} {state.pendingRestore && 'Geri almanın sonucu bekleniyor; editör yeniden denemeye kadar salt okunur.'} {saveError && 'Çalışma kodunuz bu editörde korunuyor. Proje değiştirmeden önce kaydı çözün.'}</p></div>
         <div className="error-actions">{saveError && <button onClick={downloadDraft}>Yerel metni indir</button>}
           {conflict ? <button disabled={state.busy} onClick={() => run(studio.inspectConflict())}>Sunucudaki sürümü incele</button> : saveError ? <button disabled={state.busy} onClick={() => run(studio.flush())}>Kaydı yeniden dene</button> : state.pendingRestore ? <button disabled={state.busy} onClick={() => run(studio.restore(state.pendingRestore!))}>Geri almayı yeniden dene</button> : state.pendingMode ? <button disabled={state.busy} onClick={() => run(studio.retryMode())}>Modu yeniden kaydet</button> : !project && <button disabled={state.busy} onClick={() => run(studio.initialize(selectedProject()))}>Bağlantıyı yeniden dene</button>}</div>
       </section>}
       <div className="narrow-tabs" role="tablist" aria-label="Stüdyo panelleri">{(['chat', 'code'] as const).map(item => <button role="tab" id={`${item}-tab`} aria-controls={`${item}-panel`} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} key={item} onClick={() => setTab(item)} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = event.key === 'Home' ? 'chat' : event.key === 'End' ? 'code' : item === 'chat' ? 'code' : 'chat'; setTab(next); document.getElementById(`${next}-tab`)?.focus(); } }}>{item === 'chat' ? 'Sohbet' : 'Kod'}</button>)}</div>
-      <div className="workspace" style={{ '--chat-width': `${split}%` } as CSSProperties}>
+      <div ref={panelLayout.workspace} className={`workspace${panelLayout.dragging ? ' resizing' : ''}`} style={{ '--chat-width': panelLayout.width } as CSSProperties}>
         <section role="tabpanel" id="chat-panel" className={`panel chat-panel ${tab === 'chat' ? 'selected-panel' : ''}`} aria-labelledby="chat-heading">
+        <div className="live-editing">
+          <div className="live-editing-controls"><label><input type="checkbox" checked={live.enabled} disabled={!live.enabled && (live.busy || audio.status !== 'playing')} onChange={event => liveEditing.setEnabled(event.target.checked)} /> Canlı düzenleme · 4 ölçü</label>
+            <details className="live-editing-help"><summary aria-label="Canlı düzenleme nasıl çalışır?">Nasıl çalışır?</summary><p>Play sonrası açın. Yeni istekler kontrol edilip otomatik kaydedilir ve aynı BPM’de 4 ölçü boyunca müziğe geçer. Stop veya sayfa yenileme modu kapatır.</p></details>
+          </div>
+          {live.message && <p role="status">{live.message}</p>}
+        </div>
           <Chat studio={studio} state={state} onReview={reviewProposal} />
         </section>
-        <div className="resize-rail"><label htmlFor="panel-width">Panel genişliği</label><input id="panel-width" type="range" min="24" max="52" value={split} aria-label="Sohbet paneli genişliği" onChange={event => setSplit(Number(event.target.value))} /></div>
+        <div className="resize-rail" {...panelLayout.separator} />
         <section role="tabpanel" id="code-panel" className={`panel code-panel ${tab === 'code' ? 'selected-panel' : ''}`} aria-labelledby="code-heading">
           <div className="panel-header"><div><h2 id="code-heading" ref={editorHeading} tabIndex={-1}>Çalışma kodu</h2><p className="panel-caption">Taslağınız · değişiklikler otomatik kaydedilir.</p></div><span className={`save-status ${state.save?.status ?? ''}`} role="status" aria-label="Kayıt durumu">{state.save ? statusText[state.save.status] : 'Proje bekleniyor'}</span></div>
           {project && state.save && !state.save.code && <p className="draft-hint">Sohbette müziğinizi tarif edin. Kabul ettiğiniz kod burada görünür; isterseniz kendiniz de yazabilirsiniz.</p>}
@@ -119,6 +136,7 @@ export default function App() {
           <details className="history"><summary>Revizyon geçmişi <span>{state.snapshot?.revisions.length ?? 0}</span></summary>{state.snapshot?.revisions.length ? <><p>Geri alma çalışma kodunu değiştirir. Manuel taslaklar otomatik revizyon oluşturmaz.</p><button onClick={downloadDraft}>Yerel metni indir</button><ul>{state.snapshot.revisions.map((revision, index) => <li key={revision.id}><div><strong>Revizyon {index + 1}</strong><small>{revision.origin === 'restore' ? 'Geri alınmış' : revision.origin === 'proposal' ? 'Öneriden' : 'Manuel'} · {new Date(revision.createdAt).toLocaleString('tr-TR')}</small><details className="revision-code"><summary>Kodu incele</summary><pre>{revision.code || '(Boş belge)'}</pre></details></div><button disabled={state.busy || !!state.pendingRestore} onClick={() => run(studio.restore(revision.id))} aria-label={`Revizyon ${index + 1} geri al`}>Geri al</button></li>)}</ul></> : <p>Henüz bir revizyon yok.</p>}</details>
           <ValidationPanel state={state} audio={audio} studio={studio} transport={transport} />
         </section>
+      </div>
       </div>
       </div>
       <TransportPanel state={state} audio={audio} studio={studio} transport={transport} />

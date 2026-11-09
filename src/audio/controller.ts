@@ -11,9 +11,10 @@ export type AudioValidation = ValidationIdentity & {
   checks: ValidationChecks;
 };
 export type AudioEvidence = { peak: number; outputPeak: number; audioTime: number; evidence: { cycle: number; time: number; bpm: number; sound: string }[] };
-export type BoundaryUpdate = { targetCycle: number; targetTime: number; priorCommitted?: { codeHash: string; targetCycle: number; targetTime: number }; requestedAt?: number };
+export type BoundaryUpdate = { transitionBars?: 4; targetCycle: number; targetTime: number; priorCommitted?: { codeHash: string; targetCycle: number; targetTime: number }; requestedAt?: number };
 function boundaryUpdate(data: Record<string, unknown>): BoundaryUpdate {
   const value: BoundaryUpdate = { targetCycle: Number(data.targetCycle), targetTime: Number(data.targetTime) };
+  if (data.transitionBars === 4) value.transitionBars = 4;
   const prior = data.priorCommitted as BoundaryUpdate['priorCommitted'];
   if (prior && typeof prior.codeHash === 'string' && Number.isFinite(prior.targetCycle) && Number.isFinite(prior.targetTime) && typeof data.requestedAt === 'number' && Number.isFinite(data.requestedAt)) {
     value.priorCommitted = { ...prior };
@@ -160,7 +161,7 @@ export function createAudioController(options: {
         waiting.delete(requestId);
         reject(new Error('AUDIO_TIMEOUT'));
         if (type !== 'prepare' && type !== 'stop') void stop().then(() => state('error', 'AUDIO_TIMEOUT'));
-      }, type === 'stop' ? 500 : 4000);
+      }, type === 'stop' ? 500 : type === 'render' ? 30000 : 4000);
       waiting.set(requestId, { resolve, reject, timeout });
       port.postMessage({ ...identity, requestId, type, ...extra });
     });
@@ -257,12 +258,15 @@ export function createAudioController(options: {
       const oldState = bridge.state;
       if (oldState !== 'playing' && oldState !== 'queued') state('preparing');
       try {
-        const sampleResponse = await fetch(manifest.samples[0].path, { credentials: 'omit', redirect: 'error' });
-        if (!sampleResponse.ok) throw new Error('MISSING_SAMPLE');
-        const sample = await sampleResponse.arrayBuffer();
-        if (sample.byteLength !== manifest.samples[0].bytes || await hash(sample) !== manifest.samples[0].sha256) throw new Error('SAMPLE_INTEGRITY');
+        const samples = Object.fromEntries(await Promise.all(manifest.samples.map(async item => {
+          const response = await fetch(item.path, { credentials: 'omit', redirect: 'error' });
+          if (!response.ok) throw new Error('MISSING_SAMPLE');
+          const bytes = await response.arrayBuffer();
+          if (bytes.byteLength !== item.bytes || await hash(bytes) !== item.sha256) throw new Error('SAMPLE_INTEGRITY');
+          return [item.name, bytes];
+        })));
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
-        const result = await command('prepare', identity, 'validationResult', { code: input.code, sample, durationSeconds });
+        const result = await command('prepare', identity, 'validationResult', { code: input.code, samples, durationSeconds });
         if (ticket !== prepareSerial) throw new Error('CANCELLED');
         if (typeof result.bpm !== 'number' || typeof result.loopCycles !== 'number' || typeof result.durationSeconds !== 'number' || result.durationSeconds < 30 || result.durationSeconds > 90) throw new Error('INVALID_TRANSPORT');
         validation = { ...identity, bpm: result.bpm, loopCycles: result.loopCycles, durationSeconds: result.durationSeconds, checks: { syntax: { status: 'passed' }, runtime: { status: 'passed' }, sample: { status: 'passed' }, audioHealth: { status: 'not_run' } } };
@@ -272,6 +276,15 @@ export function createAudioController(options: {
         if (ticket === prepareSerial && identity.runtimeEpoch === bridge.runtimeEpoch) state(bridge.state === 'playing' || bridge.state === 'queued' ? bridge.state : 'error', cause instanceof Error ? cause.message : 'PREPARE_FAILED');
         throw cause;
       }
+    },
+    async exportSample(snapshot: AudioSnapshot): Promise<{wav: ArrayBuffer; bpm: number; bars: number}> {
+      await stop();
+      try {
+        const metadata = await this.prepare(snapshot);
+        const result = await command('render', requireValidation(), 'renderResult');
+        if (!(result.wav instanceof ArrayBuffer) || result.wav.byteLength > 16 * 1024 * 1024 || result.wav.byteLength < 44) throw new Error('INVALID_WAV');
+        return {wav:result.wav,bpm:metadata.bpm,bars:metadata.loopCycles};
+      } finally { await stop(); }
     },
     async play(event?: Event) {
       requireGesture(event);
@@ -295,11 +308,11 @@ export function createAudioController(options: {
       if (previewPending || bridge.state === 'previewing') await stop();
     },
     exitPreview: () => stop(),
-    async scheduleApply() {
+    async scheduleApply(transitionBars?: 4) {
       const identity = requireValidation();
       if (!releaseLock || !bridge.active) throw new Error('NOT_PLAYING');
       if (bridge.state === 'previewing' || previewPending) throw new Error('PREVIEW_ACTIVE');
-      await command('scheduleApply', identity, 'transportState');
+      await command('scheduleApply', identity, 'transportState', transitionBars ? { transitionBars } : {});
       if (identity.runtimeEpoch !== bridge.runtimeEpoch) throw new Error('CANCELLED');
       bridge.queued = copyIdentity(identity);
     },

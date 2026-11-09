@@ -191,8 +191,8 @@ it('upgrades a real WAL v1 database with a consistent pre-migration backup and p
   const store = open(dataDir);
   expect(store.getProject('project').draft.code).toBe('original');
   store.transaction(db => {
-    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(3);
-    expect(db.prepare('SELECT version FROM schema_migrations ORDER BY version').all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }]);
+    expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(4);
+    expect(db.prepare('SELECT version FROM schema_migrations ORDER BY version').all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }]);
     expect(db.prepare('SELECT id FROM commands').get()?.id).toBe('retry');
     expect(db.prepare('SELECT seq FROM events').get()?.seq).toBe(1);
   });
@@ -224,7 +224,7 @@ it('restores a valid older backup into a separate directory and migrates it; fut
   const store = await restoreBackup({ backupPath: join(root, 'elmali.sqlite'), dataDir: join(directory(), 'restored') });
   cleanups.push(() => store.close());
   expect(store.getProject('project').revisions[0].code).toBe('original');
-  store.transaction(db => expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(3));
-  const future = new DatabaseSync(join(root, 'elmali.sqlite')); future.exec('PRAGMA user_version=4'); future.close();
+  store.transaction(db => expect(db.prepare('PRAGMA user_version').get()?.user_version).toBe(4));
+  const future = new DatabaseSync(join(root, 'elmali.sqlite')); future.exec('PRAGMA user_version=5'); future.close();
   await expect(restoreBackup({ backupPath: join(root, 'elmali.sqlite'), dataDir: join(directory(), 'future') })).rejects.toThrow('Yedek şeması');
 });

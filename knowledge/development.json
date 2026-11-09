@@ -1,0 +1,307 @@
+{
+  "version": "elmali-development-v1",
+  "cards": [
+    {
+      "id": "motif-answer",
+      "title": "Motife cevap",
+      "role": "melody",
+      "category": "phrase",
+      "aliases": [
+        "soru cevap",
+        "call response",
+        "motif",
+        "melodi",
+        "melody"
+      ],
+      "action": "Ana motifi iki ölçü tanıt; daha sonra son ritmini değiştirerek cevap ver.",
+      "avoid": "Melodi sabit tutulacaksa kullanma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-house-melody",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "percussion-answer",
+      "title": "Perküsyon cevabı",
+      "role": "drums",
+      "category": "phrase",
+      "aliases": [
+        "conga",
+        "bongo",
+        "perkusyon",
+        "percussion",
+        "afro",
+        "soru cevap"
+      ],
+      "action": "Ana ritmi tut; conga ile bongo cümleleri aynı boşluğu doldurmasın.",
+      "avoid": "Davullar korunacaksa kullanma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-afro-house-interlock",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "phrase-space",
+      "title": "Cümlede nefes",
+      "role": "melody",
+      "category": "space",
+      "aliases": [
+        "bosluk",
+        "space",
+        "nefes",
+        "rests",
+        "seyrek",
+        "tekrar"
+      ],
+      "action": "Yedinci ölçüde melodinin bazı notalarını çıkar; dönüşte ana motifi yeniden duyur.",
+      "avoid": "Kesintisiz melodi açıkça istenmişse kullanma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-microhouse-negative-space",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "quiet-fill",
+      "title": "Sınırda kısa dolgu",
+      "role": "drums",
+      "category": "boundary",
+      "aliases": [
+        "dolgu",
+        "fill",
+        "sinir",
+        "boundary",
+        "sekiz",
+        "8",
+        "variation"
+      ],
+      "action": "Sekizinci ölçünün son kısmında kısa bir perküsyon cevabı kullan; sonraki ölçüde ana ritme dön.",
+      "avoid": "Her katmanda eşzamanlı dolgu yapma; sürekli roll isteği olmadıkça uzatma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-percussion-pocket",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "bass-space",
+      "title": "Kick ile bas arası boşluk",
+      "role": "bass",
+      "category": "space",
+      "aliases": [
+        "bas",
+        "bass",
+        "kick",
+        "low",
+        "senkop",
+        "syncopation"
+      ],
+      "action": "Kick atağı çevresinde bası kısalt veya boşluk bırak; bas cevabını araya yerleştir.",
+      "avoid": "Bas veya kick birebir korunacaksa ilgili katmanı değiştirme.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-house-bass",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "accent-turn",
+      "title": "Aksan yönünü değiştir",
+      "role": "drums",
+      "category": "rhythm",
+      "aliases": [
+        "aksan",
+        "accent",
+        "groove",
+        "tekrar",
+        "repetition",
+        "gariplik"
+      ],
+      "action": "Tek bir üst perküsyon katmanında vurguyu değiştir; sabit bir ritmik dayanak tut.",
+      "avoid": "Bütün vuruşları yükseltme; yoğunluğu ses yüksekliği ile eşitleme.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-hardgroove-techno-response",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "melody-ending",
+      "title": "Melodinin sonunu değiştir",
+      "role": "melody",
+      "category": "pitch",
+      "aliases": [
+        "nota",
+        "notes",
+        "ending",
+        "son",
+        "melodi",
+        "melody",
+        "weirdness"
+      ],
+      "action": "Motifin yalnız son iki notasını tonal merkezle uyumlu değiştir; sonra tanıdık kontura dön.",
+      "avoid": "Atonal istek dışında tonal merkezi rastgele değiştirme.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-detroit-techno-motif",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "chord-answer",
+      "title": "Akor cevabı",
+      "role": "harmony",
+      "category": "harmony",
+      "aliases": [
+        "akor",
+        "chord",
+        "harmony",
+        "armoni",
+        "sicak",
+        "warm"
+      ],
+      "action": "Melodinin bıraktığı boşlukta kısa bir akor cevabı kullan; ortak notalarla bağlantıyı koru.",
+      "avoid": "Akorlar korunacaksa kullanma; her ölçüye yeni akor eklemek şart değil.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-deep-house-conversation",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "register-answer",
+      "title": "Kayıt aralığıyla cevap",
+      "role": "melody",
+      "category": "pitch",
+      "aliases": [
+        "oktav",
+        "octave",
+        "register",
+        "aralik",
+        "surprise",
+        "gariplik"
+      ],
+      "action": "Bir cevap cümlesini uygun oktava taşı; ana cümleyi tanınabilir bırak.",
+      "avoid": "Perde sınırlarını aşma; bas bölgesine doluşma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-disco-house-octaves",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "subtractive-build",
+      "title": "Çıkararak gelişim",
+      "role": "drums",
+      "category": "space",
+      "aliases": [
+        "gelisim",
+        "development",
+        "build",
+        "sadelik",
+        "azalt",
+        "tekrar"
+      ],
+      "action": "Yoğun bölümden önce bir üst ritim katmanını çıkar; dönüşte eski rolünü geri getir.",
+      "avoid": "Korunması istenen katmanı susturma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-minimal-techno-small-change",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "tension-return",
+      "title": "Gerilim ve dönüş",
+      "role": "harmony",
+      "category": "harmony",
+      "aliases": [
+        "gerilim",
+        "tension",
+        "return",
+        "donus",
+        "release",
+        "progressive"
+      ],
+      "action": "Bir cümlede tek armonik gerilim oluştur; sonraki cümlede çöz ve tekrar için alan bırak.",
+      "avoid": "Her ölçüde tonal merkez değiştirme.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-progressive-house-form",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    },
+    {
+      "id": "style-rebuild",
+      "title": "Tür dönüşümünde yeni düzen",
+      "role": "drums",
+      "category": "rhythm",
+      "aliases": [
+        "tarz",
+        "genre",
+        "donustur",
+        "transform",
+        "fresh",
+        "sifirdan",
+        "yeni"
+      ],
+      "action": "Hedef tür kartına göre kick ve üst ritmin ilişkisini yeniden kur; yalnız tempo değiştirerek dönüşüm iddia etme.",
+      "avoid": "Açık korunacaklar listesini aşma; tür özgünlüğünü dinlemeden kanıtlanmış sayma.",
+      "sourceIds": [
+        "gold-expectation",
+        "witek-groove",
+        "witek-groove-correction"
+      ],
+      "exampleRecipeId": "elmali-tech-house-pocket",
+      "origin": "Original Elmali arrangement exercise; research motivates balance, not a universal prescription.",
+      "license": "CC0-1.0",
+      "reviewedAt": "2026-10-17"
+    }
+  ]
+}

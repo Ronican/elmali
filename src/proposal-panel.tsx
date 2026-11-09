@@ -1,16 +1,11 @@
 import type { ProjectState, StudioState } from './project-state';
 import { CodeEditor } from './editor';
-import { decideHunk, proposalHunks } from './proposals';
+import { decideHunk, proposalReview } from './proposals';
 
 export function ProposalPanel({ studio, state }: { studio: ProjectState; state: StudioState }) {
-  const proposal = state.snapshot?.proposals.find(item => item.id === state.candidateId);
-  if (!proposal || !state.candidateSave) return state.pendingDecision ? <section className="proposal"><p>Karar sonucu yeniden alınmalı. Yerel düzenleme sonucu kesinleşene kadar bekler.</p><button disabled={state.busy} onClick={() => void studio.decide('close').catch(() => {})}>Kararı yeniden dene</button></section> : null;
-  const code = state.candidateSave.code;
-  const stale = proposal.status === 'stale' || state.save?.code !== proposal.baseCode || state.save?.version !== proposal.baseDraftVersion;
-  const hunks = proposalHunks(proposal.baseCode, code);
-  const proposedDuration = state.snapshot?.runs.find(item => item.id === proposal.runId)?.durationSeconds ?? 60;
-  const acceptedDuration = state.snapshot?.revisions.find(item => item.id === state.snapshot?.project.activeRevisionId)?.durationSeconds ?? 60;
-  const durationChanged = proposedDuration !== acceptedDuration;
+  const review = proposalReview(state);
+  if (!review || !state.candidateSave) return state.pendingDecision ? <section className="proposal"><p>Karar sonucu yeniden alınmalı. Yerel düzenleme sonucu kesinleşene kadar bekler.</p><button disabled={state.busy} onClick={() => void studio.decide('close').catch(() => {})}>Kararı yeniden dene</button></section> : null;
+  const { proposal, code, stale, hunks, proposedDuration, acceptedDuration, durationChanged } = review;
   const run = (work: Promise<unknown>) => { void work.catch(() => {}); };
   const regenerate = () => { const message = state.snapshot?.runs.find(item => item.id === proposal.runId)?.inputSnapshot.message; run(studio.decide('close').then(() => message ? studio.generate(message) : undefined)); };
   return <section className="proposal" aria-label="Kod önerisi">

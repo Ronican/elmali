@@ -117,3 +117,19 @@ T01–T15 üst görevlerdir; altındaki numaralı dilimler tek çalışma oturum
 Kullanıcı davranışları ve durum/API sözleşmeleri şimdi yazılıdır. Strudel izolasyon tekniği, kurulu Codex'in etkin araç ayarları, ölçü geçişi ve alt görev yönetiminin gerçek mekanizması deney kapılarıdır. Bu dört teknik ayrıntıya kanıt olmadan kesin paket/API adı atamak planı daha güvenilir yapmaz; deneyin çıktısı ve kabul şartı şimdiden tanımlanmıştır.
 
 Kullanıcıdan yeni kapsam yanıtı gerekmiyor. Güncel task/dispatch ve sahiplik docs/orchestration.md'dedir; ilk tam ürün akışı T06 entegrasyonunda doğrulanır.
+
+## 14 Ekim 2026 — canlı düzenleme dilimi
+
+Kullanıcı açıp kapatılabilir, dört ölçülük canlı geçiş seçti. İlgili sözleşmeler AUD-01/02/03/04/09 ve UI-05 korunarak isteğe bağlı trusted UI akışı genişletildi. Aynı BPM crossfade, yerel run sahipliği, exact aday kontrolü/kabulü, Stop/reload/manuel edit korumaları ve enstrüman envanteri bu dilimdedir. Tempo rampası ve katman kimliğine göre sıralı orkestrasyon açık kalır. Eski T15 kabul boşlukları bu çalışmayla kapanmaz.
+
+## 14 Ekim 2026 — perküsyon-v2
+
+Kullanıcı onayıyla sekiz özgün sentezlenmiş yerel vurmalı ses eklenir. Dosya üretimi/CC0 kökeni, hash'li manifest, validator/yükleyici/crossfade, Strudel yönergesi ve Türkçe/İngilizce retrieval örneği birlikte güncellenir. 25 eski tarif yeni sample sürümünde tekrar ölçülür; yeni paket örneğiyle toplam 26. Eski kanıtlar `docs/evaluation/2026-10-14/pre-percussion-v1/` altında korunur. Gerçek provider çağrısı yoktur; insan dinlemesi ayrı açık kalır.
+
+## 17 Ekim 2026 — RAG ve müzikal kapsam (T11/KNW devamı)
+
+Mevcut perküsyon/canlı düzenleme dilimlerinin devamı olarak `codex/panel-resize`, başlangıç0c95dbd üzerinde solo çalışma; önceki kullanıcı özellikleri korunur. Sıra: kapsam ayrımı RED/GREEN → kaynaklı12 gelişim kartı ve geçici FTS → yapılandırılmış öneri planı → mevcut Standard judge rubriği →30 sentetik istek karşılaştırması → geniş test/browser doğrulaması. Ortak dosyalar tek yazar; yeni provider/dependency/migration/model bütçesi yok. Gerçek model ve kullanıcı A/B dinleme değerlendirmesi ayrı, yapılmadı. Kanıt: docs/reports/2026-10-17-musical-rag.md.
+
+## 17 Ekim 2026 — Sample Atölyesi
+
+Devam eden `codex/panel-resize`, başlangıç `f5b0ce0`; kullanıcı geliştirmelerinin devamı. Solo sahiplik: UI/API/migration/audio/tests/docs. Sıra: kalıcı snapshot RED → v4 migration/receipt → izole offline render keşfi → waveform/kütüphane → shared audio ownership → fixture browser → geniş regression. Referans: SPEC-sample-workshop.md. Harici model seçimi, kısa loop/one-shot, waveform edit ve senkron WAV import açık; ilk dilimin kapsamı ayrı raporlanır. Ücretli/gerçek Codex deneyi bu koşuda yapılmaz.

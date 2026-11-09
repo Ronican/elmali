@@ -67,3 +67,41 @@ it('bounds history but refuses to silently drop explicit constraints when summar
   expect(brief.history.at(-1)).toMatchObject({ truncated: true, applied: false });
   expect(Buffer.byteLength(brief.history.at(-1)!.content)).toBe(512);
 });
+
+it('fresh composition retires old preservation and genre context without deleting history', () => {
+  const input = historyInput(); input.request = 'Sıfırdan 100 BPM afro house yap. Melodiyi koru.';
+  const brief = buildBrief(input);
+  expect(brief.preserve).toEqual(['Melodiyi koru.']);
+  expect(brief).toMatchObject({ intent: { mode: 'fresh' }, tempoBpm: 100 });
+  expect(brief.supersededConstraints.length).toBeGreaterThan(0);
+  expect(brief.currentDraft).toEqual(input.draft);
+  expect(brief.history).toHaveLength(12);
+});
+it('explicit layer replacement supersedes only that layer and reset survives later edits', () => {
+  const input = historyInput(); input.messages = [{ ...input.messages[0], content: 'Bası koru. Davulları koru.' }];
+  input.request = 'Bası tamamen değiştir.';
+  expect(buildBrief(input).preserve).toEqual(['Davulları koru.']);
+  input.messages.push({ ...input.messages[0], id: 'reset', content: 'Sıfırdan 100 BPM house yap.' });
+  input.request = 'Shaker ekle.';
+  expect(buildBrief(input)).toMatchObject({ preserve: [], tempoBpm: 100 });
+});
+it('negated reset is a targeted edit, not permission to discard constraints', () => {
+  const input = historyInput(); input.request = 'Sıfırdan yapma, sadece bası kıs.';
+  expect(buildBrief(input)).toMatchObject({ intent: { mode: 'edit' } });
+  expect(buildBrief(input).preserve.some(text => /davulları koru/i.test(text))).toBe(true);
+});
+it('keeps unaffected roles when an earlier preservation clause covers several layers or everything', () => {
+  for (const constraint of ['Bası ve davulları koru.', 'Her şeyi koru.']) {
+    const input = historyInput(); input.messages = [{ ...input.messages[0], content: constraint }]; input.request = 'Bası değiştir.';
+    const brief = buildBrief(input);
+    expect(brief.preserve).toContain('Davulları koru.');
+    expect(brief.preserve.join(' ')).not.toMatch(/Bası|Her şeyi/);
+    expect(brief.supersededConstraints[0].text).toBe(constraint);
+  }
+});
+it('current explicit genre replaces historical influences while a current mixture keeps both', () => {
+  const input = historyInput(); input.request = 'House yap.';
+  expect(buildBrief(input).genreInfluences).toEqual(['house']);
+  input.request = 'Techno ile house karıştır.';
+  expect(buildBrief(input).genreInfluences).toEqual(['techno','house']);
+});

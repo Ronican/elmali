@@ -1,9 +1,9 @@
 {
   "id": "elmali-house-bass",
-  "checkedAt": "2026-10-11T12:20:29.503Z",
+  "checkedAt": "2026-10-14T08:59:26.660Z",
   "codeHash": "93528cc4b7958ed8bc5f7632aef37e9761932343a31cf6bf2663d07e631837a2",
   "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
-  "sampleManifestVersion": "elmali-cc0-kick-v1",
+  "sampleManifestVersion": "elmali-cc0-percussion-v2",
   "runtimeEpoch": 1,
   "bpm": 120,
   "loopCycles": 30,
@@ -27,15 +27,15 @@
     "type": "health",
     "codeHash": "93528cc4b7958ed8bc5f7632aef37e9761932343a31cf6bf2663d07e631837a2",
     "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
-    "sampleManifestVersion": "elmali-cc0-kick-v1",
+    "sampleManifestVersion": "elmali-cc0-percussion-v2",
     "runtimeEpoch": 1,
-    "peak": 0.05836973339319229,
+    "peak": 0.05836718529462814,
     "clippedSamples": 0,
-    "sampleCount": 353792,
-    "windowStart": 0.2089795918367347,
-    "windowEnd": 4.272471655328798,
-    "measuredSeconds": 4.063492063492066,
-    "rms": 0.008901152716172015,
+    "sampleCount": 385536,
+    "windowStart": 0.208,
+    "windowEnd": 4.261333333333333,
+    "measuredSeconds": 4.053333333333332,
+    "rms": 0.008895961889871126,
     "reason": null,
     "check": {
       "status": "passed",
@@ -45,59 +45,59 @@
   "scheduled": [
     {
       "cycle": 0.125,
-      "time": 0.45580498866213154,
+      "time": 0.45533333333333337,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 0.375,
-      "time": 0.9558049886621316,
+      "time": 0.9553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 0.625,
-      "time": 1.4558049886621316,
+      "time": 1.4553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 0.875,
-      "time": 1.9558049886621316,
+      "time": 1.9553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 1.125,
-      "time": 2.4558049886621314,
+      "time": 2.4553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 1.375,
-      "time": 2.9558049886621314,
+      "time": 2.9553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 1.625,
-      "time": 3.4558049886621314,
+      "time": 3.4553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 1.875,
-      "time": 3.9558049886621314,
+      "time": 3.9553333333333334,
       "bpm": 120,
       "sound": "sawtooth"
     },
     {
       "cycle": 2.125,
-      "time": 4.455804988662131,
+      "time": 4.455333333333333,
       "bpm": 120,
       "sound": "sawtooth"
     }
   ],
   "listening": "pending",
-  "method": "Actual isolated Chromium runtime on port4312, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section"
+  "method": "Actual isolated Chromium runtime on port4326, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section"
 }

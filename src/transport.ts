@@ -28,6 +28,11 @@ export function createTransport(factory: typeof createAudioController = createAu
   let queuedSelection: Selected | null = null;
   const applications = new Map<number, Selected>();
   let ticket = 0;
+  let fileAudio: HTMLAudioElement | null = null;
+  let fileRelease: (() => void) | null = null;
+  let fileURL: string | null = null;
+  function clearFile() { if(fileAudio) {fileAudio.onended=null;fileAudio.pause();fileAudio.removeAttribute('src');fileAudio.load();} fileAudio=null;fileRelease?.();fileRelease=null;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=null; }
+
   const publish = (patch: Partial<TransportView>) => { state = { ...state, ...patch }; listeners.forEach(listener => listener()); };
   function rememberBoundary(boundary: BoundaryUpdate, selection: Selected | null) {
     const prior = boundary.priorCommitted ?? state.boundary?.priorCommitted;
@@ -35,7 +40,7 @@ export function createTransport(factory: typeof createAudioController = createAu
     if (selection) applications.set(boundary.targetTime, selection);
   }
   function sync() {
-    if (!controller) return;
+    if (!controller || fileAudio) return;
     const active = controller.active; const queued = controller.queued;
     publish({ status: controller.state, validation: controller.validation, active, queued, activeLabel: active ? activeSelection?.label ?? active.codeHash.slice(0, 8) : '—', queuedLabel: queued ? queuedSelection?.label ?? queued.codeHash.slice(0, 8) : '—', bpm: active ? activeSelection?.bpm ?? null : null, durationSeconds: active ? activeSelection?.durationSeconds ?? null : null, health: controller.health });
   }
@@ -73,13 +78,15 @@ export function createTransport(factory: typeof createAudioController = createAu
     ensureRuntime: runtime,
     check: (select: () => Promise<Selection>) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; await prepared(snapshot); }),
     play: (event: Event, select: () => Promise<Selection>) => action(async current => {
+      clearFile();
       const gesture = event;
       const snapshot = await capture(await select()); if (current !== ticket) return;
       const audio = await prepared(snapshot); if (current !== ticket) return;
       await audio.play(gesture); activeSelection = selected;
     }),
-    apply: (select: () => Promise<Selection>) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; const audio = await prepared(snapshot); if (current !== ticket) return; await audio.scheduleApply(); }),
+    apply: (select: () => Promise<Selection>, transitionBars?: 4) => action(async current => { const snapshot = await capture(await select()); if (current !== ticket) return; const audio = await prepared(snapshot); if (current !== ticket) return; await audio.scheduleApply(transitionBars); }),
     preview: (event: Event, select: () => Promise<Selection>) => action(async current => {
+      clearFile();
       const gesture = event;
       const snapshot = await capture(await select()); if (current !== ticket) return;
       applications.clear(); queuedSelection = null; publish({ boundary: null });
@@ -87,11 +94,41 @@ export function createTransport(factory: typeof createAudioController = createAu
       const value = audio.validation;
       if (value) activeSelection = { label: snapshot.label, bpm: value.bpm, durationSeconds: value.durationSeconds };
     }),
+    async previewFile(event: Event, url: string, label: string, durationSeconds: number) {
+      if (!event.isTrusted || !navigator.userActivation.isActive) throw new Error('USER_GESTURE_REQUIRED');
+      await this.stop();
+      await action(async current => {
+        const response = await fetch(url, {credentials:'same-origin'});
+        if (!response.ok) throw new Error('Sample ses dosyası açılamadı.');
+        const blob = await response.blob();
+        if(current!==ticket)return;
+        if(!navigator.locks)throw new Error('AUDIO_UNAVAILABLE');
+        await new Promise<void>((resolve,reject)=>{
+          void navigator.locks.request('elmali-audio',{mode:'exclusive',ifAvailable:true},async lock=>{
+            if(!lock){reject(new Error('AUDIO_OWNED_BY_ANOTHER_TAB'));return;}
+            if(current!==ticket){resolve();return;}
+            await new Promise<void>(release=>{fileRelease=release;resolve();});
+          }).catch(reject);
+        });
+        if(current!==ticket)return;
+        fileURL=URL.createObjectURL(blob);fileAudio=new Audio(fileURL);fileAudio.volume=state.volume;
+        fileAudio.onended=()=>{void this.stop();};
+        const ownedAudio=fileAudio;
+        try {await ownedAudio.play();if(current===ticket)publish({status:'previewing',activeLabel:label,durationSeconds});}
+        catch(error){if(fileAudio===ownedAudio)clearFile();throw error;}
+      });
+    },
+    async exportSample(snapshot: AudioSnapshot) {
+      await this.stop();
+      let result: {wav:ArrayBuffer;bpm:number;bars:number} | undefined;
+      await action(async () => { result = await runtime().exportSample(snapshot); });
+      return result!;
+    },
     async invalidatePreview() { if (!controller) return; await controller.invalidatePreview(); sync(); },
-    async stop() { applications.clear(); activeSelection = null; queuedSelection = null; ++ticket; publish({ busy: false }); await controller?.stop(); sync(); publish({ error: null, boundary: null, health: null }); },
+    async stop() { clearFile(); applications.clear(); activeSelection = null; queuedSelection = null; ++ticket; publish({ busy: false }); await controller?.stop(); sync(); publish({ error: null, boundary: null, health: null }); },
     async exitPreview() { ++ticket; publish({ busy: false }); await controller?.exitPreview(); sync(); },
-    async setVolume(volume: number) { try { await runtime().setVolume(volume); publish({ volume }); } catch (error) { publish({ error: error instanceof Error ? error.message : 'AUDIO_UNAVAILABLE' }); throw error; } },
-    async dispose() { ++ticket; await controller?.dispose(); controller = null; },
+    async setVolume(volume: number) { try { if(fileAudio) { if(!Number.isFinite(volume)||volume<0||volume>1)throw new Error('INVALID_VOLUME');fileAudio.volume=volume;} else await runtime().setVolume(volume); publish({ volume }); } catch (error) { publish({ error: error instanceof Error ? error.message : 'AUDIO_UNAVAILABLE' }); throw error; } },
+    async dispose() { clearFile(); ++ticket; await controller?.dispose(); controller = null; },
   };
 }
 export type StudioTransport = ReturnType<typeof createTransport>;

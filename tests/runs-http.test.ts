@@ -368,7 +368,8 @@ it('full 50-message constraints and exact durable rejection/preferences reach th
     payload: { commandId: 'reject-preference', action: 'reject_all', expectedDraftVersion: 0, expectedProposalVersion: 0 } });
   const next = await f.start({ commandId: 'next-context', message: 'less bass' }); expect(next.statusCode).toBe(202);
   const prompt = JSON.parse(f.provider.prompts.at(-1)!);
-  expect(prompt.composition.brief.constraints).toContainEqual(expect.objectContaining({ text: 'kick ve tempo koru; hi-hat değiştirme' }));
+  expect(prompt.composition.brief.constraints.map((item: { text: string }) => item.text.trim())).toEqual(expect.arrayContaining(['kick ve tempo koru', 'hi-hat değiştirme']));
+  expect(prompt.composition.brief.preserve.map((text: string) => text.trim())).toEqual(expect.arrayContaining(['kick ve tempo koru', 'hi-hat değiştirme']));
   expect(prompt.composition.projectPreferences.decisions[0]).toMatchObject({ intent: 'more hi-hat', applied: false, action: 'reject_all' });
   expect(prompt.decisions[0].before.runId).toBe(initial.json().runId);
   expect(f.service.state.get(next.json().runId).compositionInput!.briefInput.messages.length).toBe(52);

@@ -1,3 +1,4 @@
+import { validateDevelopmentCards } from './development.ts';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,42 +11,44 @@ import type { CompositionSkill, SampleInventory } from './compose.ts';
 
 // Reviewed T09/T10/T17 package bytes: changing these requires source/evidence review.
 export const packagedHashes: Readonly<Record<string, string>> = {
-  "knowledge/strudel/evidence/elmali-minimal-techno-small-change.json": "77a426a65edde7f6bcb22988227290cbbe93a4839a24e234e1c60b8af1ff2226",
-  "knowledge/strudel/evidence/elmali-hardgroove-techno-response.json": "3008a0ea055e41ac237f5dc132df3e5c5465720408036001f9bca5957497f3ec",
-  "knowledge/strudel/evidence/elmali-acid-techno-contour.json": "9178046af63997c638b472dfa6ef8bd0a7877ae2c07414d0e5cb4bd266f53059",
-  "knowledge/strudel/evidence/elmali-dub-techno-space.json": "50feaa5d9e3710eee0a20f25fb9e7b8f1084342680fa92658b7d7bc20f7ddf82",
-  "knowledge/strudel/evidence/elmali-ambient-techno-pad.json": "d5cef6bd5b5074f77c7fe2df0564737a56463e541a4dad56c2b87e7e715df26f",
-  "knowledge/strudel/evidence/elmali-raw-deep-techno-pulse.json": "d71a8baf1324de6461672f2befa1f390a93e6fcb58881ff51697f574e86c6580",
-  "knowledge/strudel/evidence/elmali-hypnotic-techno-rotation.json": "2ddf433bbb5a12b5c58c588c794c164ea496904470c270669eb2b2aa5b3aa427",
-  "knowledge/strudel/evidence/elmali-detroit-techno-motif.json": "1a8b5625363d8822d5e5692cdf34c2ca83c5a98b921692d65794bf2a2feb1309",
-  "knowledge/strudel/evidence/elmali-progressive-house-form.json": "cdc742ab2aab0ed5453685f28f99022640784c509350fcd5ac1f38a1b510e748",
-  "knowledge/strudel/evidence/elmali-microhouse-negative-space.json": "fb5983413ac171da131747829db0e437348780d5d1ed607783cfe3c70cbd944b",
-  "knowledge/strudel/evidence/elmali-tech-house-pocket.json": "75d7dba6c7d897817b7452abde1ad918b099c6cacb3fb14efd8d5064b78d55e4",
-  "knowledge/strudel/evidence/elmali-french-house-filter-motion.json": "a71a203d2f30562d1d7dc344907960ca5f4b137e53acfe2007dec6f06bab1ff3",
-  "knowledge/strudel/evidence/elmali-disco-house-octaves.json": "e497afa01415cf6e5422e4059ec0cebda426f0711d8b4d126eabce9969ba1eb1",
-  "knowledge/strudel/evidence/elmali-afro-house-interlock.json": "ca9d325cc4374125bc19ed5d3048f8340d0f4e7a892bb508a6b93befcaf8aed1",
-  "knowledge/strudel/evidence/elmali-lofi-house-soft-voicing.json": "af64d14e8be00a1034bd9e2d6901970f360909f4323f6f8d875b83e72f6b3d3f",
-  "knowledge/strudel/evidence/elmali-organic-house-answer.json": "48e8e467a1e2ce32ef7c944fad4385498f94b3e037197d91efb32934e4665547",
-  "knowledge/strudel/evidence/elmali-jackin-house-bounce.json": "857077bba7dbf9aa60527ce0ef51c953ad93aad46db0d69652f389c913a60486",
-  "knowledge/strudel/evidence/elmali-garage-house-swing.json": "bcbfe01466a0d68e89ad1e352eb8ef4b231428e986d4281bea7525121d653cb4",
-  "knowledge/strudel/evidence/elmali-deep-house-conversation.json": "68d8acc95062ba4dd1e02c5ad402a69898cae41fdbf8a533bbfdfc861f8c7af4",
-  "knowledge/strudel/evidence/elmali-soulful-house-keys.json": "98728ef035e7c0a462ccdc6960a2ad55a589b870d9fc3d85181e4252371f639b",
-  "skills/strudel/references/capabilities.md": "f95479aa6f63e1122cd09b743925cfa253a9679ed26d158346ee3536af9bf055",
-  "skills/strudel/references/timbre.md": "5b9210bdaff01ba3a5be0ab4106fd0fc9e9b36c29b6ac07ddafb5322e2008f8d",
+  "knowledge/development.json": "fe20749caaf590142a21f20db6be174c2df45980c4aca90052987ac1b86d4358",
+  "knowledge/strudel/evidence/elmali-percussion-pocket.json": "cc54f1870efd4cb2b24c782413450bd64dd9099cfac98308081193df41cb4e1b",
+  "knowledge/strudel/evidence/elmali-minimal-techno-small-change.json": "31fe8fe21583adae0028aac977f99588bdcd078ca11c8d2c02db26fad5ee6fbf",
+  "knowledge/strudel/evidence/elmali-hardgroove-techno-response.json": "43b1eb9d98724fb76e3e0024aeb273832b599539098c582715b9d214f05adfc5",
+  "knowledge/strudel/evidence/elmali-acid-techno-contour.json": "55499ed68a6c9b557c588eba9fc047a7b21c644b2dc1dbc3e99a2a242a0edd3a",
+  "knowledge/strudel/evidence/elmali-dub-techno-space.json": "df9fcff965e69f869aa5984844df7cc8b2fe28cdab484ebf1428ab60d3393c07",
+  "knowledge/strudel/evidence/elmali-ambient-techno-pad.json": "12fd87e979a3d74c26caabddcb8217066cd8f595188907a484510b1f98376e5a",
+  "knowledge/strudel/evidence/elmali-raw-deep-techno-pulse.json": "d4d49ac6cd6d688a31717896d8f83b8407565e4a30bbaba944184123b9dfc8c3",
+  "knowledge/strudel/evidence/elmali-hypnotic-techno-rotation.json": "6bee99062f2a850159ef88ce2b2bfbc74f4e11ede8e5fa179283533174fb3e8e",
+  "knowledge/strudel/evidence/elmali-detroit-techno-motif.json": "49c0363fcc2dfbac4ae5d55b9c802b7b4271d59dea76d4b319151ac89ba4349b",
+  "knowledge/strudel/evidence/elmali-progressive-house-form.json": "14078cc05ec8f325b5aae2c4e90c20d97c516f9bd59358a1c17f5f20033d443e",
+  "knowledge/strudel/evidence/elmali-microhouse-negative-space.json": "ee325470e787b8672fb4d61cff9b7095efbbec59ed18ede89c7ff539060786bf",
+  "knowledge/strudel/evidence/elmali-tech-house-pocket.json": "88af667843f506852a26d6def5ff047e66e337fae5ffd21841f216bb5ea3d224",
+  "knowledge/strudel/evidence/elmali-french-house-filter-motion.json": "9f162d8482e33a3cc31f78fc0b314a009695c42ef6fe3e0a79e82edd86a7f623",
+  "knowledge/strudel/evidence/elmali-disco-house-octaves.json": "277b1f25cc5b561a31af93b596fad7104ea2065f04b58f254ac52bc4480e174b",
+  "knowledge/strudel/evidence/elmali-afro-house-interlock.json": "6e3af55762dbef3a2c6e51ed256e29601cba21e9f4d4e2f1f635b2fbbe466933",
+  "knowledge/strudel/evidence/elmali-lofi-house-soft-voicing.json": "805bc42beb42e68b238d4daebb4fba957e4d63e51aad344fa0c65f8d98be0cf6",
+  "knowledge/strudel/evidence/elmali-organic-house-answer.json": "5f834af6f22466cbb6dcb4ab22e1cefc645b6b6dd61c262aeb27bda65d129bf1",
+  "knowledge/strudel/evidence/elmali-jackin-house-bounce.json": "7d455f34fe67e15c4b3cd704da3ba93a1e4d99511d54d0c53fb94b3bb0dc0e55",
+  "knowledge/strudel/evidence/elmali-garage-house-swing.json": "e9d2d9320f58d75be49cf069a3d3d8d45f423b174fb43e63852e4132b370ed5e",
+  "knowledge/strudel/evidence/elmali-deep-house-conversation.json": "054156b837822e6d709f196433afaf3a20f834cde2eb138a1bbc45b7c4c8fdd3",
+  "knowledge/strudel/evidence/elmali-soulful-house-keys.json": "d9801000cb9773dead8ba1bc3991666419eeb19444b8a600baa296dba5f28ffb",
+  "skills/strudel/references/capabilities.md": "0a958e9cbb4acdfb43a7f8a8c5d50790c6a4fdde2f6ed379660f2712f6dd1a2b",
+  "skills/strudel/references/timbre.md": "611190505021184f95cc858c2e730dfc262e38c1d2615d8e1082c4db52d9918d",
   "skills/strudel/references/groove.md": "01bafca4a2a0e5d3c7b427a12a5e230a93069dd372ef3fa15362aac077e0bda6",
   "skills/strudel/references/harmony.md": "a79d01e1e5048b7bcbbea7039d5b1548d3516dc304f22d0be9345263501b37d3",
   "knowledge/sources.json": "a4b442e0e6d7a137ace389af3ea8b596879977dd66c1abef950e20c28132424e",
   "knowledge/coverage.json": "623e929662e23e203b9046d61c0b6268ca975998edf91e9ec8a75188544408c0",
   "knowledge/genres/techno.json": "35fd725acab1b02eaa6592706b9cb6234246f6c591231f6ea0c65fd260f6073a",
   "knowledge/genres/house.json": "10771ff51e9434f6a3bbdefa9fdf929743948a31a6ca2ae4c42a90fd6c9d11de",
-  "knowledge/strudel/recipes.json": "69228660ebc16ce93a756330080e752c305cee458918da0285c85e3b96cf460a",
-  "knowledge/strudel/evidence/elmali-techno-drum.json": "4ac06027882ec065031c3992a359897907a7374d1da1a94594da12b07e9c4b9c",
-  "knowledge/strudel/evidence/elmali-house-bass.json": "f2313b0e9f9ff7fb31257e87a6e07630dc8bf434626df34519469cfcfe233ebe",
-  "knowledge/strudel/evidence/elmali-house-melody.json": "a07ac031ec245ba5cf81b8265bb9e1c26eb6a0307e9f85f95f921578f5fc60bd",
-  "knowledge/strudel/evidence/elmali-techno-echo.json": "60e88b6567a6455b97abf3f190ade6fdc6594a6f461817855f4a761622e3fd9a",
-  "knowledge/strudel/evidence/elmali-techno-arrangement.json": "2ca66e50429eee0144dd8e17f586fe8689ee5b288fd10b0b126980969266e61c",
-  "skills/strudel/SKILL.md": "578a15bafe1f2d959dc1f2a4db1620ff1f1305953b6b93fcd79452d1da01d426",
-  "public/audio/manifest.json": "e514a6a8dca1a4ceca7c81567747c9c59866c4de1ec22a68f795053c85f1a020"
+  "knowledge/strudel/recipes.json": "3fface4b9540f9419dd7468bce54f68577996cf3d91f12e7a7f993d5528477b2",
+  "knowledge/strudel/evidence/elmali-techno-drum.json": "01b8d1d41cd425c9242d07e87d153632ef06b0b375d1fdd7e6d3434e1ce7584c",
+  "knowledge/strudel/evidence/elmali-house-bass.json": "1b0c61c2d624133db68d10a39e5c762789c66ba5589feef1f8178f7801a4a93d",
+  "knowledge/strudel/evidence/elmali-house-melody.json": "4a74ec21528f903129ed13323ebe50054b872436adf0add6a90865e8373e96bf",
+  "knowledge/strudel/evidence/elmali-techno-echo.json": "a782669561160c908cd6f266a0e46972c0e76d85748721fd528c3a8aeaa2d2be",
+  "knowledge/strudel/evidence/elmali-techno-arrangement.json": "e39c1c89e93e2374a7744747027d28653d8fb84e8ad584043d34c0c38ede77b7",
+  "skills/strudel/SKILL.md": "b60485e17b6b30edff26b8cf4865650d875d66371b1042c01b69dfadb1650cd3",
+  "public/audio/manifest.json": "3a8e902c59a6b1249271d97e59557fcbd7c35dd62ff6eefc0898b70adb47c59b"
 };
 export const engineVersion = 'core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0';
 const skillReferences = [
@@ -80,6 +83,8 @@ export function loadProductContext(store: Store, root = productRoot()) {
     const sampleBytes = readFileSync(join(root, 'public', sample.path.slice(1)));
     if (sampleBytes.byteLength !== sample.bytes || createHash('sha256').update(sampleBytes).digest('hex') !== sample.sha256) throw new Error('Packaged sample hash/size mismatch.');
   }
+  const development = JSON.parse(bytes.get('knowledge/development.json')!);
+  validateDevelopmentCards(development);
   const recipes = JSON.parse(bytes.get('knowledge/strudel/recipes.json')!) as KnowledgeCorpus;
   validateCorpus(recipes);
   const catalog = loadCatalog(join(root, 'knowledge'));
@@ -95,7 +100,7 @@ export function loadProductContext(store: Store, root = productRoot()) {
     knowledge.importCurated(corpus);
     for (const recipe of knowledge.snapshot().recipes) {
       const path = `knowledge/strudel/evidence/${recipe.id}.json`;
-      if (!['candidate','sourced'].includes(recipe.status) || !packagedHashes[path] || recipe.engineVersion !== engineVersion || recipe.sampleManifestVersion !== manifest.version) continue;
+      if (!['candidate','sourced','stale'].includes(recipe.status) || !packagedHashes[path] || recipe.engineVersion !== engineVersion || recipe.sampleManifestVersion !== manifest.version) continue;
       if (recipe.sourceIds.some(id => knowledge.snapshot().sources.find(source => source.id === id)?.status !== 'sourced')) continue;
       knowledge.importReviewedRecipeEvidence({ recipeId: recipe.id, artifactPath: path, artifactHash: packagedHashes[path], artifactText: bytes.get(path)! });
     }
@@ -115,8 +120,10 @@ export function loadProductContext(store: Store, root = productRoot()) {
   }
   return { knowledge, summary, engineVersion, sampleManifest: manifest,
     get skill(): CompositionSkill {
-      const sources = new Map(knowledge.snapshot().sources.map(source => [source.id, source]));
+      const current = knowledge.snapshot();
+      const sources = new Map(current.sources.map(source => [source.id, source]));
       return { version: `elmali-strudel-v2:${codeHash(Object.entries(packagedHashes).filter(([path]) => path.startsWith('skills/strudel/')).map(([, hash]) => hash).join(':'))}`,
+        development: { ...development, sources: current.sources, recipes: current.recipes },
         text: bytes.get('skills/strudel/SKILL.md')!, references: skillReferences.map(reference => ({
           id: reference.id, keywords: reference.keywords, text: bytes.get(`skills/strudel/references/${reference.id}.md`)!,
           sources: reference.sourceIds.map(id => { const source = sources.get(id); if (!source) throw new Error('Reviewed skill reference source missing.'); return source; }),

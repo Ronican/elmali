@@ -13,7 +13,7 @@ export type { TransportState } from '../../shared/types.ts';
 import type { TransportState } from '../../shared/types.ts';
 export type AudioReply = ValidationIdentity & {
   requestId: string;
-  type: 'validationResult' | 'transportState' | 'applied' | 'runtimeError';
+  type: 'validationResult' | 'transportState' | 'applied' | 'runtimeError' | 'renderResult';
   state?: TransportState;
 };
 

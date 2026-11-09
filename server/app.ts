@@ -1,3 +1,4 @@
+import { registerSampleRoutes } from './samples.ts';
 import Fastify from 'fastify';
 import staticFiles from '@fastify/static';
 import { access } from 'node:fs/promises';
@@ -54,6 +55,7 @@ export async function createApp(options: AppOptions = {}) {
       app.addHook('onClose', async () => { store.close(); });
       const { getSessionOwner } = registerLocalSession(app, { origin });
       registerProjectRoutes(app, { store });
+      registerSampleRoutes(app, { store });
       const workspaceDir = join(dirname(store.path), 'codex-workspace');
       mkdirSync(workspaceDir, { recursive: true, mode: 0o700 });
       if (lstatSync(workspaceDir).isSymbolicLink() || !lstatSync(workspaceDir).isDirectory()) throw new Error('Invalid Codex workspace');

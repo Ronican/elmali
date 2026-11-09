@@ -1,3 +1,4 @@
+import type { LibrarySample, SaveSample } from '../shared/samples';
 import type { ApiError, AppEvent, Draft, DraftWriteCommand, GenerationMode, KnowledgeSummary, Project, ProjectSnapshot as SharedProjectSnapshot, Proposal, ProposalDecisionCommand, ProviderStatus, Revision, Run, Validation, ValidationResultCommand, ValidationRuntime } from '../shared/types';
 
 export type ProjectSnapshot = SharedProjectSnapshot;
@@ -39,6 +40,8 @@ export function createApi(fetcher: typeof fetch = fetch) {
   }
   const path = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
   return {
+    samples: () => request<LibrarySample[]>('/api/samples'),
+    saveSample: (command: SaveSample) => request<LibrarySample>('/api/samples', 'POST', command),
     status: () => request<{ status: ProviderStatus }>('/api/status'),
     knowledge: () => request<KnowledgeSummary>('/api/knowledge'),
     registerRuntime: (command: { commandId: string; runtimeEpoch: number; engineVersion: string; sampleManifestVersion: string }) => request<ValidationRuntime>('/api/runtimes', 'POST', command),

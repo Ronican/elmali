@@ -14,7 +14,7 @@ export interface StudioState {
   tasks: (AppEvent & { type: 'task.updated' })[]; validations: Validation[]; validationRequests: (AppEvent & { type: 'validation.requested' })[];
   knowledge: KnowledgeSummary | null; knowledgeError: string | null;
 }
-export function createProjectState(api: StudioApi, options: { beforeSwitch?: () => Promise<void>; candidateChanged?: () => void; runtimeId?: () => Promise<string | undefined> } = {}) {
+export function createProjectState(api: StudioApi, options: { onGenerated?: (runId: string) => void; beforeSwitch?: () => Promise<void>; candidateChanged?: () => void; runtimeId?: () => Promise<string | undefined> } = {}) {
   let state: StudioState = { projects: [], snapshot: null, save: null, busy: false, error: null, recovery: null, pendingMode: null, pendingRestore: null, provider: null, connected: false, candidateSave: null, candidateId: null, pendingDecision: false, pendingGenerate: null, pendingCancel: null, tasks: [], validations: [], validationRequests: [], knowledge: null, knowledgeError: null };
   let queue: Autosave | null = null;
   let candidateQueue: Autosave | null = null;
@@ -165,7 +165,8 @@ export function createProjectState(api: StudioApi, options: { beforeSwitch?: () 
       publish({ pendingGenerate: message });
     } else if (generateCommand.message !== message) throw new Error('Önce önceki gönderimi yeniden deneyin.');
     try {
-      await api.generate(state.snapshot.project.id, generateCommand);
+      const result = await api.generate(state.snapshot.project.id, generateCommand);
+      options.onGenerated?.(result.runId);
       generateCommand = null; publish({ pendingGenerate: null }); await refresh();
     } catch (error) {
       if (error instanceof ApiFailure && error.status >= 400 && error.status < 500) { generateCommand = null; publish({ pendingGenerate: null }); }

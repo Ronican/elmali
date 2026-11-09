@@ -1,0 +1,433 @@
+{
+  "id": "elmali-techno-arrangement",
+  "checkedAt": "2026-10-11T12:21:26.397Z",
+  "codeHash": "9f6702909766f9b511267fe475aa24079ea224d58792abc45f478c3da036f5fd",
+  "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+  "sampleManifestVersion": "elmali-cc0-kick-v1",
+  "runtimeEpoch": 4,
+  "bpm": 120,
+  "loopCycles": 30,
+  "durationSeconds": 60,
+  "checks": {
+    "syntax": {
+      "status": "passed"
+    },
+    "runtime": {
+      "status": "passed"
+    },
+    "sample": {
+      "status": "passed"
+    },
+    "audioHealth": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "health": {
+    "type": "health",
+    "codeHash": "9f6702909766f9b511267fe475aa24079ea224d58792abc45f478c3da036f5fd",
+    "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+    "sampleManifestVersion": "elmali-cc0-kick-v1",
+    "runtimeEpoch": 4,
+    "peak": 0.13487032055854797,
+    "clippedSamples": 0,
+    "sampleCount": 358400,
+    "windowStart": 40.84390022675737,
+    "windowEnd": 44.90739229024943,
+    "measuredSeconds": 4.063492063492066,
+    "rms": 0.025887207357584104,
+    "reason": null,
+    "check": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "scheduled": [
+    {
+      "cycle": 14.75,
+      "time": 29.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 14.75,
+      "time": 29.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 15,
+      "time": 30.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 15,
+      "time": 30.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 15.25,
+      "time": 30.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 15.5,
+      "time": 31.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 15.5,
+      "time": 31.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 15.75,
+      "time": 31.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 15.75,
+      "time": 31.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 16,
+      "time": 32.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 16,
+      "time": 32.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 16.25,
+      "time": 32.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 16.5,
+      "time": 33.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 16.5,
+      "time": 33.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 16.75,
+      "time": 33.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 16.75,
+      "time": 33.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 17,
+      "time": 34.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 17,
+      "time": 34.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 17.25,
+      "time": 34.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 17.5,
+      "time": 35.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 17.5,
+      "time": 35.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 17.75,
+      "time": 35.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 17.75,
+      "time": 35.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 18,
+      "time": 36.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 18,
+      "time": 36.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 18.25,
+      "time": 36.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 18.5,
+      "time": 37.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 18.5,
+      "time": 37.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19,
+      "time": 38.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19,
+      "time": 38.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.5,
+      "time": 39.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.5,
+      "time": 39.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20,
+      "time": 40.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20,
+      "time": 40.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 20.5,
+      "time": 41.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20.5,
+      "time": 41.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20.75,
+      "time": 41.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20.75,
+      "time": 41.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20.75,
+      "time": 41.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 21,
+      "time": 42.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 21,
+      "time": 42.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 21.25,
+      "time": 42.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 21.25,
+      "time": 42.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 21.5,
+      "time": 43.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 21.5,
+      "time": 43.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 21.75,
+      "time": 43.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 21.75,
+      "time": 43.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 21.75,
+      "time": 43.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 22,
+      "time": 44.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 22,
+      "time": 44.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 22.25,
+      "time": 44.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 22.25,
+      "time": 44.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 22.5,
+      "time": 45.20580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 22.5,
+      "time": 45.20580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 22.75,
+      "time": 45.70580498866213,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 22.75,
+      "time": 45.70580498866213,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 22.75,
+      "time": 45.70580498866213,
+      "bpm": 120,
+      "sound": "triangle"
+    }
+  ],
+  "listening": "pending",
+  "method": "Actual isolated Chromium runtime on port4312, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section"
+}

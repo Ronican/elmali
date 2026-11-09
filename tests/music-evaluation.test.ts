@@ -211,7 +211,8 @@ test.each(requiredChecks.flatMap(([group, key]) => ['failed', 'unavailable', 'no
       return validation;
     };
     let closed = 0; driver.close = async () => { closed++; };
-    const state = await runEvaluation({ ...options, fixture, modes: ['fast', 'standard'] });
+    // This matrix tests check policy, not one-second HTTP/SQLite latency. The separate deadline test retains its 80ms bound.
+    const state = await runEvaluation({ ...options, requestMs: 4000, fixture, modes: ['fast', 'standard'] });
     expect(provider.starts).toBe(1); expect(closed).toBe(1);
     expect(state.stop).toBe('EVALUATION_CHECK_FAILED');
     const record = state.records['detroit-techno:fast:initial'];

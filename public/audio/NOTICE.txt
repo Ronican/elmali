@@ -12,3 +12,11 @@ scripts/audio-samples.mjs, dedicated under CC0-1.0 (no recorded source).
 https://creativecommons.org/publicdomain/zero/1.0/
 Its exact PCM SHA-256 and provenance are recorded in manifest.json.
 No third-party sample collection or remote sample loading is enabled.
+
+Percussion pack v2 (14 October 2026): elmali-closed-hat-v1.wav,
+elmali-open-hat-v1.wav, elmali-clap-v1.wav, elmali-snare-v1.wav,
+elmali-shaker-v1.wav, elmali-conga-v1.wav, elmali-bongo-v1.wav,
+elmali-tom-v1.wav are original deterministic drum-machine synthesis from
+scripts/audio-samples.mjs, dedicated under CC0-1.0. They contain seeded
+mathematical noise and oscillators, not acoustic recordings or third-party
+samples. Exact PCM hashes, byte sizes and provenance are in manifest.json.

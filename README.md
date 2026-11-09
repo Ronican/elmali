@@ -166,7 +166,7 @@ React / CodeMirror ── HTTP komutları + SSE ── Fastify
 
 Orca bu repository'nin geliştirme koordinasyonunda kullanılır; uygulamanın çalışma bağımlılığı veya her müzik isteğinde açılan bir coding-worker ağı değildir. UI UX Pro Max / Impeccable arayüz geliştirme rehberleridir; müzik üretiminde yüklenen içerik Strudel bilgi paketidir.
 
-Ses envanteri `sine`, `triangle`, `square`, `sawtooth` ve yerel `elmali_kick` ile sınırlıdır. Sabit 4/4 ve 30–90 s form doğrulanmıştır; bütün Strudel REPL API'si desteklenmiş sayılmaz. Motor/sample sürümleri [NOTICE](public/audio/NOTICE.txt) ve [manifest](public/audio/manifest.json) içindedir.
+Ses envanteri dört temel synth (`sine`, `triangle`, `square`, `sawtooth`) ve dokuz yerel sentezlenmiş vurmalı sample içerir: kick, kapalı/açık hi-hat, clap, snare, shaker, conga, bongo ve tom. Bunlar akustik kayıt değil, özgün CC0 davul makinesi sesleridir. Sohbetteki “Ses paleti” listesinden tam adları görebilirsiniz. Sabit 4/4 ve 30–90 s form doğrulanmıştır; bütün Strudel REPL API'si desteklenmiş sayılmaz. Motor/sample sürümleri [NOTICE](public/audio/NOTICE.txt) ve [manifest](public/audio/manifest.json) içindedir.
 
 HTTP/SSE ve audio sözleşmesi [contracts](docs/contracts.md) ile [shared/types.ts](shared/types.ts) içinde. TypeScript tipi runtime input doğrulamasının yerine geçmez. API değişiminde server, istemci, event tüketicisi ve fixture'lar birlikte ele alınır.
 
@@ -332,3 +332,21 @@ Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/k�
 | Plan / ilerleme | [Plan](tasks/plan.md), [Todo](tasks/todo.md) |
 | Teknik kanıt / review | [Validation](docs/validation.md), [deneyler](docs/experiments/), [raporlar](docs/reports/) |
 | Devralma / dinleme | [Orchestration](docs/orchestration.md), [T15](docs/reports/T15-real-evaluation.md), [dinleme](docs/evaluation/2026-10-11/LISTENING.md) |
+
+### Canlı düzenleme ve enstrüman envanteri (14 Ekim 2026)
+
+Play sonrası sohbetin üstündeki **Canlı düzenleme · 4 ölçü** seçeneğini açın. Bu sekmeden gönderdiğiniz yeni istekler kontrol edilip kabul edilir ve aynı BPM'de eski/yeni sesler dört ölçü boyunca karışır. Stop, proje değişimi ve sayfa yenileme bu yetkiyi kapatır. Eski öneriler kendiliğinden kabul edilmez. Tempo değişikliği veya stale kod manuel inceleme ister; mevcut müzik korunur. Normal kabul yalnız kaydeder.
+
+Bu ilk dilim bütün sürümler arasında crossfade yapar; enstrümanları sırayla yeniden orkestre etme veya BPM rampası henüz yoktur. Mevcut sesler ve ekleme sırası [envanter raporunda](docs/reports/2026-10-14-instrument-inventory.md) ayrılmıştır. Sonraki perküsyon-v2 diliminde sekiz ses eklendi; ayrıntılar [paket raporunda](docs/reports/2026-10-14-percussion-pack.md).
+
+### Müzikal gelişim için küçük RAG
+
+17 Ekim 2026: mevcut yerel aramaya12 kaynak bağlantılı gelişim kartı, aktif istek kapsamı ve yapılandırılmış öneri planı eklendi. `Sıfırdan 118 BPM afro house yap` eski koruma taleplerini devreden çıkarır; `Bası koru; tekrarları azalt, melodide soru cevap ve boşluk ekle` korunacak role dokunmadan gelişim bağlamı getirir. Standard mevcut inceleme adımında plan/kod uyumunu kontrol eder; Fast ek judge çağrısı açmaz. Ek kurulum, API anahtarı veya vektör sunucusu gerekmez; normal `npm run dev` yeterlidir. Çalışan eski backend yeni kodu almak için yeniden başlatılmalıdır.
+
+Önerilen form sesle doğrulanmış kalite iddiası değildir. Çevrimdışı30 niyet senaryosu `node scripts/evaluate-musical-context.ts` ile çalışır; model/ses/kullanıcı verisi kullanmaz. [Uygulama ve doğrulama raporu](docs/reports/2026-10-17-musical-rag.md).
+
+## Sample Atölyesi ve kütüphane
+
+Üstte **Sample Atölyesi · Kütüphanem** düğmesini açın. Tür, tempo ve ses tarifini yazıp **Yeni sample üret** seçin. Ayrı sample projesinde öneriyi kabul edin; atölyeye dönüp **Çalışma kodunu kütüphaneye kaydet** seçin. Kayıt, WAV dosyasını ve düzenlenebilir kodu yerel SQLite içinde saklar; tekrar açılışta kütüphane korunur. Karttan dinleyebilir, WAV indirebilir veya yeni projede düzenleyebilirsiniz. Ana projeyi üst menüden seçip **Seçili parçaya uyarlama öner** ile sample motifini normal öneri/kabul akışına taşıyabilirsiniz.
+
+Yaklaşık 30/60/90 saniye tam ölçüye hizalanır; kart gerçek BPM, ölçü ve süreyi gösterir. Önizleme ana sesi durdurur, Stop her ikisini de yönetir. WAV'lar disk alanı kullanır (30 saniye yaklaşık 5.3 MB). Harici ses modeli, kısa one-shot, waveform kırpma ve ana parçayla senkron WAV import henüz eklenmedi. [Kapsam ve sınırlar](SPEC-sample-workshop.md).

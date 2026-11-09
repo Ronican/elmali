@@ -143,3 +143,27 @@ G01/G02 erken; G03 kontrol edilen düzenleme fazında; G04 modlardan önce yapı
 | E11 | UI-01–08 | İlk üretim, hedefli edit, klavye ve reload | T15 |
 
 Performans denemeleri aynı istek/seed/model ayarı ve sıcak/soğuk koşulları kaydeder. İlk küçük örneklemde ölçülen süreler raporlanır; anlamlı örneklem olmadan percentile veya tür başarı yüzdesiyle kesin sonuç verilmez. Kullanıcı beğenisi ayrıca istenir; otomatik test geçmişse dinleme değerlendirmesi yapılmış sayılmaz.
+
+### İsteğe bağlı canlı geçiş (14 Ekim 2026)
+
+Trusted parent `scheduleApply` komutuna yalnız `transitionBars: 4` ekleyebilir. Runtime başka değerleri, farklı BPM'yi ve sürmekte olan fade üzerine yeni Apply'ı reddeder. Kuyruk kimliği/hash/epoch sözleşmesi değişmez; smooth işlem için `applied` başlangıç sınırını tanımlar ama ancak dört ölçü tamamlanınca gönderilir. Karma çıkış geçiş sırasında yeni kodun sağlık kanıtı sayılmaz; yeni sağlık penceresi fade sonundan başlar.
+
+Canlı UI yalnız o sekmede başarılı generate yanıtının `runId` bilgisini kaydeder; yeni SSE görünmesi tek başına otomatik kabul yetkisi değildir. Enable anında mevcut run'lar kapsam dışıdır. Aday prepare → halen aynı baz/adayı doğrula → mevcut accept_all transaction → aynı değişmez adayı smooth Apply sırasıyla yürür. Belirsiz kabul yeniden otomatik denenmez; mevcut receipt retry arayüzü korunur. Stop/mod kapatma/epoch/proje değişikliği geç sonucu ses uygulamasına dönüştürmez.
+
+### Çoklu yerel sample paketi — 14 Ekim 2026
+
+`prepare` trusted mesajı `samples: Record<soundName, ArrayBuffer>` taşır. Parent yalnız bundle'daki manifest yollarını credentials omit/redirect error ile okur ve tüm dosyaların byte sayısı/SHA-256 değerlerini doğrular. Frame önce event izin listesini doğrular, sonra yalnız kullanılan adları decode/register eder; her await sonrası epoch/prepare serial denetlenir. Sampler `speed` 0.25–4 değerini playbackRate'e uygular; index yalnız 0, melodic-root mapping ve otomatik hi-hat choke yoktur. Her sample kaynağı synth ile aynı crossfade wrapper'ını kullanır. Sample sürümü değiştiğinden önceki validation yeni kodu/sesi yetkilendirmez.
+
+## 17 Ekim 2026 — müzikal niyet ve gelişim bağlamı
+
+Composition context additive fields: `brief.intent = {mode, explicit, replaceLayers, reason}`, `brief.supersededConstraints = [{messageId,text,reason}]`, `development = {version,cards}`, `musicPlan = {version,intent,scope,phraseBars,tempoBpm,durationSeconds,preserved,replaceLayers,techniqueIds,sections,constraints,status,listening}`. Plan status is `proposed-not-verified`, listening `not_run`; this is not the model’s executed/audio-validated form. Original candidate wire schema stays `{code,explanation,sourceIds,samples}`. Old persisted run JSON is not rewritten; new fields are created on new composition preparation.
+
+Priority: backend safety/authority policy > current user musical request > skill defaults > retrieved source data. Superseded history and request-specific accepted/rejected decisions remain audit evidence, not permanent musical constraints. Latest explicit fresh request retires historical musical clauses; protected roles explicitly restated in that request survive. No user draft or historical message is mutated by resolution.
+
+Development retrieval is a request-local in-memory SQLite FTS5 index of at most32 validated package cards (shipped12), with at most3 selected cards and at most3 total verified recipe examples. Sources must remain sourced; examples must remain runtime_verified with matching engine/sample versions. No migration or external retrieval service. The existing Standard child review receives `musicalReview` with a bounded code/plan rubric, existing `{summary,issues}` response and lifecycle/budget. Exact unchanged fresh/transform/develop code causes VALIDATION_FAILED and uses only existing repair budget. Neither a changed hash nor a clean judge response is listening evidence.
+
+## Sample kütüphanesi — 17 Ekim 2026
+
+`GET /api/samples` tüm projelerden metadata/kod snapshot'larını döndürür. `POST /api/samples` commandId, projectId, expectedDraftVersion, name, kind, durationSeconds ve isteğe bağlı audioBase64/bpm/bars alır. UI izole offline render sonrası WAV ile kaydeder; API kod-only snapshot'ı da destekler. Eski draft 409, aynı receipt aynı sonuç; farklı payload 409. Snapshot ile WAV tek transaction'da schema v4 `samples` tablosuna yazılır. Ses için receipt payload yalnız SHA256 içerir. `GET /api/samples/:id/audio` oturumlu PCM WAV indirmedir; listede binary taşınmaz. Bounded 24 MiB JSON/16 MiB WAV; gerçek süre, waveform backend'de dosyadan hesaplanır.
+
+V4 migration öncesi v1/v2/v3 tutarlı backup alınır. Sample WAV'lar mevcut SQLite backup/restore içinde atomik korunur; bundled CC0 sample dosyalarının disk/manifest sahipliği değişmez. Export yeni `render/renderResult` mesajıyla aynı exact identity/epoch/request sınırını izler. Offline realm Stop/finally'da kaldırılır; ağ açılmaz. Kütüphane WAV preview tek-sekme audio lock'u alır, global Stop bırakır. [Detay](../SPEC-sample-workshop.md).
