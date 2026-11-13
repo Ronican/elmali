@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
-test('default E2E host uses explicit fixture and cannot launch official Codex', async () => {
+test('default E2E host uses explicit fixture and cannot launch official Codex or Claude', async () => {
   const blockedPath = await mkdtemp(join(tmpdir(), 'elmali-test-host-path-'));
   const uiRoot = join(blockedPath, 'ui'); await mkdir(uiRoot);
   await writeFile(join(uiRoot, 'index.html'), '<!doctype html><title>Explicit test-only UI root</title>');
   await writeFile(join(blockedPath, 'codex'), '#!/bin/sh\necho TEST_ONLY_CODEX_BLOCKED >&2\nexit 98\n', { mode: 0o700 });
+  await writeFile(join(blockedPath, 'claude'), '#!/bin/sh\necho TEST_ONLY_CLAUDE_BLOCKED >&2\nexit 98\n', { mode: 0o700 });
   const port = Number(process.env.ELMALI_TEST_PORT ?? 4315);
   const env: NodeJS.ProcessEnv = { ...process.env, TMPDIR: blockedPath, PATH: blockedPath, ELMALI_TEST_PORT: String(port), ELMALI_TEST_UI_ROOT: uiRoot }; delete env.ELMALI_STUDIO_FIXTURE;
   const child = spawn(process.execPath, ['scripts/test-server.mjs'], { env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -35,10 +36,11 @@ test('default E2E host uses explicit fixture and cannot launch official Codex', 
     expect(response.status).toBe(202);
     expect(await fetch(`${origin}/__studio/stats`, { headers }).then(response => response.json())).toMatchObject({ starts: 1 });
     expect(output).not.toContain('TEST_ONLY_CODEX_BLOCKED');
+    expect(output).not.toContain('TEST_ONLY_CLAUDE_BLOCKED');
   } finally {
     try {
       if (child.exitCode === null && child.signalCode === null) { const exited = once(child, 'exit'); process.kill(-child.pid!, 'SIGTERM'); await exited; }
-      expect(await readdir(blockedPath)).toEqual(expect.arrayContaining(['codex', 'ui']));
+      expect(await readdir(blockedPath)).toEqual(expect.arrayContaining(['claude', 'codex', 'ui']));
       expect((await readdir(blockedPath)).filter(name => name.startsWith('elmali-'))).toEqual([]);
     } finally { await rm(blockedPath, { recursive: true, force: true }); }
   }

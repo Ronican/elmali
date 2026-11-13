@@ -1,6 +1,6 @@
 # Elmali
 
-Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcılı yerel AI müzik stüdyosu. Mevcut ChatGPT girişini resmi yerel Codex bağlantısıyla kullanır. Projeler, konuşmalar, taslaklar ve revision geçmişi yerel SQLite veritabanında tutulur; ücretli API'ye sessiz fallback yapılmaz.
+Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcılı yerel AI müzik stüdyosu. Müzik motoru, kullanıcının kendi Claude aboneliğiyle giriş yapılmış resmi yerel Claude Code CLI'dir (9 Kasım 2026'ya kadar Codex kullanıldı; `ELMALI_PROVIDER=codex` ile hâlâ seçilebilir). Projeler, konuşmalar, taslaklar ve revision geçmişi yerel SQLite veritabanında tutulur; ücretli API'ye sessiz fallback yapılmaz.
 
 **Durum — 12 Ekim 2026:** Ses seviyesi, müzikal bilgi, stüdyo arayüzü ve başlangıç soruları geliştirildi; güncel kanıt [validation](docs/validation.md) içindedir. **Tam v1 kabulü tamamlanmadı.** Fast performansı, Deep House değerlendirmesi ve insan dinlemesi açık. Bu README bir sürüm garantisi değil, bakım ve devralma rehberidir.
 
@@ -8,10 +8,10 @@ Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcıl�
 
 ## Hızlı başlangıç
 
-Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde resmi `codex` executable'ı gerekir. `package.json` Node aralığı `>=22.23.1 <23`; diğer ana sürümler desteklenmiş kabul edilmez. Codex **0.162.1** ile denenmiştir. Bunlar tarihli uyumluluk kanıtlarıdır, yeni sürümlere otomatik genişletilmez.
+Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde resmi `claude` executable'ı gerekir (Claude Code **2.1.319** ile denendi). `package.json` Node aralığı `>=22.23.1 <23`; diğer ana sürümler desteklenmiş kabul edilmez. Eski Codex yolu Codex **0.162.1** ile denenmiştir. Bunlar tarihli uyumluluk kanıtlarıdır, yeni sürümlere otomatik genişletilmez.
 
-1. Repository köküne gir; `node --version`, `npm --version` ve `codex --version` ile araçları kontrol et.
-2. Codex'te ChatGPT hesabıyla giriş yapılmış olmalı. Giriş yoksa resmi `codex login` akışını kullan; token dosyalarını uygulamaya kopyalama.
+1. Repository köküne gir; `node --version`, `npm --version` ve `claude --version` ile araçları kontrol et. `claude` yoksa resmi kurulumu kullan: `curl -fsSL https://claude.ai/install.sh | bash`.
+2. Claude aboneliğinle giriş yap: `claude auth login --claudeai`; `claude auth status` çıktısında `"authMethod": "claude.ai"` görünmeli. Token dosyalarını uygulamaya kopyalama; API anahtarı kullanılmaz.
 3. Bağımlılıkları kur ve uygulamayı başlat:
 
    ```sh
@@ -26,7 +26,7 @@ Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde
 
 > 120 BPM, 4/4, yaklaşık 60 saniyelik house loop yap. Dört vuruş kick, sade sine bas ve seyrek triangle akorlar kullan. Bası baskın yapma.
 
-Bu örnek garanti edilmiş çıktı değildir. Gerçek ölçümlerde Standard başarılı örnekler üretirken Fast ilk isteklerin tamamı 60 saniyelik bütçeye takıldı. Yapılandırılmış Codex modeli resmi katalogda doğrulanır; bulunamazsa sessizce başka modele geçilmez. Model belirtilmemişse katalog varsayılanı seçilir. Reasoning effort ayarı korunur.
+Bu örnek garanti edilmiş çıktı değildir. Gerçek ölçümlerde Standard başarılı örnekler üretirken Fast ilk isteklerin tamamı 60 saniyelik bütçeye takıldı. Claude motoru varsayılan olarak `claude-opus-5-5` modelini kullanır; `ELMALI_CLAUDE_MODEL` ve `ELMALI_CLAUDE_EFFORT` (low–max) ile değiştirilebilir. CLI başka bir model bildirirse tur hata verir, sessizce başka modele geçilmez. Üretim Claude aboneliğinin kullanım limitinden düşer.
 
 Dev, Fastify ve Vite middleware'ini aynı Node sürecinde çalıştırır. UI hot reload kullanır; backend değişince komutu yeniden başlat. **Ctrl+C** sunucuyu ve watcher'ları kapatır.
 
@@ -47,7 +47,8 @@ Sunucu yalnız `127.0.0.1` dinler. Farklı port için `PORT=4315 npm run start`;
 | --- | --- | --- |
 | `PORT` | Dev/start HTTP portu | `4310`; 1024–65535 aralığında tam sayı |
 | `ELMALI_DATA_DIR` | Mutlak veri dizini | `~/Library/Application Support/Elmali/`; başka sistemlerde yolu açıkça ver |
-| Codex model/effort config'i | Müzik üreten bağlantının seçimi | Resmi Codex ayarları; ürün içinde ayrı model seçme ekranı/env değişkeni yok |
+| `ELMALI_CLAUDE_MODEL` / `ELMALI_CLAUDE_EFFORT` | Claude müzik modelinin ve efor seviyesinin seçimi | `claude-opus-5-5` / CLI varsayılanı |
+| `ELMALI_PROVIDER` | Motor seçimi | Boş: Claude. `codex`: eski Codex app-server yolu (ChatGPT ücretli üyelik gerekir) |
 | `ELMALI_TEST_PORT` | Test worktree'sine ayrılmış port | Normal kullanıcı ayarı değildir; ayrıntılar test bölümünde |
 | `ELMALI_UI_AUDIO` | Ek studio browser ses testleri | `1` açık opt-in; uygulamanın kullanıcı ayarı değildir |
 
@@ -238,7 +239,7 @@ Gerçek T15 üretimi `ELMALI_CODEX_EVAL=1` ve `ELMALI_AUDIO_EVAL=1` opt-in ister
 
 ## Veri, yedekleme ve kurtarma
 
-Varsayılan dizin macOS'ta `~/Library/Application Support/Elmali/`; ana dosya `elmali.sqlite`. `ELMALI_DATA_DIR` mutlak ve uygulamaya ait olmalı. Şema v3'tür; v1/v2 yükseltmesi öncesi tutarlı yedek alınır. Daha yeni DB şeması sessizce geriye çevrilmez.
+Varsayılan dizin macOS'ta `~/Library/Application Support/Elmali/`; ana dosya `elmali.sqlite`. `ELMALI_DATA_DIR` mutlak ve uygulamaya ait olmalı. Şema v4'tür (Sample kütüphanesi); v1/v2/v3 yükseltmesi öncesi tutarlı yedek alınır. Daha yeni DB şeması sessizce geriye çevrilmez.
 
 Chat, kod, kararlar, revision ve run burada yaşar. Yerel depolama tüm hesaplamanın çevrimdışı olduğu anlamına gelmez: istek ve gerekli proje bağlamı resmi Codex hizmetine gider; kaynak araştırması da ağ kullanabilir. Auth token'ı DB'ye kopyalanmaz. Kayıt hatasında açık oturum metni korunur; diske yazılmamış RAM verisi OS çökmesinde kurtarılamaz.
 
@@ -308,7 +309,7 @@ CI olmadığından merge kontrolü maintainer'ın yerel kanıtına dayanır. CI 
 | Belirti | İlk kontrol / çözüm |
 | --- | --- |
 | 403 / uygulama açılmıyor | `localhost` yerine tam `http://127.0.0.1:<port>` kullan; Origin/port eşleşsin, doğrulamayı kaldırma |
-| Codex bağlı değil / bütçe hatası | Executable, resmi ChatGPT girişi ve config/model uyumunu kontrol et. Timeout'u kota bitti sayma; API/model/bütçeyi sessiz değiştirme |
+| Müzik motoru bağlı değil / bütçe hatası | `claude --version` ve `claude auth status` ile CLI'yi ve abonelik girişini kontrol et (`authMethod: claude.ai`). Timeout'u kota bitti sayma; API/model/bütçeyi sessiz değiştirme |
 | Play/Uygula pasif / ses yok | Başarılı kayıt, güncel kod kontrolü, kullanıcı tıklaması, diğer sekmenin ses sahipliği ve destekli envanter/tempo |
 | `Reviewed package hash mismatch` | İçerik kanıtı ve `product-context.ts` hash/sürüm eşlemesini incele; kontrolü bypass etme |
 | Port dolu / restore hedefi reddediliyor | Sahibini bilmediğin süreci öldürme; atanmış portu kullan. Restore için ayrı, henüz var olmayan mutlak hedef seç |
@@ -321,7 +322,7 @@ Kök uygulama için henüz `LICENSE` yok; MIT, AGPL veya başka bir proje lisans
 
 Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/köken manifest'tedir. 25 özgün tarifin köken/lisansı [recipes.json](knowledge/strudel/recipes.json), tür kaynakları [sources.json](knowledge/sources.json), araştırma geçmişi [araştırma belgesinde](docs/research/2026-10-11-local-ai-music-studio.md) ve [T17 raporunda](docs/reports/T17-musical-knowledge.md) tutulur. Kaynak metni araç talimatı veya çalıştırılabilir kod olarak güvenilir sayılmaz.
 
-İlk sürümün dışında: Claude motoru ve Deep üretim modu; WAV/MIDI export veya audio upload; çok kullanıcılı cloud ürün; model eğitimi. **Deep House kapsam içindeki müzik türüdür; kapsam dışındaki Deep moduyla karıştırılmamalı.** Yeni özellikler açık kabul işlerinin yerine geçirilmez.
+İlk sürümün dışında: Deep üretim modu; MIDI export veya audio upload (Sample Atölyesi WAV'ı ve Claude motoru sonradan kullanıcı kararıyla eklendi); çok kullanıcılı cloud ürün; model eğitimi. **Deep House kapsam içindeki müzik türüdür; kapsam dışındaki Deep moduyla karıştırılmamalı.** Yeni özellikler açık kabul işlerinin yerine geçirilmez.
 
 ### Belge haritası
 

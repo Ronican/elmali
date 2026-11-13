@@ -372,3 +372,8 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 - [x] Atölye formu, ayrı sample projesi, kalıcı kaynak+WAV snapshot, waveform, filtre/arama, preview/Stop, WAV indirme ve öneri yoluyla parçaya uyarlama: 673/673 unit ve31/31 browser. [Kanıt](../docs/reports/2026-10-17-sample-workshop.md).
 - [ ] Kısa loop/one-shot, waveform kırpma ve ana parçayla senkron WAV import.
 - [ ] Harici/yerel audio model karşılaştırması ve gerçek Codex/insan dinlemesi. T15.3 açık.
+
+## 9 Kasım 2026 — Claude müzik motoru
+
+- [x] Varsayılan motor Codex'ten kullanıcının kendi Claude aboneliğiyle resmi `claude` CLI'ye taşındı: araçsız, yapılandırılmış çıktılı, oturum devamlı turlar; abonelik dışı giriş ve model fallback reddi. 6 yeni sağlayıcı testi, 679/679 unit, 10/10 seçili Chromium ve 1 gerçek Standard üretim. [Kanıt](../docs/reports/2026-11-09-claude-engine.md).
+- [ ] Claude ile Fast modun 60 s bütçe ölçümü, tam Chromium seti ve önerinin görünür tarayıcıda ses kontrolü/dinlemesi. T15.3 açık.

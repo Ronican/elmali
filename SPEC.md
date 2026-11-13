@@ -12,11 +12,11 @@ Tek kullanıcı localhost'ta Türkçe konuşarak techno/house jam üretir; Strud
 
 | Kesinleşen alan | İlk sürüm |
 |---|---|
-| Motor ve dağıtım | Mevcut ChatGPT aboneliğiyle yerel resmi Codex. Kişisel localhost uygulaması. |
+| Motor ve dağıtım | 9 Kasım 2026'dan itibaren kullanıcının kendi Claude aboneliğiyle yerel resmi Claude Code CLI (`claude -p`). Codex yalnız `ELMALI_PROVIDER=codex` ile açıkça seçilir. Kişisel localhost uygulaması. [Karar](docs/reports/2026-11-09-claude-engine.md) |
 | Müzik | Techno/house ana ve alt türlerinde geniş bilgi; 30–90 saniyelik loop/jam. |
 | Üretim | Fast: 30–60 saniye hedefi. Standard: 1–3 dakika hedefi, gerektiğinde Codex alt görevleri. |
 | Editör | Manuel edit, değişiklik bazında kabul/ret, Accept all; çalarken ayrı Uygula. |
-| Kayıt | Proje, chat ve kod yerelde. Claude, Deep, WAV/MIDI export ilk sürüm dışında. |
+| Kayıt | Proje, chat ve kod yerelde. Deep modu ve MIDI export ilk sürüm dışında. Claude müzik motoru ve Sample Atölyesi WAV'ı kullanıcı kararıyla kapsama alındı. |
 
 ## Açıkça seçilmiş tasarım varsayımları
 
@@ -71,7 +71,7 @@ type RunStatus = "queued" | "running" | "waiting_input" | "completed"
 
 Her zaman: veri kaybetmeden taslağı koru; kod değişikliğini sürüm kontrolüyle kaydet; dış girdiyi doğrula; gereksinime uygun test yap; ilgili belgeleri değişiklikle birlikte güncelle.
 
-Kullanıcı kararı gereken durumlar: var olan kullanıcı verisini silecek işlem, public/uzak erişim açma, ücretli başka sağlayıcıya geçme veya kapsamı Claude/Deep/export gibi yeni özelliklerle büyütme. Plan dahilindeki olağan yerel dosya, bağımlılık ve test işleri tekrar tekrar onaya bağlanmaz.
+Kullanıcı kararı gereken durumlar: var olan kullanıcı verisini silecek işlem, public/uzak erişim açma, ücretli başka sağlayıcıya geçme veya kapsamı Deep/export gibi yeni özelliklerle büyütme. Plan dahilindeki olağan yerel dosya, bağımlılık ve test işleri tekrar tekrar onaya bağlanmaz.
 
 Yapılmayacaklar: token kopyalamak, sınırsız model döngüsü, ana UI/server bağlamında üretilen JavaScript'i çalıştırmak, geç gelen iptal sonucu uygulamak, başarısız testi silerek işi tamamlandı saymak.
 
