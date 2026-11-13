@@ -361,7 +361,7 @@ it('assigned browser failure repairs new hash once and unavailable browser never
 it('full 50-message constraints and exact durable rejection/preferences reach the production HTTP prompt', async () => {
   const f = await fixture();
   for (let i = 0; i < 50; i++) f.store.appendMessage(f.projectId, { commandId: `history-${i}`, role: 'user', content: i === 0 ? 'kick ve tempo koru; hi-hat değiştirme' : `normal historical message ${i}`, sourceIds: [] });
-  const initial = await f.start({ message: 'more hi-hat' });
+  await f.start({ message: 'more hi-hat' });
   f.provider.emit({ type: 'finished', status: 'completed', text: candidate }); await new Promise(resolve => setImmediate(resolve));
   const proposal = f.store.getProject(f.projectId).proposals[0];
   await f.app.inject({ method: 'POST', url: `/api/proposals/${proposal.id}/decisions`, headers: f.headers,
@@ -371,7 +371,8 @@ it('full 50-message constraints and exact durable rejection/preferences reach th
   expect(prompt.composition.brief.constraints.map((item: { text: string }) => item.text.trim())).toEqual(expect.arrayContaining(['kick ve tempo koru', 'hi-hat değiştirme']));
   expect(prompt.composition.brief.preserve.map((text: string) => text.trim())).toEqual(expect.arrayContaining(['kick ve tempo koru', 'hi-hat değiştirme']));
   expect(prompt.composition.projectPreferences.decisions[0]).toMatchObject({ intent: 'more hi-hat', applied: false, action: 'reject_all' });
-  expect(prompt.decisions[0].before.runId).toBe(initial.json().runId);
+  // The raw decision log is not resent; the bounded projection above carries the durable decision.
+  expect(prompt).not.toHaveProperty('decisions');
   expect(f.service.state.get(next.json().runId).compositionInput!.briefInput.messages.length).toBe(52);
 });
 it.each(['sourceIds','samples'] as const)('live candidate %s must stay in selected inventory through every repair', async field => {
@@ -596,4 +597,36 @@ it('assigned browser unavailable timeout saves unvalidated text without a code r
     expect(f.store.getProject(f.projectId).validations[0].checks.syntax.status).toBe('unavailable');
     expect(f.store.getProject(f.projectId).draft.version).toBe(0);
   } finally { vi.useRealTimers(); }
+});
+
+it('repair turn sends only the concrete repair instruction to the session that already holds the context', async () => {
+  const f = await fixture(); await f.start();
+
+  f.provider.emit({ type: 'finished', status: 'completed', text: 'invalid JSON' }); await new Promise(resolve => setImmediate(resolve));
+
+  expect(f.provider.turns[1].threadId).toBe(f.provider.turns[0].threadId);
+  expect(f.provider.prompts[1]).toContain('Aday JSON geçersiz');
+  expect(f.provider.prompts[1]).not.toContain('"composition"');
+  expect(Buffer.byteLength(f.provider.prompts[1])).toBeLessThan(4096);
+});
+it('review child receives only the request, constraints, candidate and checks', async () => {
+  const { f } = await preparedReview();
+
+  const review = JSON.parse(f.provider.prompts[1]);
+
+  expect(review.snapshot).toEqual({ message: 'techno', code: '' });
+  expect(review.brief).toEqual(expect.objectContaining({ constraints: expect.any(Array), preserve: expect.any(Array), durationSeconds: expect.any(Number) }));
+  expect(review.candidate.code).toEqual(expect.any(String));
+  expect(review.validation.checks.syntax.status).toBe('passed');
+  expect(review).not.toHaveProperty('composition');
+  expect(review).not.toHaveProperty('decisions');
+  expect(Buffer.byteLength(f.provider.prompts[1])).toBeLessThan(Buffer.byteLength(f.provider.prompts[0]) / 3);
+});
+it('Fast composition and review turns use low effort; Standard composition keeps the provider default', async () => {
+  const { f } = await preparedReview();
+  const fast = await fixture(); await fast.start();
+
+  expect(f.provider.turns[0].options.effort).toBeUndefined();
+  expect(f.provider.turns[1].options.effort).toBe('low');
+  expect(fast.provider.turns[0].options.effort).toBe('low');
 });
