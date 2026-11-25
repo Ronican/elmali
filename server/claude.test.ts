@@ -20,7 +20,7 @@ process.stdin.on('end', () => {
   const mode = config.modes.shift() ?? 'ok';
   fs.writeFileSync(path.join(${JSON.stringify(dir)}, 'config.json'), JSON.stringify(config));
   if (mode === 'crash') process.exit(1);
-  out({ type: 'system', subtype: 'init', session_id, model: config.model ?? 'claude-opus-5-5', tools: ['StructuredOutput'], mcp_servers: [] });
+  out({ type: 'system', subtype: 'init', session_id, model: config.model ?? 'claude-sonnet-5-5', tools: ['StructuredOutput'], mcp_servers: [] });
   if (mode === 'hang') { setInterval(() => {}, 1000); return; }
   if (mode === 'auth') {
     out({ type: 'assistant', error: 'authentication_failed', is_api_error_message: true, session_id, message: { content: [{ type: 'text', text: 'Not logged in' }] } });
@@ -92,7 +92,7 @@ test('turns run isolated, return structured output and continue the same session
   expect(events.filter(event => event.type === 'delta' && event.turnId === first.turnId).map(event => event.type === 'delta' ? event.text : '').join('')).toBe('{"code":"s(\\"bd\\")","explanation":"Kısa açıklama"}');
   const [one, two] = await calls();
   expect(one.input).toBe('ilk istek');
-  expect(one.args).toEqual(expect.arrayContaining(['-p', '--output-format', 'stream-json', '--session-id', threadId, '--tools', '', '--safe-mode', '--strict-mcp-config', '--disable-slash-commands', '--model', 'claude-opus-5-5']));
+  expect(one.args).toEqual(expect.arrayContaining(['-p', '--output-format', 'stream-json', '--session-id', threadId, '--tools', '', '--safe-mode', '--strict-mcp-config', '--disable-slash-commands', '--model', 'claude-sonnet-5-5']));
   expect(one.args[one.args.indexOf('--json-schema') + 1]).toBe(JSON.stringify(schema));
   expect(two.args).toEqual(expect.arrayContaining(['--resume', threadId]));
   expect(two.args).not.toContain('--session-id');
@@ -111,7 +111,7 @@ test('login and rate limit failures keep their meaning', async () => {
 });
 
 test('a different model than configured fails instead of silently falling back', async () => {
-  await configure({ modes: ['ok'], model: 'claude-sonnet-5-5' });
+  await configure({ modes: ['ok'], model: 'claude-opus-5-5' });
   const claude = provider(); await claude.connect();
 
   await claude.startTurn({ threadId: await claude.startThread(), input: 'a', outputSchema: schema, deadlineMs: 5000 });
