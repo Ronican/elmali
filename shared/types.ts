@@ -61,7 +61,7 @@ export interface ProviderIds {
 
 export interface ProviderStatus {
   connected: boolean;
-  authMethod: 'chatgpt' | 'none' | 'unknown';
+  authMethod: 'chatgpt' | 'claude' | 'none' | 'unknown';
   features: string[];
 }
 

@@ -138,12 +138,12 @@ test('disconnected provider exposes reconnection without hiding the next action'
     await route.fulfill({ response, json: { ...body, status: { ...body.status, connected } } });
   });
   await page.goto('/');
-  await expect(page.getByRole('status', { name: 'Codex bağlantısı' })).toContainText('Codex bağlı değil');
+  await expect(page.getByRole('status', { name: 'Müzik motoru bağlantısı' })).toContainText('Müzik motoru bağlı değil');
   const retry = page.getByRole('button', { name: 'Bağlantıyı yeniden dene', exact: true });
   await expect(retry).toBeVisible();
   connected = true;
   await retry.click();
-  await expect(page.getByRole('status', { name: 'Codex bağlantısı' })).toContainText('Codex bağlı · ChatGPT');
+  await expect(page.getByRole('status', { name: 'Müzik motoru bağlantısı' })).toContainText('Claude bağlı · Claude aboneliği');
 });
 
 test('all starter prompts remain reachable by keyboard at compact desktop height', async ({ page }) => {
