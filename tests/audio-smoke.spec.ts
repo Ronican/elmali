@@ -654,9 +654,13 @@ test(`T07 ${crossed ? 'crossed audio boundary defers visibly' : 'inside final20m
 
 test('T09 every original recipe executes in pinned isolated runtime with nonzero healthy output', async ({ page }) => {
   const corpus = JSON.parse(await readFile('knowledge/strudel/recipes.json', 'utf8')) as KnowledgeCorpus;
-  test.setTimeout(30_000 + corpus.recipes.reduce((total, recipe) => total + (recipe.tags.includes('arrangement') ? 75_000 : 15_000), 0));
+  // ELMALI_RECIPE_IDS limits the sweep (and evidence recording) to new recipes, leaving reviewed evidence files untouched.
+  const only = process.env.ELMALI_RECIPE_IDS?.split(',');
+  const recipes = only ? corpus.recipes.filter(recipe => only.includes(recipe.id)) : corpus.recipes;
+  if (only) expect(recipes).toHaveLength(only.length);
+  test.setTimeout(30_000 + recipes.reduce((total, recipe) => total + (recipe.tags.includes('arrangement') ? 75_000 : 15_000), 0));
   await open(page);
-  for (const recipe of corpus.recipes) {
+  for (const recipe of recipes) {
     await prepare(page, recipe.code);
     await expect(page.locator('#result')).toHaveText('ok');
     await page.getByRole('button', { name: 'Play', exact: true }).click();

@@ -12,7 +12,7 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
   try {
     const first = loadProductContext(store);
     expect(first.knowledge.snapshot().cards.length).toBeGreaterThan(10);
-    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(26);
+    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(28);
     const before = first.knowledge.snapshot();
     first.knowledge.markSource(before.sources[0].id, 'rejected', 'withdrawn by owner');
     loadProductContext(store);
@@ -87,7 +87,7 @@ it('revalidates packaged stale recipes with new reviewed evidence while preservi
     first.knowledge.invalidateVersions({ engineVersion: 'other-engine', sampleManifestVersion: 'old-pack' });
     expect(first.knowledge.snapshot().recipes.every(recipe => recipe.status === 'stale')).toBe(true);
     const recovered = loadProductContext(store);
-    expect(recovered.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(26);
+    expect(recovered.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(28);
     const sourceId = recovered.knowledge.snapshot().recipes[0].sourceIds[0];
     recovered.knowledge.markSource(sourceId, 'rejected', 'withdrawn');
     const quarantined = loadProductContext(store).knowledge.snapshot().recipes.filter(recipe => recipe.sourceIds.includes(sourceId));
@@ -111,5 +111,21 @@ it('retrieves bounded development guidance, grounded examples and a plan without
     for (const card of result.development.cards) expect(result.inventory.recipes.map(recipe => recipe.id)).toContain(card.exampleRecipeId);
     product.knowledge.markSource('gold-expectation', 'rejected', 'test withdrawal');
     expect(compose().development.cards.some(card => card.sourceIds.includes('gold-expectation'))).toBe(false);
+  } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+it.each([
+  ['128 bpm dark techno olsun ve arkadan yavaşça yükselen bir piano olsun, drop gelsin', 'elmali-techno-drop-form'],
+  ['122 bpm deep house, build up sonrası drop', 'elmali-deep-house-drop-form'],
+])('drop request gets the arrangement reference and a verified full-form example: %s', (request, recipeId) => {
+  const dir = mkdtempSync(join(tmpdir(), 'elmali-arrangement-context-'));
+  const store = createStore({ dataDir: dir });
+  try {
+    const product = loadProductContext(store);
+    const context = buildCompositionContext({ briefInput: { projectId: 'music', request, draft: { projectId: 'music', code: '', codeHash: codeHash(''), version: 0, updatedAt: '2026-11-30' }, messages: [], proposals: [] },
+      retrieval: product.knowledge.retrieval, engineVersion: product.engineVersion, sampleManifest: product.sampleManifest, skill: product.skill });
+
+    expect(context.skill!.text).toContain('# Arrangement, build-up and drop');
+    expect(context.inventory.recipes.map(recipe => recipe.id)).toContain(recipeId);
   } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
 });

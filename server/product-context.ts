@@ -37,17 +37,20 @@ export const packagedHashes: Readonly<Record<string, string>> = {
   "skills/strudel/references/timbre.md": "611190505021184f95cc858c2e730dfc262e38c1d2615d8e1082c4db52d9918d",
   "skills/strudel/references/groove.md": "01bafca4a2a0e5d3c7b427a12a5e230a93069dd372ef3fa15362aac077e0bda6",
   "skills/strudel/references/harmony.md": "a79d01e1e5048b7bcbbea7039d5b1548d3516dc304f22d0be9345263501b37d3",
-  "knowledge/sources.json": "a4b442e0e6d7a137ace389af3ea8b596879977dd66c1abef950e20c28132424e",
-  "knowledge/coverage.json": "623e929662e23e203b9046d61c0b6268ca975998edf91e9ec8a75188544408c0",
+  "knowledge/sources.json": "720b877c7f89f9e340e0ec8f3357ad5c50a036b67857cba814ea782f1f5137b8",
+  "knowledge/coverage.json": "86f614d1b42d3c2963868249cc9f688eae7d1259cd0221a6a582417412189e04",
   "knowledge/genres/techno.json": "35fd725acab1b02eaa6592706b9cb6234246f6c591231f6ea0c65fd260f6073a",
   "knowledge/genres/house.json": "10771ff51e9434f6a3bbdefa9fdf929743948a31a6ca2ae4c42a90fd6c9d11de",
-  "knowledge/strudel/recipes.json": "3fface4b9540f9419dd7468bce54f68577996cf3d91f12e7a7f993d5528477b2",
+  "knowledge/strudel/recipes.json": "12880d014982cbc760fac34681d82b37e9b29a68cbdfea9bb66ede3251329e13",
   "knowledge/strudel/evidence/elmali-techno-drum.json": "01b8d1d41cd425c9242d07e87d153632ef06b0b375d1fdd7e6d3434e1ce7584c",
   "knowledge/strudel/evidence/elmali-house-bass.json": "1b0c61c2d624133db68d10a39e5c762789c66ba5589feef1f8178f7801a4a93d",
   "knowledge/strudel/evidence/elmali-house-melody.json": "4a74ec21528f903129ed13323ebe50054b872436adf0add6a90865e8373e96bf",
   "knowledge/strudel/evidence/elmali-techno-echo.json": "a782669561160c908cd6f266a0e46972c0e76d85748721fd528c3a8aeaa2d2be",
   "knowledge/strudel/evidence/elmali-techno-arrangement.json": "e39c1c89e93e2374a7744747027d28653d8fb84e8ad584043d34c0c38ede77b7",
-  "skills/strudel/SKILL.md": "b60485e17b6b30edff26b8cf4865650d875d66371b1042c01b69dfadb1650cd3",
+  "skills/strudel/SKILL.md": "c01fc54265b3ca44f9b2dd39bcba48c2b07113c6132972768957a9582fdb1969",
+  "skills/strudel/references/arrangement.md": "271d32505832a3b1807745508ce9409a8a2f2fcd1529d6b08fc7c0f9a5e87248",
+  "knowledge/strudel/evidence/elmali-techno-drop-form.json": "4c0fdb45500959cd9deba35b080e67c523765b7c0edb7cd6111e2ce636f97110",
+  "knowledge/strudel/evidence/elmali-deep-house-drop-form.json": "5c5b54084da678ca94f56467631a7c2d589a83dbc59a59de7832ab4de92ea1f2",
   "public/audio/manifest.json": "3a8e902c59a6b1249271d97e59557fcbd7c35dd62ff6eefc0898b70adb47c59b"
 };
 export const engineVersion = 'core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0';
@@ -58,6 +61,8 @@ const skillReferences = [
     sourceIds: ['witek-groove', 'witek-groove-correction', 'gold-expectation'] },
   { id: 'timbre', keywords: ['tını', 'timbre', 'sıcak', 'warm', 'enstrüman', 'instrument', 'piyano', 'piano', 'pad', 'pluck', 'synth', 'bas', 'bass', 'filtre', 'filter'],
     sourceIds: ['ableton-synthesis', 'strudel-synths', 'strudel-effects'] },
+  { id: 'arrangement', keywords: ['drop', 'build', 'breakdown', 'aranjman', 'arrangement', 'yükselen', 'yükselerek', 'yükselsin', 'yavaşça', 'katman', 'layer', 'intro', 'outro', 'enerji', 'energy', 'patlama', 'patlasın', 'kademeli'],
+    sourceIds: ['ableton-dramatic-arc', 'ableton-subtractive', 'ableton-song-form', 'ableton-song-structure', 'beatport-peak', 'strudel-factories'] },
   { id: 'capabilities', keywords: ['strudel', 'midi', 'osc', 'mqtt', 'sample', 'sampler', 'tempo', 'scale', 'voicing', 'euclid', 'polymeter', 'random', 'lfo', 'hydra', 'csound', 'swing', 'reverb', 'sidechain', 'distortion', 'noise', 'soundfont', 'export', 'network', 'capability', 'yetenek', 'özellik', 'makam', 'microton', 'mondo'],
     sourceIds: ['strudel-capability-index', 'strudel-factories'] },
 ];

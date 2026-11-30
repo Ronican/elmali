@@ -381,4 +381,5 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 - [x] Sabit ürün bağlamı (talimat, temel Strudel skill'i, sample manifest) önbelleklenebilir sistem istemine taşındı; inceleme engelleyici hata ile notu ayırır, notlar onarım başlatmaz. 686/686 unit; gerçek Standard 52.7–162.6 s → 32.9 / 29.6 s, ikinci istekte 7.552 token önbellekten. [Kanıt](../docs/reports/2026-11-25-faster-generation.md).
 - [x] Kör dinleme testi (aynı istek, 3 ayar): kullanıcı Opus 5.5'i Sonnet varsayılan ve `high` eforuna tercih etti. Standard Opus, Fast Sonnet (`tier: 'fast'`). [Kanıt](../docs/reports/2026-11-25-faster-generation.md).
 - [ ] İnceleme notlarının gerçek hataları kaçırıp kaçırmadığını izlemek; Fast (Sonnet `low`) kalitesini dinlemek.
-- [ ] Aranjman ve drop bilgi bölümü + drop'lu tam parça recipe'leri; aynı istekle kör dinleme karşılaştırması.
+- [x] Aranjman ve drop referansı + 2 drop'lu tam parça recipe (headless Chromium runtime kanıtı); 690/690 unit. [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
+- [ ] Aranjman bilgisi için aynı istekle önce/sonra kör dinleme karşılaştırması.
