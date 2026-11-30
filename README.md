@@ -26,7 +26,7 @@ Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde
 
 > 120 BPM, 4/4, yaklaşık 60 saniyelik house loop yap. Dört vuruş kick, sade sine bas ve seyrek triangle akorlar kullan. Bası baskın yapma.
 
-Bu örnek garanti edilmiş çıktı değildir. Gerçek ölçümlerde Standard başarılı örnekler üretirken Fast ilk isteklerin tamamı 60 saniyelik bütçeye takıldı. Claude motoru varsayılan olarak `claude-sonnet-5-5` modelini kullanır (25 Kasım 2026 kullanıcı kararı; Opus için `ELMALI_CLAUDE_MODEL=claude-opus-5-5`); `ELMALI_CLAUDE_MODEL` ve `ELMALI_CLAUDE_EFFORT` (low–max) ile değiştirilebilir. CLI başka bir model bildirirse tur hata verir, sessizce başka modele geçilmez. Üretim Claude aboneliğinin kullanım limitinden düşer.
+Bu örnek garanti edilmiş çıktı değildir. Gerçek ölçümlerde Standard başarılı örnekler üretirken Fast ilk isteklerin tamamı 60 saniyelik bütçeye takıldı. Claude motoru Standard modda `claude-opus-5-5`, Fast modda daha hızlı `claude-sonnet-5-5` modelini kullanır (25 Kasım 2026 kör dinleme testi sonrası kullanıcı kararı); `ELMALI_CLAUDE_MODEL`, `ELMALI_CLAUDE_FAST_MODEL` ve `ELMALI_CLAUDE_EFFORT` (low–max) ile değiştirilebilir. CLI başka bir model bildirirse tur hata verir, sessizce başka modele geçilmez. Üretim Claude aboneliğinin kullanım limitinden düşer.
 
 Dev, Fastify ve Vite middleware'ini aynı Node sürecinde çalıştırır. UI hot reload kullanır; backend değişince komutu yeniden başlat. **Ctrl+C** sunucuyu ve watcher'ları kapatır.
 
@@ -47,7 +47,7 @@ Sunucu yalnız `127.0.0.1` dinler. Farklı port için `PORT=4315 npm run start`;
 | --- | --- | --- |
 | `PORT` | Dev/start HTTP portu | `4310`; 1024–65535 aralığında tam sayı |
 | `ELMALI_DATA_DIR` | Mutlak veri dizini | `~/Library/Application Support/Elmali/`; başka sistemlerde yolu açıkça ver |
-| `ELMALI_CLAUDE_MODEL` / `ELMALI_CLAUDE_EFFORT` | Claude müzik modelinin ve efor seviyesinin seçimi | `claude-sonnet-5-5` / CLI varsayılanı |
+| `ELMALI_CLAUDE_MODEL` / `ELMALI_CLAUDE_FAST_MODEL` / `ELMALI_CLAUDE_EFFORT` | Standard ve Fast Claude müzik modelleri ile Standard kompozisyon efor seviyesi | `claude-opus-5-5` / `claude-sonnet-5-5` / CLI varsayılanı |
 | `ELMALI_PROVIDER` | Motor seçimi | Boş: Claude. `codex`: eski Codex app-server yolu (ChatGPT ücretli üyelik gerekir) |
 | `ELMALI_TEST_PORT` | Test worktree'sine ayrılmış port | Normal kullanıcı ayarı değildir; ayrıntılar test bölümünde |
 | `ELMALI_UI_AUDIO` | Ek studio browser ses testleri | `1` açık opt-in; uygulamanın kullanıcı ayarı değildir |

@@ -16,7 +16,7 @@ provider.startTurn = async options => {
   const ids = { threadId: options.threadId, turnId: `studio-turn-${++turn}` };
   if (options.outputSchema?.properties?.summary) {
     const { composition } = JSON.parse(options.input);
-    const output = options.outputSchema.properties.issues ? { summary: 'Test adayı bağımsız incelendi.', issues: [] } : { summary: 'Test kaynak özeti.', sourceIds: composition.inventory.sourceIds };
+    const output = options.outputSchema.properties.issues ? { summary: 'Test adayı bağımsız incelendi.', issues: [], notes: [] } : { summary: 'Test kaynak özeti.', sourceIds: composition.inventory.sourceIds };
     setTimeout(() => emit(ids, { type: 'finished', status: 'completed', text: JSON.stringify(output) }), 20);
     return ids;
   }

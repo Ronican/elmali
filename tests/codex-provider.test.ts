@@ -160,3 +160,15 @@ it('backend global pause suspends another native turn timer and resume uses shar
   await vi.advanceTimersByTimeAsync(100);
   expect(events).toContainEqual(expect.objectContaining({ type: 'finished', reason: 'BUDGET_EXCEEDED' }));
 });
+
+it('stable instructions precede the request in the Codex turn input', async () => {
+  const params: unknown[] = [];
+  const session = new CodexSession({ request: async (method, value) => {
+    if (method === 'turn/start') { params.push(value); return { turn: { id: 'u', status: 'inProgress', items: [] } }; }
+    return {};
+  }, send: () => {} }, () => {});
+
+  await session.startTurn('t', { input: 'istek', instructions: 'sabit bağlam' });
+
+  expect(params).toEqual([expect.objectContaining({ input: [{ type: 'text', text: 'sabit bağlam\n\nistek', text_elements: [] }] })]);
+});
