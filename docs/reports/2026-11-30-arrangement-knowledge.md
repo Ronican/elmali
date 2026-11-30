@@ -22,7 +22,20 @@ Başlangıç: `feature/faster-generation` / `f0bf88b`. Solo çalışma; yalnız 
 
 `ELMALI_TEST_PORT=4323 ELMALI_RECORD_AUDIO_EVIDENCE=1 ELMALI_RECIPE_IDS=elmali-techno-drop-form,elmali-deep-house-drop-form npx playwright test tests/audio-smoke.spec.ts -g 'T09 every original recipe'` → 1 passed (1,1 dk), headless Chromium. Kaynak: `f0bf88b` + bu değişiklik. İkisi de 120 BPM / 30 bar, `MEASURED_OUTPUT`, tepe 0,260 / 0,237, 0 clipped. `ELMALI_RECIPE_IDS` bu dilimde eklendi; eski kanıt dosyaları yeniden yazılmadı. Sağlık ölçümü 4 saniyelik pencere, dinleme değildir; `listening: pending`.
 
+## Kör dinleme (30 Kasım, kullanıcı)
+
+Aynı istek ("128 bpm dark techno olsun ve arkadan yavaşça yükselen bir piano olsun"), Standard, Opus 5.5; proje adlarına atama rastgele. A = `f0bf88b` (önce), B = `76ca36a` (sonra).
+
+| | activeMs | ana çıktı token'ı | onarım | aranjman referansı | recipe envanteri |
+| --- | --- | --- | --- | --- | --- |
+| A (önce) | 62,4 s | 5.072 | 0 | yok | 3 house |
+| B (sonra) | 62,7 s | 5.844 | 0 | var | techno drop formu + 2 house |
+
+Kullanıcı ilk dinlemede kararsız kaldı. Eşleşme ve iki kodun yapı farkı açıklandıktan **sonra** "B daha iyi" dedi; bu yüzden karar tam kör değildir. Her sürümden tek örnek, tek dinleyici: zayıf bir olumlu işaret, kalite kanıtı değil.
+
+Gözlem: B'nin kodu techno drop örneğinin iskeletine çok yakın (bölüm sırası ve uzunlukları büyük ölçüde aynı, bas kalıbı neredeyse aynı; notalar ve piyano katmanları özgün). Parçaların birbirine benzemesi riski var.
+
 ## Açık
 
-- Önce/sonra kör dinleme karşılaştırması. Kalite artışı henüz kanıtlanmadı.
+- Farklı iskeletlerde 2–3 tam parça örneği (çift drop, breakdown'lu uzun yükseliş, boşluksuz kademeli gelişim) ve benzerlik izleme.
 - Ses tasarımı ve miks bölümleri; beğeni kütüphanesi.

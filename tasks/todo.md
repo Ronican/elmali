@@ -382,4 +382,5 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 - [x] Kör dinleme testi (aynı istek, 3 ayar): kullanıcı Opus 5.5'i Sonnet varsayılan ve `high` eforuna tercih etti. Standard Opus, Fast Sonnet (`tier: 'fast'`). [Kanıt](../docs/reports/2026-11-25-faster-generation.md).
 - [ ] İnceleme notlarının gerçek hataları kaçırıp kaçırmadığını izlemek; Fast (Sonnet `low`) kalitesini dinlemek.
 - [x] Aranjman ve drop referansı + 2 drop'lu tam parça recipe (headless Chromium runtime kanıtı); 690/690 unit. [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
-- [ ] Aranjman bilgisi için aynı istekle önce/sonra kör dinleme karşılaştırması.
+- [x] Önce/sonra dinleme: kullanıcı yeni bilgiyle üretileni daha iyi buldu (karar, eşleşme açıklandıktan sonra; tek örnek, zayıf kanıt). [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
+- [ ] Farklı iskeletlerde 2–3 tam parça örneği ekleyip parçaların örneğe fazla benzemesini önlemek.
