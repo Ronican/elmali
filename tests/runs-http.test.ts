@@ -500,6 +500,19 @@ it.each(['global', 'repair-start', 'parent-completion', 'parent-budget'] as cons
     expect(f.provider.starts).toBe(3);
   } finally { vi.useRealTimers(); }
 });
+it('review notes that need listening do not discard a validated candidate', async () => {
+  const { f, id, childId } = await preparedReview();
+  const review = f.provider.turns.find(turn => turn.threadId === childId)!;
+  expect(review.options.outputSchema).toMatchObject({ properties: { notes: { type: 'array' } }, required: expect.arrayContaining(['notes']) });
+
+  f.provider.emit({ type: 'finished', status: 'completed', text: JSON.stringify({ summary: 'Kısıtlar karşılandı.', issues: [], notes: ['Piyano yükselişi dinlenerek doğrulanmalı.'] }) }, childId);
+  await new Promise(resolve => setImmediate(resolve));
+
+  expect(f.service.state.get(id)).toMatchObject({ status: 'completed', foregroundHeld: false });
+  expect(f.provider.prompts.some(prompt => prompt.startsWith('Repair'))).toBe(false);
+  expect(f.store.getProject(f.projectId).proposals).toHaveLength(1);
+  expect(f.store.getProject(f.projectId).tasks.find(event => event.data.threadId === childId)).toMatchObject({ data: { status: 'completed', result: 'Kısıtlar karşılandı.\nNot: Piyano yükselişi dinlenerek doğrulanmalı.' } });
+});
 it('Standard review issues use at most two children and two repair turns', async () => {
   const f = await fixture(); const start = await f.start({ mode: 'standard' }); const id = start.json().runId;
   for (let index = 0; index < 2; index++) {
@@ -621,6 +634,37 @@ it('review child receives only the request, constraints, candidate and checks', 
   expect(review).not.toHaveProperty('composition');
   expect(review).not.toHaveProperty('decisions');
   expect(Buffer.byteLength(f.provider.prompts[1])).toBeLessThan(Buffer.byteLength(f.provider.prompts[0]) / 3);
+});
+it('composition sends the fixed product context as identical stable instructions, not inside the request', async () => {
+  const first = await fixture(); await first.start();
+  const second = await fixture(); await second.start({ message: 'sıcak piyano akorları olan bir parça' });
+
+  const [one, two] = [first.provider.turns[0].options, second.provider.turns[0].options];
+
+  expect(one.instructions).toEqual(expect.any(String));
+  expect(two.instructions).toBe(one.instructions);
+  const stable = JSON.parse(one.instructions!);
+  expect(stable).toMatchObject({ skill: { version: first.product.skill!.version, text: first.product.skill!.text }, sampleManifest: first.product.sampleManifest, engineVersion: first.product.engineVersion });
+  expect(stable.instruction).toContain('Return one complete Strudel candidate');
+  const request = JSON.parse(one.input);
+  expect(request).not.toHaveProperty('instruction');
+  expect(request.composition).not.toHaveProperty('skill');
+  expect(request.composition).not.toHaveProperty('sampleManifest');
+  expect(request.composition.inventory).toEqual(expect.any(Object));
+  const matched = JSON.parse(two.input).composition;
+  expect(matched.skillReferences).toEqual(expect.any(String));
+  expect(matched.skillReferences.length).toBeGreaterThan(0);
+  expect(matched).not.toHaveProperty('skill');
+  expect(stable.skill.text).not.toContain(matched.skillReferences);
+});
+it('Fast composition and repair ask for the fast tier; Standard turns do not', async () => {
+  const { f } = await preparedReview();
+  const fast = await fixture(); await fast.start();
+
+  fast.provider.emit({ type: 'finished', status: 'completed', text: 'invalid JSON' }); await new Promise(resolve => setImmediate(resolve));
+
+  expect(fast.provider.turns.map(turn => turn.options.tier)).toEqual(['fast', 'fast']);
+  expect(f.provider.turns.map(turn => turn.options.tier)).toEqual([undefined, undefined]);
 });
 it('Fast composition and review turns use low effort; Standard composition keeps the provider default', async () => {
   const { f } = await preparedReview();

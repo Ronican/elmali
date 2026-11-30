@@ -378,4 +378,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 - [x] Varsayılan motor Codex'ten kullanıcının kendi Claude aboneliğiyle resmi `claude` CLI'ye taşındı: araçsız, yapılandırılmış çıktılı, oturum devamlı turlar; abonelik dışı giriş ve model fallback reddi. 6 yeni sağlayıcı testi, 679/679 unit, 10/10 seçili Chromium ve 1 gerçek Standard üretim. [Kanıt](../docs/reports/2026-11-09-claude-engine.md).
 - [ ] Claude ile Fast modun 60 s bütçe ölçümü, tam Chromium seti ve önerinin görünür tarayıcıda ses kontrolü/dinlemesi. T15.3 açık.
 - [x] Token verimliliği: ham karar günlüğü istemden çıktı, onarım yalnız talimat, child'lar dar bağlam, Fast/child `low` efor. 682/682 unit; gerçek Fast 56.7 s → 27.1 s, 10.708 → 5.372 çıktı token'ı. [Kanıt](../docs/reports/2026-11-13-token-efficiency.md).
-- [ ] Sabit Strudel skill'ini önbelleklenebilir sistem istemine taşımak; Fast `low` efor kalitesini dinlemek.
+- [x] Sabit ürün bağlamı (talimat, temel Strudel skill'i, sample manifest) önbelleklenebilir sistem istemine taşındı; inceleme engelleyici hata ile notu ayırır, notlar onarım başlatmaz. 686/686 unit; gerçek Standard 52.7–162.6 s → 32.9 / 29.6 s, ikinci istekte 7.552 token önbellekten. [Kanıt](../docs/reports/2026-11-25-faster-generation.md).
+- [x] Kör dinleme testi (aynı istek, 3 ayar): kullanıcı Opus 5.5'i Sonnet varsayılan ve `high` eforuna tercih etti. Standard Opus, Fast Sonnet (`tier: 'fast'`). [Kanıt](../docs/reports/2026-11-25-faster-generation.md).
+- [ ] İnceleme notlarının gerçek hataları kaçırıp kaçırmadığını izlemek; Fast (Sonnet `low`) kalitesini dinlemek.
+- [x] Aranjman ve drop referansı + 2 drop'lu tam parça recipe (headless Chromium runtime kanıtı); 690/690 unit. [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
+- [x] Önce/sonra dinleme: kullanıcı yeni bilgiyle üretileni daha iyi buldu (karar, eşleşme açıklandıktan sonra; tek örnek, zayıf kanıt). [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
+- [ ] Farklı iskeletlerde 2–3 tam parça örneği ekleyip parçaların örneğe fazla benzemesini önlemek.

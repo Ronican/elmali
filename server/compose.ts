@@ -67,7 +67,9 @@ export function buildCompositionContext(input: CompositionInput) {
   const cards = selected.cards.filter(card => card.status === 'sourced' && card.sourceIds.length && card.sourceIds.every(id => trustedSources.has(id))).slice(0, 6);
   const baseRecipes = selected.recipes.filter(recipe => recipe.status === 'runtime_verified' && recipe.validation.runtime === 'passed' && recipe.validation.checkedAt &&
     recipe.engineVersion === input.engineVersion && recipe.sampleManifestVersion === input.sampleManifest.version && recipe.sourceIds.length && recipe.sourceIds.every(id => trustedSources.has(id))).slice(0, 3);
-  const recipes = [...new Map([...development.recipes, ...baseRecipes].map(recipe => [recipe.id, recipe])).values()].slice(0, 3);
+  // An arrangement request keeps one slot for the best matching full-form example; development examples would otherwise fill all three.
+  const fullForm = focused.some(reference => reference.id === 'arrangement') ? baseRecipes.filter(recipe => recipe.tags.includes('drop')).slice(0, 1) : [];
+  const recipes = [...new Map([...fullForm, ...development.recipes, ...baseRecipes].map(recipe => [recipe.id, recipe])).values()].slice(0, 3);
   const localSourceIds = [...new Set([...cards, ...recipes].flatMap(item => item.sourceIds))];
   const sources = [...new Map([...selected.sources.filter(source => localSourceIds.includes(source.id)), ...development.sources].map(source => [source.id, source])).values()];
   const gaps: string[] = [];

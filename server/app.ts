@@ -62,7 +62,7 @@ export async function createApp(options: AppOptions = {}) {
       if (lstatSync(workspaceDir).isSymbolicLink() || !lstatSync(workspaceDir).isDirectory()) throw new Error('Invalid Codex workspace');
       // Music engine: the user's own Claude subscription through the official CLI. Codex stays available only by explicit opt-in.
       const provider = options.provider ?? (process.env.ELMALI_PROVIDER === 'codex' ? createCodexProvider({ workspaceDir })
-        : createClaudeProvider({ workspaceDir, model: process.env.ELMALI_CLAUDE_MODEL || undefined, effort: process.env.ELMALI_CLAUDE_EFFORT || undefined }));
+        : createClaudeProvider({ workspaceDir, model: process.env.ELMALI_CLAUDE_MODEL || undefined, fastModel: process.env.ELMALI_CLAUDE_FAST_MODEL || undefined, effort: process.env.ELMALI_CLAUDE_EFFORT || undefined }));
       const product = loadProductContext(store);
       const validation = createValidationService({ store, engineVersion: product.engineVersion, sampleManifestVersion: product.sampleManifest.version });
       const service = createRunService({ store, provider, product, validation, researchService: options.researchService });

@@ -1,5 +1,5 @@
 {
-  "version": "elmali-strudel-recipes-v3",
+  "version": "elmali-strudel-recipes-v4",
   "sources": [
     {
       "id": "strudel-cycles",
@@ -416,6 +416,58 @@
       "license": "No redistribution grant established; link and original concise synthesis only.",
       "evidence": "Sims describes funk, raw house, jacking, hip-hop sampling and DJ tools.",
       "status": "sourced"
+    },
+    {
+      "id": "ableton-dramatic-arc",
+      "title": "Making Music: Dramatic Arc",
+      "url": "https://makingmusic.ableton.com/dramatic-arc",
+      "publisher": "Ableton",
+      "author": "Dennis DeSantis, Making Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-11-30",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "status": "sourced",
+      "evidence": "Describes tension and release across rising action and climax; the climax is often a sudden increase in textural density such as an EDM drop. No bar lengths are given."
+    },
+    {
+      "id": "ableton-subtractive",
+      "title": "Making Music: Arranging as a Subtractive Process",
+      "url": "https://makingmusic.ableton.com/arranging-as-a-subtractive-process",
+      "publisher": "Ableton",
+      "author": "Dennis DeSantis, Making Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-11-30",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "status": "sourced",
+      "evidence": "Suggests starting from the densest material and removing elements to shape sections whose density rises and falls."
+    },
+    {
+      "id": "ableton-song-form",
+      "title": "Making Music: Elements of Song Form",
+      "url": "https://makingmusic.ableton.com/common-forms-1-elements-of-song-form",
+      "publisher": "Ableton",
+      "author": "Dennis DeSantis, Making Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-11-30",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "status": "sourced",
+      "evidence": "Electronic genres without vocals often create contrast between sections by adding and subtracting layers."
+    },
+    {
+      "id": "ableton-song-structure",
+      "title": "Learning Music: Play with song structures",
+      "url": "https://learningmusic.ableton.com/song-structure/song-structure.html",
+      "publisher": "Ableton",
+      "author": "Ableton Learning Music",
+      "origin": "manufacturer",
+      "publishedAt": null,
+      "accessedAt": "2026-11-30",
+      "license": "No redistribution grant established; link and original concise synthesis only.",
+      "status": "sourced",
+      "evidence": "Sections are typically built in multiples of four, eight or sixteen bars; arranging combines them into a form."
     }
   ],
   "cards": [],
@@ -1634,6 +1686,108 @@
         "runtime": "passed",
         "evidence": "knowledge/strudel/evidence/elmali-percussion-pocket.json",
         "checkedAt": "2026-10-14T09:02:10.766Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-techno-drop-form",
+      "title": "Dark techno full form with build and drop",
+      "family": "techno",
+      "genreId": "techno",
+      "aliases": {
+        "tr": [
+          "yavaşça yükselen",
+          "drop gelsin",
+          "dark techno",
+          "build up ve drop"
+        ],
+        "en": [
+          "techno drop",
+          "build up and drop",
+          "rising techno"
+        ]
+      },
+      "tags": [
+        "techno",
+        "arrangement",
+        "drop",
+        "build-up",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-dramatic-arc",
+        "ableton-subtractive",
+        "ableton-song-form",
+        "strudel-factories"
+      ],
+      "reviewedAt": "2026-11-30",
+      "status": "runtime_verified",
+      "origin": "Original Elmali composition; arrangement ideas synthesized from linked public guidance, no third-party music or example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 132,
+        "descriptive": true
+      },
+      "code": "setcpm(120/4);\nconst kick = s(\"elmali_kick*4\").gain(0.3);\nconst hats = s(\"~ elmali_closed_hat ~ elmali_closed_hat\").gain(0.08);\nconst busyHats = s(\"elmali_closed_hat*8\").gain(\"0.05 0.08\").speed(1.1);\nconst clap = s(\"~ elmali_clap ~ elmali_clap\").gain(0.14);\nconst bass = note(\"~ c2 ~ c2 ~ c2 ~ <c2 eb2>\").s(\"sawtooth\").cutoff(380).decay(0.12).sustain(0).gain(0.2);\nconst dropBass = note(\"~ c2 ~ c2 ~ c2 ~ <eb2 g1>\").s(\"sawtooth\").cutoff(900).resonance(4).decay(0.12).sustain(0).gain(0.22);\nconst pad = note(\"<[c3,eb3,g3] [ab2,c3,eb3]>\").s(\"sine\").attack(0.6).release(1.2).gain(0.12).room(0.4);\nconst roll = s(\"elmali_snare*<4 8 16 16>\").gain(\"<0.06 0.08 0.1 0.12>\");\nconst riseBass = note(\"c2*8\").s(\"sawtooth\").cutoff(\"<300 600 1200 2400>\").decay(0.08).sustain(0).gain(0.12);\nconst lead = note(\"<[c4 ~ eb4 ~ g4 ~ eb4 c4] [c4 ~ eb4 ~ bb4 ~ g4 ~]>\").s(\"triangle\").decay(0.15).sustain(0.1).delay(0.3).delaytime(0.375).delayfeedback(0.35).gain(0.13);\narrange(\n  [4, stack(kick, hats)],\n  [8, stack(kick, hats, clap, bass)],\n  [4, stack(pad, roll, riseBass)],\n  [1, s(\"~ ~ ~ elmali_open_hat\").gain(0.12)],\n  [9, stack(kick, busyHats, clap, dropBass, lead, pad.gain(0.07))],\n  [4, stack(kick, hats, bass)]\n)",
+      "purpose": "Thirty 120BPM bars: 4 intro, 8 groove, 4 kickless build with accelerating snare and opening bass filter, 1 gap, 9 drop with new hook, 4 outro.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-percussion-v2",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-techno-drop-form.json",
+        "checkedAt": "2026-11-30T09:57:11.364Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-deep-house-drop-form",
+      "title": "Deep house full form with soft build and drop",
+      "family": "house",
+      "genreId": "deep-house",
+      "aliases": {
+        "tr": [
+          "yumuşak build",
+          "sakin drop",
+          "deep house drop"
+        ],
+        "en": [
+          "deep house drop",
+          "soft build up",
+          "build up"
+        ]
+      },
+      "tags": [
+        "house",
+        "deep-house",
+        "arrangement",
+        "drop",
+        "build-up",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-dramatic-arc",
+        "ableton-subtractive",
+        "ableton-song-form",
+        "strudel-factories"
+      ],
+      "reviewedAt": "2026-11-30",
+      "status": "runtime_verified",
+      "origin": "Original Elmali composition; arrangement ideas synthesized from linked public guidance, no third-party music or example copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 132,
+        "descriptive": true
+      },
+      "code": "setcpm(120/4);\nconst kick = s(\"elmali_kick*4\").gain(0.27);\nconst offHat = s(\"~ elmali_open_hat ~ elmali_open_hat\").gain(0.06).decay(0.1).sustain(0);\nconst shaker = s(\"elmali_shaker*8\").gain(\"0.03 0.055\").pan(0.6);\nconst clap = s(\"~ elmali_clap ~ elmali_clap\").gain(0.11);\nconst bass = note(\"~ ~ a1 ~ ~ a1 ~ <c2 g1>\").s(\"triangle\").cutoff(500).decay(0.2).sustain(0.2).release(0.08).gain(0.22);\nconst chords = note(\"<[a3,c4,e4,g4] [f3,a3,c4,e4]>\").s(\"sine\").attack(0.05).release(0.5).gain(0.1).room(0.3);\nconst build = chords.cutoff(\"<500 900 1700 3200>\").s(\"triangle\").gain(\"<0.06 0.08 0.09 0.1>\");\nconst rise = s(\"elmali_shaker*<4 8 8 16>\").gain(\"<0.03 0.045 0.055 0.065>\");\nconst hook = note(\"<[~ e5 ~ c5 ~ ~ d5 ~] [~ e5 ~ g5 ~ ~ c5 ~]>\").s(\"sine\").delay(0.3).delaytime(0.375).delayfeedback(0.3).gain(0.1);\narrange(\n  [4, stack(chords, shaker)],\n  [4, stack(kick, shaker, offHat)],\n  [4, stack(kick, shaker, offHat, bass, chords)],\n  [4, stack(build, rise)],\n  [1, chords.gain(0.07)],\n  [9, stack(kick, shaker, offHat, clap, bass, chords, hook)],\n  [4, stack(kick, shaker, chords)]\n)",
+      "purpose": "Thirty 120BPM bars: 4 chord intro, 4 pulse, 4 with bass, 4 kickless build with opening chord filter and denser shaker, 1 gap, 9 drop with new hook, 4 outro.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-percussion-v2",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-deep-house-drop-form.json",
+        "checkedAt": "2026-11-30T09:57:36.878Z"
       },
       "listening": "pending"
     }

@@ -6,7 +6,9 @@ export type CodexEvent = { threadId: string; turnId: string } & (
   | { type: 'input'; request: InputRequest; questions?: { id: string; question: string; options: string[] }[] }
   | { type: 'finished'; status: RunStatus; text: string; reason?: string }
 );
-export interface TurnOptions { input: string; model?: string; effort?: string; deadlineMs?: number; outputSchema?: unknown; parentTurnId?: string; rootTurnId?: string }
+// instructions: fixed product context that is identical across requests; providers put it where it can be cached.
+// tier 'fast': the provider may use its faster model for this turn (Claude: the fast model; Codex ignores it).
+export interface TurnOptions { input: string; instructions?: string; tier?: 'fast'; model?: string; effort?: string; deadlineMs?: number; outputSchema?: unknown; parentTurnId?: string; rootTurnId?: string }
 interface ActiveTurn {
   id: string; text: string; status: RunStatus; timer?: NodeJS.Timeout; remainingMs: number; startedAt: number;
   starting: boolean; early: RpcMessage[];
@@ -48,6 +50,8 @@ export class CodexSession {
     // Full prompt includes a 256-KiB draft, chat and bounded brief/retrieval context.
     if (typeof options.input !== 'string' || !options.input.trim() || Buffer.byteLength(options.input) > 1_048_576) throw new Error('Invalid turn input');
     if (options.outputSchema !== undefined && Buffer.byteLength(JSON.stringify(options.outputSchema)) > 32_768) throw new Error('Output schema too large');
+    if (options.instructions !== undefined && (typeof options.instructions !== 'string' || Buffer.byteLength(options.instructions) > 262_144)) throw new Error('Invalid turn instructions');
+    const text = options.instructions ? `${options.instructions}\n\n${options.input}` : options.input;
     const deadlineMs = options.deadlineMs ?? 60_000;
     if (!Number.isFinite(deadlineMs) || deadlineMs <= 0 || deadlineMs > 180_000) throw new Error('Invalid turn deadline');
     const turn: ActiveTurn = { id: '', text: '', status: 'running', remainingMs: deadlineMs, startedAt: Date.now(), starting: true, early: [], providerStarted: false, providerEnded: false, inputs: new Map() };
@@ -56,7 +60,7 @@ export class CodexSession {
     this.armDeadline(threadId, turn);
     try {
       const response = record(await this.rpc.request('turn/start', {
-        threadId, input: [{ type: 'text', text: options.input, text_elements: [] }],
+        threadId, input: [{ type: 'text', text, text_elements: [] }],
         ...(options.model ? { model: options.model } : {}), ...(options.effort ? { effort: options.effort } : {}),
         ...(options.outputSchema !== undefined ? { outputSchema: options.outputSchema } : {}),
         ...(options.parentTurnId ? { parentTurnId: options.parentTurnId } : {}),
