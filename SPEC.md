@@ -12,11 +12,11 @@ Tek kullanıcı localhost'ta Türkçe konuşarak techno/house jam üretir; Strud
 
 | Kesinleşen alan | İlk sürüm |
 |---|---|
-| Motor ve dağıtım | 9 Kasım 2026'dan itibaren kullanıcının kendi Claude aboneliğiyle yerel resmi Claude Code CLI (`claude -p`). Codex yalnız `ELMALI_PROVIDER=codex` ile açıkça seçilir. Kişisel localhost uygulaması. [Karar](docs/reports/2026-11-09-claude-engine.md) |
+| Motor ve dağıtım | 15 Aralık 2026'dan itibaren varsayılan motor kullanıcının Google OAuth hesabıyla yerel resmi Antigravity CLI (`agy`). `ELMALI_PROVIDER=claude` (9 Kasım 2026) ve `ELMALI_PROVIDER=codex` açıkça seçilebilir. Kişisel localhost uygulaması. [Karar](docs/reports/2026-12-15-antigravity-engine.md) |
 | Müzik | Techno/house ana ve alt türlerinde geniş bilgi; 30–90 saniyelik loop/jam. |
 | Üretim | Fast: 30–60 saniye hedefi. Standard: 1–3 dakika hedefi, gerektiğinde Codex alt görevleri. |
 | Editör | Manuel edit, değişiklik bazında kabul/ret, Accept all; çalarken ayrı Uygula. |
-| Kayıt | Proje, chat ve kod yerelde. Deep modu ve MIDI export ilk sürüm dışında. Claude müzik motoru ve Sample Atölyesi WAV'ı kullanıcı kararıyla kapsama alındı. |
+| Kayıt | Proje, chat ve kod yerelde. Deep modu ve MIDI export ilk sürüm dışında. Antigravity/Claude müzik motorları ve Sample Atölyesi WAV'ı kullanıcı kararıyla kapsama alındı. |
 
 ## Açıkça seçilmiş tasarım varsayımları
 

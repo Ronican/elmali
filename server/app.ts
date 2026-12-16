@@ -10,6 +10,7 @@ import { registerProjectRoutes } from './projects.ts';
 import type { ApiError, HealthResponse } from '../shared/types.ts';
 import { createCodexProvider } from './codex.ts';
 import { createClaudeProvider } from './claude.ts';
+import { createAgyProvider } from './agy.ts';
 import { createRunService, registerRunRoutes, type RunProvider } from './runs.ts';
 import { registerProposalRoutes } from './proposals.ts';
 import { registerEventRoutes } from './events.ts';
@@ -60,9 +61,17 @@ export async function createApp(options: AppOptions = {}) {
       const workspaceDir = join(dirname(store.path), 'codex-workspace');
       mkdirSync(workspaceDir, { recursive: true, mode: 0o700 });
       if (lstatSync(workspaceDir).isSymbolicLink() || !lstatSync(workspaceDir).isDirectory()) throw new Error('Invalid Codex workspace');
-      // Music engine: the user's own Claude subscription through the official CLI. Codex stays available only by explicit opt-in.
-      const provider = options.provider ?? (process.env.ELMALI_PROVIDER === 'codex' ? createCodexProvider({ workspaceDir })
-        : createClaudeProvider({ workspaceDir, model: process.env.ELMALI_CLAUDE_MODEL || undefined, fastModel: process.env.ELMALI_CLAUDE_FAST_MODEL || undefined, effort: process.env.ELMALI_CLAUDE_EFFORT || undefined }));
+      // Music engine: the user's own Antigravity (Google OAuth) CLI by default. Claude and Codex remain available via ELMALI_PROVIDER.
+      const providerName = process.env.ELMALI_PROVIDER || 'agy';
+      const provider = options.provider ?? (
+        providerName === 'agy'
+          ? createAgyProvider({ workspaceDir, model: process.env.ELMALI_AGY_MODEL || undefined, fastModel: process.env.ELMALI_AGY_FAST_MODEL || undefined, effort: process.env.ELMALI_AGY_EFFORT || undefined })
+          : providerName === 'claude'
+            ? createClaudeProvider({ workspaceDir, model: process.env.ELMALI_CLAUDE_MODEL || undefined, fastModel: process.env.ELMALI_CLAUDE_FAST_MODEL || undefined, effort: process.env.ELMALI_CLAUDE_EFFORT || undefined })
+            : providerName === 'codex'
+              ? createCodexProvider({ workspaceDir })
+              : (() => { throw new Error(`Unsupported ELMALI_PROVIDER: ${providerName}`); })()
+      );
       const product = loadProductContext(store);
       const validation = createValidationService({ store, engineVersion: product.engineVersion, sampleManifestVersion: product.sampleManifest.version });
       const service = createRunService({ store, provider, product, validation, researchService: options.researchService });

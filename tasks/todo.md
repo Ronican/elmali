@@ -384,3 +384,9 @@ Her satır kendi üst görevinin gereksinim ID'lerini devralır. `U` unit, `I` g
 - [x] Aranjman ve drop referansı + 2 drop'lu tam parça recipe (headless Chromium runtime kanıtı); 690/690 unit. [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
 - [x] Önce/sonra dinleme: kullanıcı yeni bilgiyle üretileni daha iyi buldu (karar, eşleşme açıklandıktan sonra; tek örnek, zayıf kanıt). [Kanıt](../docs/reports/2026-11-30-arrangement-knowledge.md).
 - [ ] Farklı iskeletlerde 2–3 tam parça örneği ekleyip parçaların örneğe fazla benzemesini önlemek.
+
+## 15 Aralık 2026 — Antigravity müzik motoru (`agy`)
+
+- [x] Varsayılan müzik motoru resmi yerel `agy` CLI (`Google OAuth`) olarak eklendi (`server/agy.ts`, `shared/types.ts`, `server/app.ts`, `src/App.tsx`, `src/chat.tsx`): Standard `gemini-4-neon-high`, Fast `gemini-4-carbon-low`, alt görevler `gemini-4-neon-low`; `--settings` + `permissions.deny` ile araç izolasyonu, `init`/`step_update` koruması, `--conversation` oturum devamı ve sahte E2E host regresyonu (`src/studio-test-host.test.ts`). `ELMALI_PROVIDER=claude` ve `ELMALI_PROVIDER=codex` açık seçimle korundu. Doğrulama: 6/6 yeni `agy` testi, 696/696 unit/entegrasyon (47 dosya), `typecheck`, `lint`, `build`, 10/10 seçili Chromium (`NO_PROXY` ile sandbox loopback) ve 1 gerçek `createAgyProvider` Fast smoke çağrısı (`18 s`, `completed`). [Kanıt](../docs/reports/2026-12-15-antigravity-engine.md).
+- [ ] Tam Chromium seti (`test:e2e`), `check:lifecycle`, `check:sqlite` ve Gemini 4 ile tam Strudel üretimi / Fast 60 s bütçe ölçümü / insan dinlemesi (T15.3 açık).
+- [ ] Sample Atölyesi için opsiyonel Gemini API / Lyria ses üretimi kararı.

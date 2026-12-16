@@ -1,6 +1,6 @@
 # Elmali
 
-Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcılı yerel AI müzik stüdyosu. Müzik motoru, kullanıcının kendi Claude aboneliğiyle giriş yapılmış resmi yerel Claude Code CLI'dir (9 Kasım 2026'ya kadar Codex kullanıldı; `ELMALI_PROVIDER=codex` ile hâlâ seçilebilir). Projeler, konuşmalar, taslaklar ve revision geçmişi yerel SQLite veritabanında tutulur; ücretli API'ye sessiz fallback yapılmaz.
+Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcılı yerel AI müzik stüdyosu. Varsayılan müzik motoru, kullanıcının kendi Google OAuth hesabıyla giriş yapılmış resmi yerel Antigravity CLI'dir (`agy`); önceki Claude Code CLI (`ELMALI_PROVIDER=claude`) ve Codex (`ELMALI_PROVIDER=codex`) yolları açık seçimle kullanılabilir. Projeler, konuşmalar, taslaklar ve revision geçmişi yerel SQLite veritabanında tutulur; ücretli API'ye sessiz fallback yapılmaz.
 
 **Durum — 12 Ekim 2026:** Ses seviyesi, müzikal bilgi, stüdyo arayüzü ve başlangıç soruları geliştirildi; güncel kanıt [validation](docs/validation.md) içindedir. **Tam v1 kabulü tamamlanmadı.** Fast performansı, Deep House değerlendirmesi ve insan dinlemesi açık. Bu README bir sürüm garantisi değil, bakım ve devralma rehberidir.
 
@@ -8,10 +8,10 @@ Türkçe chat ile Strudel kodu üreten, düzenleyen ve çalan, tek kullanıcıl�
 
 ## Hızlı başlangıç
 
-Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde resmi `claude` executable'ı gerekir (Claude Code **2.1.319** ile denendi). `package.json` Node aralığı `>=22.23.1 <23`; diğer ana sürümler desteklenmiş kabul edilmez. Eski Codex yolu Codex **0.162.1** ile denenmiştir. Bunlar tarihli uyumluluk kanıtlarıdır, yeni sürümlere otomatik genişletilmez.
+Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde resmi `agy` executable'ı gerekir (Antigravity CLI **1.5.30** ile denendi). `package.json` Node aralığı `>=22.23.1 <23`; diğer ana sürümler desteklenmiş kabul edilmez. İsteğe bağlı Claude yolu Claude Code **2.1.319**, eski Codex yolu Codex **0.162.1** ile denenmiştir. Bunlar tarihli uyumluluk kanıtlarıdır, yeni sürümlere otomatik genişletilmez.
 
-1. Repository köküne gir; `node --version`, `npm --version` ve `claude --version` ile araçları kontrol et. `claude` yoksa resmi kurulumu kullan: `curl -fsSL https://claude.ai/install.sh | bash`.
-2. Claude aboneliğinle giriş yap: `claude auth login --claudeai`; `claude auth status` çıktısında `"authMethod": "claude.ai"` görünmeli. Token dosyalarını uygulamaya kopyalama; API anahtarı kullanılmaz.
+1. Repository köküne gir; `node --version`, `npm --version` ve `agy --version` ile araçları kontrol et.
+2. Antigravity hesabınla giriş yap: `agy login`; `agy login --status` çıktısı `Signed in as ... (Google OAuth).` döndürmeli. Token dosyalarını uygulamaya kopyalama; API anahtarı kullanılmaz. (Claude motoru için `ELMALI_PROVIDER=claude` ve `claude auth login --claudeai` kullanılır.)
 3. Bağımlılıkları kur ve uygulamayı başlat:
 
    ```sh
@@ -26,7 +26,7 @@ Doğrulanan ortam macOS ve Chromium'dur. Node **22.23.1**, npm ve PATH üzerinde
 
 > 120 BPM, 4/4, yaklaşık 60 saniyelik house loop yap. Dört vuruş kick, sade sine bas ve seyrek triangle akorlar kullan. Bası baskın yapma.
 
-Bu örnek garanti edilmiş çıktı değildir. Gerçek ölçümlerde Standard başarılı örnekler üretirken Fast ilk isteklerin tamamı 60 saniyelik bütçeye takıldı. Claude motoru Standard modda `claude-opus-5-5`, Fast modda daha hızlı `claude-sonnet-5-5` modelini kullanır (25 Kasım 2026 kör dinleme testi sonrası kullanıcı kararı); `ELMALI_CLAUDE_MODEL`, `ELMALI_CLAUDE_FAST_MODEL` ve `ELMALI_CLAUDE_EFFORT` (low–max) ile değiştirilebilir. CLI başka bir model bildirirse tur hata verir, sessizce başka modele geçilmez. Üretim Claude aboneliğinin kullanım limitinden düşer.
+Bu örnek garanti edilmiş çıktı değildir. Antigravity motoru Standard modda `gemini-4-neon-high`, Fast modda daha hızlı `gemini-4-carbon-low` modelini kullanır (`ELMALI_AGY_MODEL`, `ELMALI_AGY_FAST_MODEL` ve efor soneksiz modellerde `ELMALI_AGY_EFFORT` ile değiştirilebilir). `ELMALI_PROVIDER=claude` seçildiğinde Standard `claude-opus-5-5`, Fast `claude-sonnet-5-5` (25 Kasım 2026 kör dinleme testi sonrası kullanıcı kararı; `ELMALI_CLAUDE_MODEL`, `ELMALI_CLAUDE_FAST_MODEL`, `ELMALI_CLAUDE_EFFORT`) kullanılır. CLI başka bir model bildirirse tur hata verir, sessizce başka modele geçilmez. Üretim ilgili abonelik/hesap kullanım limitinden düşer.
 
 Dev, Fastify ve Vite middleware'ini aynı Node sürecinde çalıştırır. UI hot reload kullanır; backend değişince komutu yeniden başlat. **Ctrl+C** sunucuyu ve watcher'ları kapatır.
 
@@ -47,8 +47,9 @@ Sunucu yalnız `127.0.0.1` dinler. Farklı port için `PORT=4315 npm run start`;
 | --- | --- | --- |
 | `PORT` | Dev/start HTTP portu | `4310`; 1024–65535 aralığında tam sayı |
 | `ELMALI_DATA_DIR` | Mutlak veri dizini | `~/Library/Application Support/Elmali/`; başka sistemlerde yolu açıkça ver |
-| `ELMALI_CLAUDE_MODEL` / `ELMALI_CLAUDE_FAST_MODEL` / `ELMALI_CLAUDE_EFFORT` | Standard ve Fast Claude müzik modelleri ile Standard kompozisyon efor seviyesi | `claude-opus-5-5` / `claude-sonnet-5-5` / CLI varsayılanı |
-| `ELMALI_PROVIDER` | Motor seçimi | Boş: Claude. `codex`: eski Codex app-server yolu (ChatGPT ücretli üyelik gerekir) |
+| `ELMALI_AGY_MODEL` / `ELMALI_AGY_FAST_MODEL` / `ELMALI_AGY_EFFORT` | Standard ve Fast Antigravity müzik modelleri ile efor seviyesi | `gemini-4-neon-high` / `gemini-4-carbon-low` / model slug'ı |
+| `ELMALI_CLAUDE_MODEL` / `ELMALI_CLAUDE_FAST_MODEL` / `ELMALI_CLAUDE_EFFORT` | `ELMALI_PROVIDER=claude` için Standard ve Fast Claude modelleri ile efor seviyesi | `claude-opus-5-5` / `claude-sonnet-5-5` / CLI varsayılanı |
+| `ELMALI_PROVIDER` | Motor seçimi | Boş veya `agy`: Antigravity CLI (`Google OAuth`). `claude`: Claude Code CLI. `codex`: eski Codex app-server yolu |
 | `ELMALI_TEST_PORT` | Test worktree'sine ayrılmış port | Normal kullanıcı ayarı değildir; ayrıntılar test bölümünde |
 | `ELMALI_UI_AUDIO` | Ek studio browser ses testleri | `1` açık opt-in; uygulamanın kullanıcı ayarı değildir |
 
@@ -309,7 +310,7 @@ CI olmadığından merge kontrolü maintainer'ın yerel kanıtına dayanır. CI 
 | Belirti | İlk kontrol / çözüm |
 | --- | --- |
 | 403 / uygulama açılmıyor | `localhost` yerine tam `http://127.0.0.1:<port>` kullan; Origin/port eşleşsin, doğrulamayı kaldırma |
-| Müzik motoru bağlı değil / bütçe hatası | `claude --version` ve `claude auth status` ile CLI'yi ve abonelik girişini kontrol et (`authMethod: claude.ai`). Timeout'u kota bitti sayma; API/model/bütçeyi sessiz değiştirme |
+| Müzik motoru bağlı değil / bütçe hatası | `agy --version` ve `agy login --status` (Claude için `claude auth status`) ile CLI'yi ve oturumu kontrol et. Timeout'u kota bitti sayma; API/model/bütçeyi sessiz değiştirme |
 | Play/Uygula pasif / ses yok | Başarılı kayıt, güncel kod kontrolü, kullanıcı tıklaması, diğer sekmenin ses sahipliği ve destekli envanter/tempo |
 | `Reviewed package hash mismatch` | İçerik kanıtı ve `product-context.ts` hash/sürüm eşlemesini incele; kontrolü bypass etme |
 | Port dolu / restore hedefi reddediliyor | Sahibini bilmediğin süreci öldürme; atanmış portu kullan. Restore için ayrı, henüz var olmayan mutlak hedef seç |
@@ -322,7 +323,7 @@ Kök uygulama için henüz `LICENSE` yok; MIT, AGPL veya başka bir proje lisans
 
 Yerel kick matematiksel olarak üretilmiş özgün **CC0** waveform'dur; hash/köken manifest'tedir. 25 özgün tarifin köken/lisansı [recipes.json](knowledge/strudel/recipes.json), tür kaynakları [sources.json](knowledge/sources.json), araştırma geçmişi [araştırma belgesinde](docs/research/2026-10-11-local-ai-music-studio.md) ve [T17 raporunda](docs/reports/T17-musical-knowledge.md) tutulur. Kaynak metni araç talimatı veya çalıştırılabilir kod olarak güvenilir sayılmaz.
 
-İlk sürümün dışında: Deep üretim modu; MIDI export veya audio upload (Sample Atölyesi WAV'ı ve Claude motoru sonradan kullanıcı kararıyla eklendi); çok kullanıcılı cloud ürün; model eğitimi. **Deep House kapsam içindeki müzik türüdür; kapsam dışındaki Deep moduyla karıştırılmamalı.** Yeni özellikler açık kabul işlerinin yerine geçirilmez.
+İlk sürümün dışında: Deep üretim modu; MIDI export veya audio upload (Sample Atölyesi WAV'ı, Claude motoru ve Antigravity motoru sonradan kullanıcı kararıyla eklendi); çok kullanıcılı cloud ürün; model eğitimi. **Deep House kapsam içindeki müzik türüdür; kapsam dışındaki Deep moduyla karıştırılmamalı.** Yeni özellikler açık kabul işlerinin yerine geçirilmez.
 
 ### Belge haritası
 
