@@ -12,7 +12,7 @@ it('loads reviewed packaged catalog and exact T09 evidence idempotently without 
   try {
     const first = loadProductContext(store);
     expect(first.knowledge.snapshot().cards.length).toBeGreaterThan(10);
-    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(28);
+    expect(first.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(31);
     const before = first.knowledge.snapshot();
     first.knowledge.markSource(before.sources[0].id, 'rejected', 'withdrawn by owner');
     loadProductContext(store);
@@ -87,7 +87,7 @@ it('revalidates packaged stale recipes with new reviewed evidence while preservi
     first.knowledge.invalidateVersions({ engineVersion: 'other-engine', sampleManifestVersion: 'old-pack' });
     expect(first.knowledge.snapshot().recipes.every(recipe => recipe.status === 'stale')).toBe(true);
     const recovered = loadProductContext(store);
-    expect(recovered.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(28);
+    expect(recovered.knowledge.snapshot().recipes.filter(recipe => recipe.status === 'runtime_verified')).toHaveLength(31);
     const sourceId = recovered.knowledge.snapshot().recipes[0].sourceIds[0];
     recovered.knowledge.markSource(sourceId, 'rejected', 'withdrawn');
     const quarantined = loadProductContext(store).knowledge.snapshot().recipes.filter(recipe => recipe.sourceIds.includes(sourceId));

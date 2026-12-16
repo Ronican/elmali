@@ -1,5 +1,5 @@
 {
-  "version": "elmali-strudel-recipes-v4",
+  "version": "elmali-strudel-recipes-v5",
   "sources": [
     {
       "id": "strudel-cycles",
@@ -1788,6 +1788,163 @@
         "runtime": "passed",
         "evidence": "knowledge/strudel/evidence/elmali-deep-house-drop-form.json",
         "checkedAt": "2026-11-30T09:57:36.878Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-acid-double-drop-form",
+      "title": "Acid techno double-drop form with filter envelope, noise sweep and supersaw breakdown",
+      "family": "techno",
+      "genreId": "acid-techno",
+      "aliases": {
+        "tr": [
+          "çift drop",
+          "asit tekno drop",
+          "noise yükseliş",
+          "double drop"
+        ],
+        "en": [
+          "double drop",
+          "acid techno drop",
+          "noise riser drop"
+        ]
+      },
+      "tags": [
+        "techno",
+        "acid-techno",
+        "arrangement",
+        "drop",
+        "build-up",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "roland-303",
+        "ableton-dramatic-arc",
+        "ableton-subtractive",
+        "strudel-factories"
+      ],
+      "reviewedAt": "2026-12-16",
+      "status": "runtime_verified",
+      "origin": "Original Elmali composition; double-drop acid arrangement using worklet-free superdough controls, no third-party music copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 120,
+        "max": 136,
+        "descriptive": true
+      },
+      "code": "setcpm(120/4);\nconst kick = s(\"elmali_kick*4\").gain(0.28);\nconst subKick = s(\"sbd*4\").note(\"c1\").pdecay(0.08).decay(0.22).gain(0.18);\nconst hats = s(\"~ elmali_closed_hat ~ elmali_closed_hat\").hpf(400).gain(0.08);\nconst busyHats = s(\"elmali_closed_hat*8\").hpf(500).gain(\"0.05 0.09\");\nconst fmPerc = note(\"~ g4 ~ ~ c5 ~ ~ eb4\").s(\"sine\").fm(6).fmh(2.7).fmdecay(0.08).fmsustain(0).decay(0.09).sustain(0).hpf(400).gain(0.09);\nconst acid = note(\"c2 c2 eb2 c2 f2 c2 g2 eb2\").s(\"sawtooth\").cutoff(320).resonance(6).lpenv(4).lpdecay(0.14).lpsustain(0.05).decay(0.16).sustain(0.05).gain(0.2);\nconst riser = s(\"white\").hpf(\"<500 1800>\").decay(1.9).sustain(0.4).gain(\"<0.04 0.08>\");\nconst pad = note(\"<[c3,eb3,g3] [bb2,d3,f3]>\").s(\"supersaw\").detune(0.22).hpf(240).cutoff(1100).attack(0.4).release(0.8).gain(0.12);\nconst lead = note(\"<[c4 ~ eb4 g4 ~ f4 eb4 ~] [c4 ~ g4 ~ bb4 ~ g4 f4]>\").s(\"triangle\").hpf(260).vib(4).vibmod(0.2).decay(0.16).sustain(0.1).delay(0.28).delaytime(0.375).delayfeedback(0.32).gain(0.13);\narrange(\n  [2, stack(kick, hats)],\n  [5, stack(kick, hats, acid.cutoff(260))],\n  [2, stack(riser, s(\"elmali_snare*<8 16>\").gain(\"<0.07 0.11>\"))],\n  [5, stack(subKick, kick, busyHats, acid)],\n  [3, stack(pad, hats, fmPerc)],\n  [1, s(\"~ ~ ~ elmali_open_hat\").gain(0.11)],\n  [9, stack(subKick, kick, busyHats, acid.cutoff(520), lead, fmPerc)],\n  [3, stack(kick, hats)]\n)",
+      "purpose": "Thirty 120BPM bars: double-drop skeleton (2 intro, 5 groove, 2 noise sweep build, 5 first acid drop, 3 supersaw breakdown, 1 gap, 9 second drop with triangle lead and FM perc, 3 outro).",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-percussion-v2",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-acid-double-drop-form.json",
+        "checkedAt": "2026-12-16T13:32:14.750Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-melodic-gradual-evolution",
+      "title": "Melodic progressive house gapless gradual evolution with offbeat supersaw and FM keys",
+      "family": "house",
+      "genreId": "progressive-house",
+      "aliases": {
+        "tr": [
+          "boşluksuz yükseliş",
+          "kademeli gelişim",
+          "melodik house",
+          "pompalayan pad"
+        ],
+        "en": [
+          "gradual evolution",
+          "gapless build",
+          "melodic progressive house",
+          "pumping pad"
+        ]
+      },
+      "tags": [
+        "house",
+        "progressive-house",
+        "arrangement",
+        "drop",
+        "development",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-dramatic-arc",
+        "ableton-subtractive",
+        "ableton-song-form",
+        "strudel-factories"
+      ],
+      "reviewedAt": "2026-12-16",
+      "status": "runtime_verified",
+      "origin": "Original Elmali composition; gapless progressive evolution using pumping supersaw and FM keys, no third-party music copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 118,
+        "max": 126,
+        "descriptive": true
+      },
+      "code": "setcpm(120/4);\nconst kick = s(\"elmali_kick*4\").gain(0.26);\nconst shaker = s(\"elmali_shaker*8\").hpf(800).gain(\"0.03 0.055\").pan(0.62);\nconst hats = s(\"~ elmali_closed_hat ~ elmali_open_hat\").hpf(600).decay(0.14).sustain(0).gain(0.06);\nconst clap = s(\"~ elmali_clap ~ elmali_clap\").gain(0.11);\nconst bass = note(\"~ d2 ~ d2 ~ f2 ~ <a1 c2>\").s(\"sawtooth\").cutoff(340).lpenv(2.5).lpdecay(0.18).lpsustain(0.05).decay(0.22).sustain(0.1).gain(0.2);\nconst fmKeys = note(\"<[d3,f3,a3,c4] [bb2,d3,f3,a3] [c3,e3,g3,bb3] [a2,c3,e3,g3]>\").s(\"sine\").fm(1.8).fmh(2).fmdecay(0.25).fmsustain(0).hpf(200).decay(0.55).sustain(0.15).room(0.3).gain(0.11);\nconst pumpPad = note(\"<[~ [d3,a3,f4] ~ [d3,a3,f4]] [~ [bb2,f3,d4] ~ [bb2,f3,d4]] [~ [c3,g3,e4] ~ [c3,g3,e4]] [~ [a2,e3,c4] ~ [a2,e3,c4]]>\").s(\"supersaw\").detune(0.18).hpf(240).cutoff(\"<650 900 1250 1650>\").attack(0.08).decay(0.2).sustain(0.2).release(0.15).gain(0.09);\nconst motif = note(\"<[~ a4 ~ f4 ~ d4 e4 ~] [~ a4 ~ c5 ~ g4 f4 ~]>\").s(\"triangle\").hpf(280).decay(0.2).sustain(0.1).delay(0.3).delaytime(0.375).delayfeedback(0.3).gain(0.12);\narrange(\n  [6, stack(kick, shaker, fmKeys.gain(0.08))],\n  [6, stack(kick, shaker, hats, bass, fmKeys)],\n  [6, stack(kick, shaker, hats, clap, bass, fmKeys, pumpPad)],\n  [8, stack(kick, shaker, hats, clap, bass.cutoff(520), fmKeys.gain(0.09), pumpPad.gain(0.1), motif)],\n  [4, stack(kick, shaker, fmKeys.gain(0.08))]\n)",
+      "purpose": "Thirty 120BPM bars: gapless gradual evolution (6 intro, 6 groove, 6 offbeat supersaw expansion, 8 peak with triangle motif, 4 dissolve).",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-percussion-v2",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-melodic-gradual-evolution.json",
+        "checkedAt": "2026-12-16T13:32:56.344Z"
+      },
+      "listening": "pending"
+    },
+    {
+      "id": "elmali-dub-breakdown-rise",
+      "title": "Dub techno long breakdown and late deep drop with bandpass chords and pink texture",
+      "family": "techno",
+      "genreId": "dub-techno",
+      "aliases": {
+        "tr": [
+          "uzun breakdown",
+          "dub tekno drop",
+          "atmosferik yükseliş",
+          "derin dub"
+        ],
+        "en": [
+          "long breakdown",
+          "dub techno drop",
+          "atmospheric breakdown"
+        ]
+      },
+      "tags": [
+        "techno",
+        "dub-techno",
+        "arrangement",
+        "drop",
+        "build-up",
+        "local-safe"
+      ],
+      "sourceIds": [
+        "ableton-dub",
+        "ableton-dub-bass",
+        "ableton-dramatic-arc",
+        "strudel-factories"
+      ],
+      "reviewedAt": "2026-12-16",
+      "status": "runtime_verified",
+      "origin": "Original Elmali composition; long atmospheric dub breakdown into deep drop with bandpass stabs and pink texture, no third-party music copied",
+      "license": "CC0-1.0",
+      "bpm": {
+        "min": 116,
+        "max": 128,
+        "descriptive": true
+      },
+      "code": "setcpm(120/4);\nconst kick = s(\"sbd*4\").note(\"g1\").pdecay(0.07).decay(0.24).gain(0.25);\nconst hats = s(\"~ elmali_closed_hat ~ elmali_closed_hat\").hpf(500).gain(0.07);\nconst dubSub = note(\"~ ~ g1 ~ ~ ~ bb1 ~\").s(\"sine\").decay(0.32).sustain(0.1).gain(0.22);\nconst dubStab = note(\"~ [g3,bb3,d4,f4] ~ ~ ~ ~ ~ ~\").s(\"supersaw\").detune(0.2).bpf(\"<600 950 1400 1850>\").bpq(2.2).decay(0.18).sustain(0).delay(0.42).delaytime(0.375).delayfeedback(0.48).room(0.35).gain(0.14);\nconst air = s(\"pink\").bpf(\"<500 750 1100 1600 2200 2600 3000>\").bpq(1.4).attack(0.3).release(0.6).gain(0.05);\nconst answer = note(\"<[~ d4 ~ ~ f4 ~ ~ ~] [~ g4 ~ ~ d4 ~ c4 ~]>\").s(\"triangle\").hpf(260).decay(0.2).sustain(0.05).delay(0.35).delaytime(0.5).delayfeedback(0.38).gain(0.12);\narrange(\n  [4, stack(kick, hats)],\n  [6, stack(kick, hats, dubSub, dubStab)],\n  [7, stack(air, dubStab, s(\"elmali_shaker*4\").hpf(700).gain(\"<0.02 0.03 0.04 0.05 0.06 0.07 0.08>\"))],\n  [1, dubStab.gain(0.1)],\n  [9, stack(kick, hats, s(\"elmali_clap\").slow(2).gain(0.1), dubSub, dubStab, answer)],\n  [3, stack(kick, hats, dubSub)]\n)",
+      "purpose": "Thirty 120BPM bars: 4 intro, 6 groove, 7 atmospheric breakdown with sweeping pink noise and bandpass dub chords, 1 breath, 9 deep drop with triangle answer, 3 outro.",
+      "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+      "sampleManifestVersion": "elmali-cc0-percussion-v2",
+      "validation": {
+        "runtime": "passed",
+        "evidence": "knowledge/strudel/evidence/elmali-dub-breakdown-rise.json",
+        "checkedAt": "2026-12-16T13:33:37.920Z"
       },
       "listening": "pending"
     }

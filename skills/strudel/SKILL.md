@@ -39,7 +39,7 @@ Start from the relevant original role in [recipes.json](../../knowledge/strudel/
 
 ## Safe sound and effects vocabulary
 
-Explicit `.s(...)`: sine,triangle,square,sawtooth plus the local sample names below. All percussion samples are original deterministic drum-machine synthesis, CC0-1.0 with manifest SHA-256; they are not acoustic recordings. Never fetch/replace samples or assume public `bd`/`hh` banks are installed.
+Explicit `.s(...)`: `sine`, `triangle`, `square`, `sawtooth`, `supersaw` (5-voice native WebAudio stereo detuned saw), `sbd` (analog synthesized sub bass drum with pitch sweep), `white`/`pink`/`brown` noise oscillators, plus the local sample names below. All percussion samples are original deterministic drum-machine synthesis, CC0-1.0 with manifest SHA-256; they are not acoustic recordings. Never fetch/replace samples or assume public `bd`/`hh` banks are installed.
 
 | User wording | Exact sound |
 |---|---|
@@ -59,13 +59,18 @@ Allowed numeric controls after execution:
 
 | Controls | Range |
 |---|---|
-|gain;pan;speed;n|0..0.6;0..1;0.25..4;0 only|
+|gain;pan;speed;n;detune|0..0.6;0..1;0.25..4;0 only;0..1|
 |attack,decay,release;sustain|0..2s;0..1|
 |cutoff;resonance|20..20000Hz;0..10|
+|lpenv;lpattack,lpdecay,lprelease;lpsustain|-8..8 oct;0..2s;0..1|
+|hcutoff (`.hpf`);hresonance (`.hpq`)|20..20000Hz;0..10|
+|bandf (`.bpf`);bandq (`.bpq`)|20..20000Hz;0..10|
+|fmi (`.fm`);fmh;fmattack,fmdecay,fmrelease;fmsustain|0..16;0.25..16;0..2s;0..1|
+|penv;pattack,pdecay;vib;vibmod|-48..48 st;0..2s;0..20Hz;0..2 st|
 |delay;delaytime;delayfeedback|0..1;0.01..2s;0..0.75|
 |room;roomsize|0..1;0..4|
 
-Prefer moderate gain and native delay already exercised by recipes/G03. Room controls are accepted, but broad reverb listening/tail coverage is pending. Other REPL controls, worklet-only synth effects, custom callbacks/audio sources, MIDI/OSC, sample loaders, free network/storage and application/controller commands are outside this runtime vocabulary. Do not add them to generated event data. Main volume is a separate trusted controller0..1 API; lowering volume does not repair source clipping.
+Use `.lpenv` + `.lpdecay` for acid 303 basslines and punchy plucks; `.hpf` to clear low-end mud from pads/leads/hats; `.bpf` + `.bpq` for dub stabs; `.fm` + `.fmh` + `.fmdecay` for electric-piano/bell/metallic synth textures; `.s("white")` or `.s("pink")` with `.hpf` ramps for build-up risers; `.s("supersaw").detune(0.2)` for lush pads/stabs; `.s("sbd")` for punchy analog sub kicks; and offbeat phrasing or step gains like `.gain("0.05 0.11")` for rhythmic pumping. Prefer moderate gain and native delay/filters already exercised by recipes/G03. Room controls are accepted, but broad reverb listening/tail coverage is pending. Worklet-only controls (`phaser`, `tremolo`, `tremolosync`, `shape`, `distort`, `crush`, `coarse`, `pulse`, `bytebeat`, `stretch`), custom callbacks/audio sources, MIDI/OSC, sample loaders, free network/storage and application/controller commands are outside this runtime vocabulary. Do not add them to generated event data. Main volume is a separate trusted controller0..1 API; lowering volume does not repair source clipping.
 
 ## Repair and evidence
 

@@ -1,0 +1,433 @@
+{
+  "id": "elmali-melodic-gradual-evolution",
+  "checkedAt": "2026-12-16T13:32:56.344Z",
+  "codeHash": "7c8e6926ebc903cf44b14215354e594b3169e29a46ab79ae985859c6b2eb1f25",
+  "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+  "sampleManifestVersion": "elmali-cc0-percussion-v2",
+  "runtimeEpoch": 1,
+  "bpm": 120,
+  "loopCycles": 30,
+  "durationSeconds": 60,
+  "checks": {
+    "syntax": {
+      "status": "passed"
+    },
+    "runtime": {
+      "status": "passed"
+    },
+    "sample": {
+      "status": "passed"
+    },
+    "audioHealth": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "health": {
+    "type": "health",
+    "codeHash": "7c8e6926ebc903cf44b14215354e594b3169e29a46ab79ae985859c6b2eb1f25",
+    "engineVersion": "core/mini/transpiler@1.2.6;webaudio/superdough@1.3.0",
+    "sampleManifestVersion": "elmali-cc0-percussion-v2",
+    "runtimeEpoch": 1,
+    "peak": 0.1981620192527771,
+    "clippedSamples": 0,
+    "sampleCount": 389120,
+    "windowStart": 36.74133333333333,
+    "windowEnd": 40.794666666666664,
+    "measuredSeconds": 4.053333333333332,
+    "rms": 0.030899421158981633,
+    "reason": null,
+    "check": {
+      "status": "passed",
+      "message": "MEASURED_OUTPUT"
+    }
+  },
+  "scheduled": [
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_open_hat"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_clap"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 18.75,
+      "time": 37.75866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 18.875,
+      "time": 38.00866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 18.875,
+      "time": 38.00866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 19,
+      "time": 38.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 19.125,
+      "time": 38.50866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.125,
+      "time": 38.50866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19.125,
+      "time": 38.50866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_closed_hat"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_clap"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.25,
+      "time": 38.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.375,
+      "time": 39.00866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.375,
+      "time": 39.00866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19.375,
+      "time": 39.00866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 19.5,
+      "time": 39.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.5,
+      "time": 39.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.625,
+      "time": 39.50866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.625,
+      "time": 39.50866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 19.625,
+      "time": 39.50866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_open_hat"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_clap"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 19.75,
+      "time": 39.75866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 19.875,
+      "time": 40.00866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 19.875,
+      "time": 40.00866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 20,
+      "time": 40.25866666666667,
+      "bpm": 120,
+      "sound": "sine"
+    },
+    {
+      "cycle": 20.125,
+      "time": 40.50866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 20.125,
+      "time": 40.50866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20.125,
+      "time": 40.50866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_closed_hat"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "elmali_clap"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 20.25,
+      "time": 40.75866666666667,
+      "bpm": 120,
+      "sound": "supersaw"
+    },
+    {
+      "cycle": 20.375,
+      "time": 41.00866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    },
+    {
+      "cycle": 20.375,
+      "time": 41.00866666666667,
+      "bpm": 120,
+      "sound": "sawtooth"
+    },
+    {
+      "cycle": 20.375,
+      "time": 41.00866666666667,
+      "bpm": 120,
+      "sound": "triangle"
+    },
+    {
+      "cycle": 20.5,
+      "time": 41.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_kick"
+    },
+    {
+      "cycle": 20.5,
+      "time": 41.25866666666667,
+      "bpm": 120,
+      "sound": "elmali_shaker"
+    }
+  ],
+  "listening": "pending",
+  "method": "Actual isolated Chromium runtime on port4326, native Play click, continuous pre-safety AudioWorklet signal window; arrangement observed through third section"
+}

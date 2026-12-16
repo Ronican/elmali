@@ -5,7 +5,7 @@ import {
   getAudioContext, setAudioContext, setSuperdoughAudioController, initAudio, registerSynthSounds, registerSound,
   superdough, getSuperdoughAudioController, getSound,
 } from '@strudel/webaudio';
-import { validatePattern, SAMPLE_NAMES, type PreparedPattern } from './events.ts';
+import { validatePattern, SAMPLE_NAMES, SYNTH_NAMES, type PreparedPattern } from './events.ts';
 import type { ValidationIdentity } from './bridge.ts';
 import { assessSignal, type SignalWindow } from './analysis.ts';
 
@@ -134,6 +134,78 @@ async function prepare(data: Command) {
   reply(data, 'validationResult', { bpm: pattern.bpm, loopCycles: pattern.loopCycles, durationSeconds: pattern.loopCycles * 240 / pattern.bpm });
 }
 
+const SEMITONES: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+
+function noteToHz(note: unknown): number {
+  let midi = 48;
+  if (typeof note === 'number' && Number.isFinite(note)) midi = note;
+  else if (typeof note === 'string') {
+    const match = /^([a-g])([#b]?)([0-8])$/i.exec(note.trim());
+    if (match) {
+      const accidental = match[2] === '#' ? 1 : match[2].toLowerCase() === 'b' ? -1 : 0;
+      midi = (Number(match[3]) + 1) * 12 + SEMITONES[match[1].toLowerCase()] + accidental;
+    }
+  }
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+function registerNativeSupersaw(ctx: BaseAudioContext) {
+  const spreads = [-1, -0.5, 0, 0.5, 1];
+  const pans = [-0.6, -0.3, 0, 0.3, 0.6];
+  const clamp = (value: unknown, min: number, max: number, fallback: number) =>
+    typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  // Worklet-free 5-voice native supersaw so both live playback and OfflineAudioContext WAV render work identically.
+  registerSound('supersaw', (time: number, value: Record<string, unknown>, onended: () => void) => {
+    const hz = noteToHz(value.note);
+    const detuneCents = clamp(value.detune, 0, 1, 0.18) * 100;
+    const attack = clamp(value.attack, 0.001, 2, 0.005);
+    const decay = clamp(value.decay, 0.001, 2, 0.08);
+    const sustain = clamp(value.sustain, 0, 1, 0.65);
+    const release = clamp(value.release, 0.005, 2, 0.08);
+    const dur = Math.max(0.01, typeof value.duration === 'number' && Number.isFinite(value.duration) ? value.duration : 0.25);
+    const env = ctx.createGain();
+    const scale = 0.3 / Math.sqrt(spreads.length);
+    const decayEnd = time + attack + decay;
+    const holdEnd = Math.max(time + dur, decayEnd);
+    const end = holdEnd + release + 0.01;
+    env.gain.setValueAtTime(0, time);
+    env.gain.linearRampToValueAtTime(scale, time + attack);
+    env.gain.linearRampToValueAtTime(scale * sustain, decayEnd);
+    env.gain.setValueAtTime(scale * sustain, holdEnd);
+    env.gain.linearRampToValueAtTime(0, end);
+    const oscs: OscillatorNode[] = [];
+    const panners: StereoPannerNode[] = [];
+    for (let i = 0; i < spreads.length; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(hz, time);
+      osc.detune.setValueAtTime(spreads[i] * detuneCents, time);
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(pans[i], time);
+      osc.connect(panner).connect(env);
+      osc.start(time);
+      osc.stop(end);
+      oscs.push(osc);
+      panners.push(panner);
+    }
+    oscs[0].onended = () => {
+      for (const osc of oscs) osc.disconnect();
+      for (const panner of panners) panner.disconnect();
+      env.disconnect();
+      onended();
+    };
+    return {
+      node: env,
+      nodes: { source: oscs },
+      stop: (at: number) => {
+        for (const osc of oscs) {
+          try { osc.stop(at); } catch { /* Already stopped. */ }
+        }
+      },
+    };
+  }, { type: 'synth', prebake: true });
+}
+
 async function render(data: Command) {
   if (!prepared || prepared.identity.codeHash !== data.codeHash || clock) throw new Error('NOT_PREPARED');
   const pattern = prepared.pattern;
@@ -145,6 +217,7 @@ async function render(data: Command) {
   setAudioContext(ctx); setSuperdoughAudioController(null);
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
   registerSynthSounds();
+  registerNativeSupersaw(ctx);
   for (const name of new Set(pattern.events.map(event => event.value.s).filter(name => SAMPLE_NAMES.includes(name)))) {
     const buffer = await ctx.decodeAudioData(sampleBytes[name].slice(0));
     registerSound(name, (time: number, value: {speed?: number}, onended: () => void) => {
@@ -231,7 +304,8 @@ async function play(data: Command) {
   await initAudio({ disableWorklets: true, maxPolyphony: 32 });
   if (data.runtimeEpoch !== epoch) throw new Error('STALE_EPOCH');
   registerSynthSounds();
-  for (const name of ['sine', 'sawtooth', 'triangle', 'square', ...SAMPLE_NAMES]) wrapSound(name, ctx);
+  registerNativeSupersaw(ctx);
+  for (const name of [...SYNTH_NAMES, ...SAMPLE_NAMES]) wrapSound(name, ctx);
   active = selected;
   activeCommand = data;
   originTime = ctx.currentTime + 0.2;

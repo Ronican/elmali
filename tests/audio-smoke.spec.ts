@@ -850,3 +850,53 @@ for (const code of [
   await prepare(page, `setcpm(126/4); ${code}`);
   await expect(page.locator('#result')).toHaveText('ok');
 });
+
+test('Faz 1 worklet-free synths and controls play with healthy output and render cleanly to WAV', async ({ page }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const code = [
+    'setcpm(120/4);',
+    'stack(',
+    '  s("sbd*4").note("c1").penv(24).pdecay(0.08).decay(0.22).gain(0.22),',
+    '  note("c2 eb2 g2 bb2").s("sawtooth").cutoff(350).resonance(4).lpenv(3).lpdecay(0.14).lpsustain(0.05).gain(0.16),',
+    '  note("[c3,eb3,g3]").s("supersaw").detune(0.2).hpf(220).cutoff(1400).gain(0.1),',
+    '  note("~ c4 ~ g4").s("sine").fm(2).fmh(2).fmdecay(0.18).fmsustain(0).vib(4).vibmod(0.2).gain(0.1),',
+    '  s("~ white ~ pink").bpf(1600).bpq(1.5).decay(0.08).sustain(0).gain(0.05)',
+    ')',
+  ].join('\n');
+  await prepare(page, code);
+  await expect(page.locator('#result')).toHaveText('ok');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('playing');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth | null } } }).audioTest.controller.health?.check.status), { timeout: 8000 }).toBe('passed');
+  const health = await page.evaluate(() => (window as unknown as { audioTest: { controller: { health: AudioHealth } } }).audioTest.controller.health);
+  expect(health.peak).toBeGreaterThan(0.001);
+  expect(health.clippedSamples).toBe(0);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.locator('#status')).toHaveText('stopped');
+  const rendered = await page.evaluate(async (source) => {
+    const controller = (window as unknown as { audioTest: { controller: { exportSample(snapshot: { code: string; durationSeconds: number }): Promise<{ wav: ArrayBuffer; bpm: number; bars: number }> } } }).audioTest.controller;
+    const { wav, bpm, bars } = await controller.exportSample({ code: source, durationSeconds: 30 });
+    const bytes = new Uint8Array(wav);
+    const view = new DataView(wav);
+    let peak = 0;
+    for (let offset = 44; offset + 1 < bytes.byteLength; offset += 2) {
+      const sample = Math.abs(view.getInt16(offset, true) / 32768);
+      if (sample > peak) peak = sample;
+    }
+    return {
+      riff: String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]),
+      wave: String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]),
+      byteLength: bytes.byteLength,
+      bpm,
+      bars,
+      peak,
+    };
+  }, code);
+  expect(rendered.riff).toBe('RIFF');
+  expect(rendered.wave).toBe('WAVE');
+  expect(rendered.bpm).toBe(120);
+  expect(rendered.bars).toBe(15);
+  expect(rendered.byteLength).toBeGreaterThan(44);
+  expect(rendered.peak).toBeGreaterThan(0.001);
+});
