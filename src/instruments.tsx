@@ -1,4 +1,4 @@
-import manifest from '../public/audio/manifest.json';
+import manifest from './audio/manifest.ts';
 const labels: Record<string, string> = {
   elmali_kick: 'Kick', elmali_closed_hat: 'Kapalı hi-hat', elmali_open_hat: 'Açık hi-hat',
   elmali_clap: 'Clap', elmali_snare: 'Snare / trampet', elmali_shaker: 'Shaker',

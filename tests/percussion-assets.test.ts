@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import manifest from '../public/audio/manifest.json';
+import clientManifest from '../src/audio/manifest.ts';
 import { SAMPLE_NAMES, SAMPLE_MANIFEST_VERSION } from '../src/audio/events';
 
 test('percussion inventory exactly matches bounded runtime names and manifest version', () => {
+  expect(clientManifest).toEqual(manifest);
   expect(manifest.version).toBe(SAMPLE_MANIFEST_VERSION);
   expect(manifest.samples.map(sample => sample.name).sort()).toEqual([...SAMPLE_NAMES].sort());
   expect(new Set(manifest.samples.map(sample => sample.sha256)).size).toBe(9);

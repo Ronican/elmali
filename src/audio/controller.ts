@@ -1,6 +1,6 @@
 import { AudioBridge, copyIdentity, type AudioReply, type ValidationIdentity, type TransportState } from './bridge.ts';
 import { ENGINE_VERSION, SAMPLE_MANIFEST_VERSION } from './events.ts';
-import manifest from '../../public/audio/manifest.json';
+import manifest from './manifest.ts';
 import type { ValidationChecks } from '../../shared/types.ts';
 import type { AudioHealth } from './analysis.ts';
 export type { AudioHealth } from './analysis.ts';
